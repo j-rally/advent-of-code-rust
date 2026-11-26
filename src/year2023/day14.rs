@@ -1,134 +1,39 @@
-use Dir::{East, North, South, West};
-use ndarray::{Array2, Axis};
-use std::fmt;
+//! # Day 14: Parabolic Reflector Dish
+//!
+//! Roll each round rock as far as it goes, nearest the destination edge first. Part 2 spins until
+//! a platform state repeats, then indexes into the cycle to find the billionth spin's load.
+use crate::util::grid::Grid;
+use crate::util::point::{DOWN, LEFT, Point, RIGHT, UP};
+use std::collections::HashMap;
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn parse(input: &str) -> Grid<u8> {
+    Grid::parse(input)
 }
 
-pub fn part1(input: &str) -> usize {
-    let lines = input.lines().collect::<Vec<_>>();
-    let mut grid = Array2::<char>::default((lines.len(), lines[0].len()));
-    for (i, mut row) in grid.axis_iter_mut(Axis(0)).enumerate() {
-        for (j, col) in row.iter_mut().enumerate() {
-            let c = lines.get(i).unwrap().chars().nth(j).unwrap();
-            *col = c;
-        }
-    }
-    simulate(&North, &mut grid);
+pub fn part1(grid: &Grid<u8>) -> i64 {
+    let mut grid = grid.clone();
+    simulate(UP, &mut grid);
     score(&grid)
 }
 
-#[derive(Eq, PartialOrd, PartialEq, Debug)]
-enum Dir {
-    North,
-    South,
-    East,
-    West,
-}
-impl fmt::Display for Dir {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "{:?}", self)
-    }
-}
-fn score(grid: &Array2<char>) -> usize {
-    let mut score = 0;
-    for (i, row) in grid.axis_iter(Axis(0)).enumerate() {
-        for c in row.iter() {
-            if c == &'O' {
-                score += grid.len_of(Axis(0)) - i;
-            }
-        }
-    }
-    score
-}
-
-fn simulate(dir: &Dir, grid: &mut Array2<char>) {
-    let mut round_rocks = vec![];
-    let mut cube_rocks = vec![];
-    for (i, row) in grid.axis_iter_mut(Axis(0)).enumerate() {
-        for (j, c) in row.iter().enumerate() {
-            if c == &'O' {
-                round_rocks.push((j, i))
-            }
-
-            if c == &'#' {
-                cube_rocks.push((j, i))
-            }
-        }
-    }
-    let diff = match dir {
-        North => (0, -1),
-        South => (0, 1),
-        East => (1, 0),
-        West => (-1, 0),
-    };
-    round_rocks.sort_by(|(ax, ay), (bx, by)| {
-        return match dir {
-            North => ay.cmp(by),
-            South => by.cmp(ay),
-            East => bx.cmp(ax),
-            West => ax.cmp(bx),
-        };
-    });
-    round_rocks.iter().for_each(|(x, y)| {
-        let mut curr_y = *y as i32 + diff.1;
-        let mut curr_x = *x as i32 + diff.0;
-        while grid.get((curr_y as usize, curr_x as usize)).unwrap_or(&'#') == &'.' {
-            curr_y += diff.1;
-            curr_x += diff.0;
-        }
-        curr_y -= diff.1;
-        curr_x -= diff.0;
-
-        *grid.get_mut((y.clone(), x.clone())).unwrap() = '.';
-        *grid.get_mut((curr_y as usize, curr_x as usize)).unwrap() = 'O';
-    });
-}
-
-pub fn part2(input: &str) -> usize {
-    let lines = input.lines().collect::<Vec<_>>();
-    let mut grid = ndarray::Array2::<char>::default((lines.len(), lines[0].len()));
-    for (i, mut row) in grid.axis_iter_mut(Axis(0)).enumerate() {
-        for (j, col) in row.iter_mut().enumerate() {
-            let c = lines.get(i).unwrap().chars().nth(j).unwrap();
-            *col = c;
-        }
-    }
-    let dirs = [North, West, South, East];
-    let mut i = 0;
-    let mut seen = Vec::<String>::new();
-    let mut ans_map = Vec::<usize>::new();
+pub fn part2(grid: &Grid<u8>) -> i64 {
+    let mut grid = grid.clone();
+    let mut seen = HashMap::<Grid<u8>, usize>::new();
+    let mut ans_map = Vec::<i64>::new();
     let mut steps = 0;
-    let (cycle_start, steps) = loop {
-        let curr_dir = &dirs[i];
-
-        simulate(curr_dir, &mut grid);
-        if curr_dir == &East {
-            ans_map.push(score(&grid));
-            match seen
-                .iter()
-                .enumerate()
-                .find(|(_, p)| p == &&(curr_dir.to_string() + &grid.stringify()))
-            {
-                None => {}
-                Some((cycle_start, _)) => {
-                    break (cycle_start, steps);
-                }
-            }
-
-            seen.push(curr_dir.to_string() + &grid.stringify());
-            steps += 1;
+    let cycle_start = loop {
+        for dir in [UP, LEFT, DOWN, RIGHT] {
+            simulate(dir, &mut grid);
         }
-
-        i += 1;
-        if i > 3 {
-            i = 0;
+        ans_map.push(score(&grid));
+        if let Some(&cycle_start) = seen.get(&grid) {
+            break cycle_start;
         }
+        seen.insert(grid.clone(), steps);
+        steps += 1;
     };
     let cycle_length = steps - cycle_start;
-    let target = 1000000000usize;
+    let target = 1_000_000_000usize;
 
     let target_pos_in_cycle = (target - cycle_start) % cycle_length;
     let answer_pos = cycle_start + target_pos_in_cycle - 1;
@@ -136,18 +41,27 @@ pub fn part2(input: &str) -> usize {
     ans_map[answer_pos]
 }
 
-trait Stringify {
-    fn stringify(&self) -> String;
+/// Total load on the north support beams.
+fn score(grid: &Grid<u8>) -> i64 {
+    grid.points()
+        .filter(|&p| grid[p] == b'O')
+        .map(|p| grid.height - p.y)
+        .sum()
 }
-impl Stringify for Array2<char> {
-    fn stringify(&self) -> String {
-        let mut s = Vec::<char>::new();
-        for row in self.axis_iter(Axis(0)) {
-            for col in row.iter() {
-                s.push(*col);
-            }
+
+fn simulate(dir: Point, grid: &mut Grid<u8>) {
+    let mut round_rocks: Vec<_> = grid.points().filter(|&p| grid[p] == b'O').collect();
+    // Move the rocks closest to the destination edge first.
+    round_rocks.sort_by_key(|p| -(p.x * dir.x + p.y * dir.y));
+    for rock in round_rocks {
+        let mut curr = rock + dir;
+        while grid.get(curr) == Some(&b'.') {
+            curr += dir;
         }
-        return s.iter().collect();
+        curr -= dir;
+
+        grid[rock] = b'.';
+        grid[curr] = b'O';
     }
 }
 
@@ -155,7 +69,24 @@ impl Stringify for Array2<char> {
 mod tests {
     use super::*;
 
-    // Test removed - needs example data
+    const EXAMPLE: &str = "O....#....
+O.OO#....#
+.....##...
+OO.#O....O
+.O.....O#.
+O.#..O.#.#
+..O..#O..O
+.......O..
+#....###..
+#OO..#....";
 
-    // Test removed - needs example data
+    #[test]
+    fn test_part1() {
+        assert_eq!(part1(&parse(EXAMPLE)), 136);
+    }
+
+    #[test]
+    fn test_part2() {
+        assert_eq!(part2(&parse(EXAMPLE)), 64);
+    }
 }

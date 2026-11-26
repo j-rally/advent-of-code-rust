@@ -5,7 +5,8 @@
 //! side, and the nodes still reachable from the source in the residual graph form one half.
 use std::collections::{HashMap, VecDeque};
 
-fn read_input(input: &str) -> Vec<Vec<usize>> {
+/// The adjacency list of the wiring graph, with nodes numbered in order of appearance.
+pub fn parse(input: &str) -> Vec<Vec<usize>> {
     let mut ids: HashMap<&str, usize> = HashMap::new();
     let mut adj: Vec<Vec<usize>> = Vec::new();
     let mut id = |name, adj: &mut Vec<Vec<usize>>| {
@@ -66,21 +67,15 @@ fn cut_side(adj: &[Vec<usize>], s: usize, t: usize) -> Option<usize> {
     unreachable!()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> usize {
-    let adj = read_input(input);
+pub fn part1(adj: &[Vec<usize>]) -> usize {
     let n = adj.len();
     (1..n)
-        .find_map(|t| cut_side(&adj, 0, t))
+        .find_map(|t| cut_side(adj, 0, t))
         .map(|side| side * (n - side))
         .unwrap()
 }
 
-pub fn part2(_input: &str) -> &'static str {
+pub fn part2(_adj: &[Vec<usize>]) -> &'static str {
     "Merry Christmas!"
 }
 
@@ -105,6 +100,6 @@ frs: qnr lhk lsr
 
     #[test]
     fn test_part1() {
-        assert_eq!(part1(EXAMPLE), 54);
+        assert_eq!(part1(&parse(EXAMPLE)), 54);
     }
 }

@@ -1,37 +1,9 @@
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
+//! # Day 6: Wait For It
+//!
+//! Try every hold time and count those that beat the record. Part 2 reads each line as one number
+//! by concatenating the digits of the part 1 numbers.
 
-pub fn part1(input: &str) -> u64 {
-    let mut lines = input.lines();
-    let times = parse_part_one(lines.next().unwrap());
-    let records = parse_part_one(lines.next().unwrap());
-    let total = (0..times.len())
-        .into_iter()
-        .map(|i| Race {
-            time: times[i],
-            record: records[i],
-        })
-        .map(|r| r.ways_to_win())
-        .reduce(|acc, e| acc * e)
-        .unwrap();
-
-    total
-}
-
-pub fn part2(input: &str) -> u64 {
-    let mut lines = input.lines();
-    let time = parse_part_two(lines.next().unwrap());
-    let distance = parse_part_two(lines.next().unwrap());
-    let r = Race {
-        time,
-        record: distance,
-    };
-    r.ways_to_win()
-}
-
-struct Race {
+pub struct Race {
     time: u64,
     record: u64,
 }
@@ -39,56 +11,61 @@ struct Race {
 impl Race {
     fn ways_to_win(&self) -> u64 {
         (0..self.time)
-            .into_iter()
-            .reduce(|acc, held_time| {
-                let traveled = held_time * (self.time - held_time);
-                if traveled > self.record {
-                    acc + 1
-                } else {
-                    acc
-                }
-            })
-            .unwrap()
+            .filter(|&held_time| held_time * (self.time - held_time) > self.record)
+            .count() as u64
     }
 }
 
-fn parse_part_one(line: &str) -> Vec<u64> {
-    let times = line
-        .split_whitespace()
-        .skip(1)
-        .map(|x| x.parse().unwrap())
-        .collect::<Vec<u64>>();
-    return times;
+pub fn parse(input: &str) -> Vec<Race> {
+    let mut lines = input.lines().map(|line| {
+        line.split_whitespace()
+            .skip(1)
+            .map(|x| x.parse().unwrap())
+            .collect::<Vec<u64>>()
+    });
+    let times = lines.next().unwrap();
+    let records = lines.next().unwrap();
+    times
+        .into_iter()
+        .zip(records)
+        .map(|(time, record)| Race { time, record })
+        .collect()
 }
 
-fn parse_part_two(line: &str) -> u64 {
-    let times = line
-        .split_whitespace()
-        .skip(1)
-        .collect::<Vec<&str>>()
-        .join("")
-        .parse::<u64>()
-        .unwrap();
-    return times;
+pub fn part1(races: &[Race]) -> u64 {
+    races.iter().map(Race::ways_to_win).product()
+}
+
+pub fn part2(races: &[Race]) -> u64 {
+    let join = |f: fn(&Race) -> u64| -> u64 {
+        races
+            .iter()
+            .map(|r| f(r).to_string())
+            .collect::<String>()
+            .parse()
+            .unwrap()
+    };
+    let race = Race {
+        time: join(|r| r.time),
+        record: join(|r| r.record),
+    };
+    race.ways_to_win()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    const EXAMPLE: &str = "Time:      7  15   30
+Distance:  9  40  200";
+
     #[test]
     fn test_part1() {
-        let input = "Time:      7  15   30
-Distance:  9  40  200";
-        let result = part1(input);
-        assert_eq!(result, 288);
+        assert_eq!(part1(&parse(EXAMPLE)), 288);
     }
 
     #[test]
     fn test_part2() {
-        let input = "Time:      7  15   30
-Distance:  9  40  200";
-        let result = part2(input);
-        assert_eq!(result, 71503);
+        assert_eq!(part2(&parse(EXAMPLE)), 71503);
     }
 }
