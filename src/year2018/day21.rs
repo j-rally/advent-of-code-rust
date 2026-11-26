@@ -3,7 +3,7 @@
 //! The program is a hash generator: each outer iteration produces a value that is compared
 //! with register 0. We extract the seed and multiplier constants from the elfcode and run
 //! the generator natively. Part 1 is the first value, part 2 the last before a repeat.
-use super::day16::{parse_program, Program, NAMES};
+use super::day16::{NAMES, Program, parse_program};
 use rustc_hash::FxHashSet;
 
 fn op(name: &str) -> usize {
@@ -20,6 +20,11 @@ fn constants(program: &Program) -> (usize, usize) {
     let seed = program.code[bori + 1][1];
     let mult = program.code.iter().find(|i| i[0] == op("muli")).unwrap()[2];
     (seed, mult)
+}
+
+/// Returns the seed and multiplier of the hash loop.
+pub fn parse(input: &str) -> (usize, usize) {
+    constants(&parse_program(input))
 }
 
 /// Iterator over the successive values compared against register 0.
@@ -39,18 +44,11 @@ fn values(seed: usize, mult: usize) -> impl Iterator<Item = usize> {
     })
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> usize {
-    let (seed, mult) = constants(&parse_program(input));
+pub fn part1(&(seed, mult): &(usize, usize)) -> usize {
     values(seed, mult).next().unwrap()
 }
 
-pub fn part2(input: &str) -> usize {
-    let (seed, mult) = constants(&parse_program(input));
+pub fn part2(&(seed, mult): &(usize, usize)) -> usize {
     let mut seen = FxHashSet::default();
     let mut last = 0;
     for v in values(seed, mult) {

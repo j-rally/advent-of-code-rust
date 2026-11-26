@@ -3,27 +3,29 @@
 //! Simulate the virus carrier on a flat grid that doubles in size whenever the carrier
 //! walks off the edge. Cell states: 0 clean, 1 weakened, 2 infected, 3 flagged.
 
+use crate::util::grid::Grid;
+use crate::util::point::{Point, UP};
+
 const CLEAN: u8 = 0;
 const WEAKENED: u8 = 1;
 const INFECTED: u8 = 2;
 const FLAGGED: u8 = 3;
 
-struct Grid {
+/// A square of cells centred on the origin that grows on demand.
+struct Board {
     size: i64,
     offset: i64,
     cells: Vec<u8>,
 }
 
-impl Grid {
-    fn index(&mut self, x: i64, y: i64) -> usize {
-        while x + self.offset < 0
-            || y + self.offset < 0
-            || x + self.offset >= self.size
-            || y + self.offset >= self.size
-        {
+impl Board {
+    fn index(&mut self, p: Point) -> usize {
+        let (x, y) = (p.x + self.offset, p.y + self.offset);
+        if x < 0 || y < 0 || x >= self.size || y >= self.size {
             self.grow();
+            return self.index(p);
         }
-        ((y + self.offset) * self.size + x + self.offset) as usize
+        (y * self.size + x) as usize
     }
 
     fn grow(&mut self) {
@@ -42,35 +44,30 @@ impl Grid {
     }
 }
 
-fn simulate(input: &str, bursts: usize, evolved: bool) -> usize {
-    let lines: Vec<&[u8]> = input
-        .lines()
-        .filter(|l| !l.trim().is_empty())
-        .map(|l| l.trim().as_bytes())
-        .collect();
-    let n = lines.len() as i64;
-    let mut grid = Grid {
+pub fn parse(input: &str) -> Grid<u8> {
+    Grid::parse(input)
+}
+
+fn simulate(map: &Grid<u8>, bursts: usize, evolved: bool) -> usize {
+    let mut board = Board {
         size: 512,
         offset: 256,
         cells: vec![CLEAN; 512 * 512],
     };
-    for (y, row) in lines.iter().enumerate() {
-        for (x, &c) in row.iter().enumerate() {
-            if c == b'#' {
-                let i = grid.index(x as i64 - n / 2, y as i64 - n / 2);
-                grid.cells[i] = INFECTED;
-            }
-        }
+    let centre = Point::new(map.width / 2, map.height / 2);
+    for p in map.points().filter(|&p| map[p] == b'#') {
+        let i = board.index(p - centre);
+        board.cells[i] = INFECTED;
     }
-    let (mut x, mut y) = (0i64, 0i64);
-    let (mut dx, mut dy) = (0i64, -1i64);
+    let mut pos = Point::new(0, 0);
+    let mut dir = UP;
     let mut infections = 0;
     for _ in 0..bursts {
-        let i = grid.index(x, y);
-        let cell = &mut grid.cells[i];
+        let i = board.index(pos);
+        let cell = &mut board.cells[i];
         match *cell {
             CLEAN => {
-                (dx, dy) = (dy, -dx);
+                dir = dir.counter_clockwise();
                 *cell = if evolved { WEAKENED } else { INFECTED };
                 infections += usize::from(!evolved);
             }
@@ -79,31 +76,25 @@ fn simulate(input: &str, bursts: usize, evolved: bool) -> usize {
                 infections += 1;
             }
             INFECTED => {
-                (dx, dy) = (-dy, dx);
+                dir = dir.clockwise();
                 *cell = if evolved { FLAGGED } else { CLEAN };
             }
             _ => {
-                (dx, dy) = (-dx, -dy);
+                dir = -dir;
                 *cell = CLEAN;
             }
         }
-        x += dx;
-        y += dy;
+        pos += dir;
     }
     infections
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(map: &Grid<u8>) -> usize {
+    simulate(map, 10_000, false)
 }
 
-pub fn part1(input: &str) -> usize {
-    simulate(input, 10_000, false)
-}
-
-pub fn part2(input: &str) -> usize {
-    simulate(input, 10_000_000, true)
+pub fn part2(map: &Grid<u8>) -> usize {
+    simulate(map, 10_000_000, true)
 }
 
 #[cfg(test)]
@@ -114,10 +105,11 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(simulate(EXAMPLE, 7, false), 5);
-        assert_eq!(simulate(EXAMPLE, 70, false), 41);
-        assert_eq!(part1(EXAMPLE), 5587);
-        assert_eq!(simulate(EXAMPLE, 100, true), 26);
-        assert_eq!(part2(EXAMPLE), 2511944);
+        let map = parse(EXAMPLE);
+        assert_eq!(simulate(&map, 7, false), 5);
+        assert_eq!(simulate(&map, 70, false), 41);
+        assert_eq!(part1(&map), 5587);
+        assert_eq!(simulate(&map, 100, true), 26);
+        assert_eq!(part2(&map), 2511944);
     }
 }

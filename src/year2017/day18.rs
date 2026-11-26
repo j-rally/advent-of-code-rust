@@ -6,13 +6,13 @@
 use std::collections::VecDeque;
 
 #[derive(Clone, Copy)]
-enum Val {
+pub enum Val {
     Reg(usize),
     Imm(i64),
 }
 
 #[derive(Clone, Copy)]
-enum Ins {
+pub enum Ins {
     Snd(Val),
     Set(usize, Val),
     Add(usize, Val),
@@ -33,7 +33,7 @@ fn reg(s: &str) -> usize {
     (s.as_bytes()[0] - b'a') as usize
 }
 
-fn read_input(input: &str) -> Vec<Ins> {
+pub fn parse(input: &str) -> Vec<Ins> {
     input
         .lines()
         .filter(|l| !l.trim().is_empty())
@@ -112,13 +112,7 @@ impl Program {
     }
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> i64 {
-    let prog = read_input(input);
+pub fn part1(prog: &[Ins]) -> i64 {
     let mut p = Program::new(0);
     let mut sound = 0;
     while p.pc >= 0 && (p.pc as usize) < prog.len() {
@@ -142,13 +136,12 @@ pub fn part1(input: &str) -> i64 {
     sound
 }
 
-pub fn part2(input: &str) -> usize {
-    let prog = read_input(input);
+pub fn part2(prog: &[Ins]) -> usize {
     let mut a = Program::new(0);
     let mut b = Program::new(1);
     loop {
-        let ran_a = a.run(&prog, &mut b.inbox);
-        let ran_b = b.run(&prog, &mut a.inbox);
+        let ran_a = a.run(prog, &mut b.inbox);
+        let ran_b = b.run(prog, &mut a.inbox);
         if !ran_a && !ran_b {
             return b.sent;
         }
@@ -162,8 +155,8 @@ mod tests {
     #[test]
     fn examples() {
         let p1 = "set a 1\nadd a 2\nmul a a\nmod a 5\nsnd a\nset a 0\nrcv a\njgz a -1\nset a 1\njgz a -2\n";
-        assert_eq!(part1(p1), 4);
+        assert_eq!(part1(&parse(p1)), 4);
         let p2 = "snd 1\nsnd 2\nsnd p\nrcv a\nrcv b\nrcv c\nrcv d\n";
-        assert_eq!(part2(p2), 3);
+        assert_eq!(part2(&parse(p2)), 3);
     }
 }

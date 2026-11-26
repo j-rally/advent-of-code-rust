@@ -3,7 +3,8 @@
 //! A scanner of range `r` is at the top every `2(r-1)` picoseconds. Part 2 tries delays in
 //! order, checking the shortest periods first so most delays are rejected immediately.
 
-fn read_input(input: &str) -> Vec<(u32, u32)> {
+/// Returns `(depth, period)` for each layer, sorted by period.
+pub fn parse(input: &str) -> Vec<(u32, u32)> {
     let mut layers: Vec<(u32, u32)> = input
         .lines()
         .filter(|l| !l.trim().is_empty())
@@ -17,21 +18,15 @@ fn read_input(input: &str) -> Vec<(u32, u32)> {
     layers
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> u32 {
-    read_input(input)
+pub fn part1(layers: &[(u32, u32)]) -> u32 {
+    layers
         .iter()
         .filter(|&&(d, p)| d % p == 0)
         .map(|&(d, p)| d * (p / 2 + 1))
         .sum()
 }
 
-pub fn part2(input: &str) -> u32 {
-    let layers = read_input(input);
+pub fn part2(layers: &[(u32, u32)]) -> u32 {
     (0..)
         .find(|delay| layers.iter().all(|&(d, p)| (d + delay) % p != 0))
         .unwrap()
@@ -44,7 +39,7 @@ mod tests {
     #[test]
     fn examples() {
         let example = "0: 3\n1: 2\n4: 4\n6: 4\n";
-        assert_eq!(part1(example), 24);
-        assert_eq!(part2(example), 10);
+        assert_eq!(part1(&parse(example)), 24);
+        assert_eq!(part2(&parse(example)), 10);
     }
 }

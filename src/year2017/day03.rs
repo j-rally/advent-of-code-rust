@@ -3,19 +3,14 @@
 //! Part 1 uses closed-form ring arithmetic: ring `k` ends at `(2k+1)^2` and the distance is
 //! `k` plus the offset from the middle of a side. Part 2 walks the spiral summing neighbours.
 
+use crate::util::point::{DOWN, LEFT, ORIGIN, Point, RIGHT, UP};
 use rustc_hash::FxHashMap;
 
-fn read_input(input: &str) -> u64 {
+pub fn parse(input: &str) -> u64 {
     input.trim().parse().unwrap()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> u64 {
-    let n = read_input(input);
+pub fn part1(&n: &u64) -> u64 {
     if n <= 1 {
         return 0;
     }
@@ -30,32 +25,22 @@ pub fn part1(input: &str) -> u64 {
     k + d.abs_diff(k)
 }
 
-pub fn part2(input: &str) -> u64 {
-    let target = read_input(input);
-    let mut values: FxHashMap<(i32, i32), u64> = FxHashMap::default();
-    values.insert((0, 0), 1);
-    let (mut x, mut y) = (0i32, 0i32);
-    let dirs = [(1, 0), (0, 1), (-1, 0), (0, -1)];
+pub fn part2(&target: &u64) -> u64 {
+    let mut values: FxHashMap<Point, u64> = FxHashMap::default();
+    values.insert(ORIGIN, 1);
+    let mut pos = ORIGIN;
+    let dirs = [RIGHT, DOWN, LEFT, UP];
     let mut d = 0;
     let mut len = 1;
     loop {
         for _ in 0..2 {
-            let (dx, dy) = dirs[d];
             for _ in 0..len {
-                x += dx;
-                y += dy;
-                let mut sum = 0;
-                for nx in -1..=1 {
-                    for ny in -1..=1 {
-                        if nx != 0 || ny != 0 {
-                            sum += values.get(&(x + nx, y + ny)).copied().unwrap_or(0);
-                        }
-                    }
-                }
+                pos += dirs[d];
+                let sum: u64 = pos.all_neighbors().filter_map(|n| values.get(&n)).sum();
                 if sum > target {
                     return sum;
                 }
-                values.insert((x, y), sum);
+                values.insert(pos, sum);
             }
             d = (d + 1) % 4;
         }
@@ -69,12 +54,12 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1("1"), 0);
-        assert_eq!(part1("12"), 3);
-        assert_eq!(part1("23"), 2);
-        assert_eq!(part1("1024"), 31);
-        assert_eq!(part2("5"), 10);
-        assert_eq!(part2("747"), 806);
-        assert_eq!(part2("1"), 2);
+        assert_eq!(part1(&parse("1")), 0);
+        assert_eq!(part1(&parse("12")), 3);
+        assert_eq!(part1(&parse("23")), 2);
+        assert_eq!(part1(&parse("1024")), 31);
+        assert_eq!(part2(&parse("5")), 10);
+        assert_eq!(part2(&parse("747")), 806);
+        assert_eq!(part2(&parse("1")), 2);
     }
 }

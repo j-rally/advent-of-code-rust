@@ -6,7 +6,14 @@ use crate::util::parse::*;
 
 type Claim = [usize; 5];
 
-fn read_input(input: &str) -> (Vec<Claim>, Vec<u16>, usize) {
+/// The claims plus a `size` x `size` grid counting how many claims cover each square inch.
+pub struct Fabric {
+    claims: Vec<Claim>,
+    grid: Vec<u16>,
+    size: usize,
+}
+
+pub fn parse(input: &str) -> Fabric {
     let claims: Vec<Claim> = input
         .lines()
         .filter(|l| !l.trim().is_empty())
@@ -28,21 +35,16 @@ fn read_input(input: &str) -> (Vec<Claim>, Vec<u16>, usize) {
             }
         }
     }
-    (claims, grid, size)
+    Fabric { claims, grid, size }
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(fabric: &Fabric) -> usize {
+    fabric.grid.iter().filter(|&&c| c > 1).count()
 }
 
-pub fn part1(input: &str) -> usize {
-    let (_, grid, _) = read_input(input);
-    grid.iter().filter(|&&c| c > 1).count()
-}
-
-pub fn part2(input: &str) -> usize {
-    let (claims, grid, size) = read_input(input);
+pub fn part2(fabric: &Fabric) -> usize {
+    let Fabric { claims, grid, size } = fabric;
+    let size = *size;
     claims
         .iter()
         .find(|&&[_, x, y, w, h]| {
@@ -63,7 +65,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE), 4);
-        assert_eq!(part2(EXAMPLE), 3);
+        assert_eq!(part1(&parse(EXAMPLE)), 4);
+        assert_eq!(part2(&parse(EXAMPLE)), 3);
     }
 }

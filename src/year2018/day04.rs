@@ -5,7 +5,8 @@
 use crate::util::parse::*;
 use rustc_hash::FxHashMap;
 
-fn read_input(input: &str) -> FxHashMap<usize, [u32; 60]> {
+/// Maps each guard to how often they were asleep at each minute past midnight.
+pub fn parse(input: &str) -> FxHashMap<usize, [u32; 60]> {
     let mut lines: Vec<&str> = input
         .lines()
         .map(str::trim)
@@ -35,13 +36,7 @@ fn best_minute(hist: &[u32; 60]) -> usize {
     (0..60).max_by_key(|&m| hist[m]).unwrap()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> usize {
-    let guards = read_input(input);
+pub fn part1(guards: &FxHashMap<usize, [u32; 60]>) -> usize {
     let (id, hist) = guards
         .iter()
         .max_by_key(|(_, h)| h.iter().sum::<u32>())
@@ -49,8 +44,7 @@ pub fn part1(input: &str) -> usize {
     id * best_minute(hist)
 }
 
-pub fn part2(input: &str) -> usize {
-    let guards = read_input(input);
+pub fn part2(guards: &FxHashMap<usize, [u32; 60]>) -> usize {
     let (id, hist) = guards
         .iter()
         .max_by_key(|(_, h)| h.iter().max().copied())
@@ -84,7 +78,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE), 240);
-        assert_eq!(part2(EXAMPLE), 4455);
+        assert_eq!(part1(&parse(EXAMPLE)), 240);
+        assert_eq!(part2(&parse(EXAMPLE)), 4455);
     }
 }

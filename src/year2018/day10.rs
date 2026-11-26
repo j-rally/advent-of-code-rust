@@ -2,16 +2,27 @@
 //!
 //! The message appears when the points' bounding box is at its smallest height. A coarse
 //! estimate from the fastest and slowest vertical movers is refined by local search; the
-//! 6x10 letters are then decoded by nearest-match OCR.
+//! 6x10 letters are then decoded with the shared OCR.
+use crate::util::ocr::recognize_points;
 use crate::util::parse::*;
 
+/// Position x, y then velocity x, y.
 type Star = [i64; 4];
 
-fn read_input(input: &str) -> Vec<Star> {
+pub struct Sky {
+    stars: Vec<Star>,
+    /// Seconds until the message appears.
+    time: i64,
+}
+
+pub fn parse(input: &str) -> Sky {
     let nums: Vec<i64> = input.iter_signed().collect();
-    nums.chunks_exact(4)
+    let stars: Vec<Star> = nums
+        .chunks_exact(4)
         .map(|c| [c[0], c[1], c[2], c[3]])
-        .collect()
+        .collect();
+    let time = solve(&stars);
+    Sky { stars, time }
 }
 
 fn height(stars: &[Star], t: i64) -> i64 {
@@ -38,166 +49,13 @@ fn solve(stars: &[Star]) -> i64 {
     t
 }
 
-const LETTERS: [(char, [&str; 10]); 15] = [
-    (
-        'A',
-        [
-            "..##..", ".#..#.", "#....#", "#....#", "#....#", "######", "#....#", "#....#",
-            "#....#", "#....#",
-        ],
-    ),
-    (
-        'B',
-        [
-            "#####.", "#....#", "#....#", "#....#", "#####.", "#....#", "#....#", "#....#",
-            "#....#", "#####.",
-        ],
-    ),
-    (
-        'C',
-        [
-            ".####.", "#....#", "#.....", "#.....", "#.....", "#.....", "#.....", "#.....",
-            "#....#", ".####.",
-        ],
-    ),
-    (
-        'E',
-        [
-            "######", "#.....", "#.....", "#.....", "#####.", "#.....", "#.....", "#.....",
-            "#.....", "######",
-        ],
-    ),
-    (
-        'F',
-        [
-            "######", "#.....", "#.....", "#.....", "#####.", "#.....", "#.....", "#.....",
-            "#.....", "#.....",
-        ],
-    ),
-    (
-        'G',
-        [
-            ".####.", "#....#", "#.....", "#.....", "#.....", "#..###", "#....#", "#....#",
-            "#...##", ".###.#",
-        ],
-    ),
-    (
-        'H',
-        [
-            "#....#", "#....#", "#....#", "#....#", "######", "#....#", "#....#", "#....#",
-            "#....#", "#....#",
-        ],
-    ),
-    (
-        'J',
-        [
-            "...###", "....#.", "....#.", "....#.", "....#.", "....#.", "....#.", "#...#.",
-            "#...#.", ".###..",
-        ],
-    ),
-    (
-        'K',
-        [
-            "#....#", "#...#.", "#..#..", "#.#...", "##....", "##....", "#.#...", "#..#..",
-            "#...#.", "#....#",
-        ],
-    ),
-    (
-        'L',
-        [
-            "#.....", "#.....", "#.....", "#.....", "#.....", "#.....", "#.....", "#.....",
-            "#.....", "######",
-        ],
-    ),
-    (
-        'N',
-        [
-            "#....#", "##...#", "##...#", "#.#..#", "#.#..#", "#..#.#", "#..#.#", "#...##",
-            "#...##", "#....#",
-        ],
-    ),
-    (
-        'P',
-        [
-            "#####.", "#....#", "#....#", "#....#", "#####.", "#.....", "#.....", "#.....",
-            "#.....", "#.....",
-        ],
-    ),
-    (
-        'R',
-        [
-            "#####.", "#....#", "#....#", "#....#", "#####.", "#..#..", "#...#.", "#...#.",
-            "#....#", "#....#",
-        ],
-    ),
-    (
-        'X',
-        [
-            "#....#", "#....#", ".#..#.", ".#..#.", "..##..", "..##..", ".#..#.", ".#..#.",
-            "#....#", "#....#",
-        ],
-    ),
-    (
-        'Z',
-        [
-            "######", ".....#", ".....#", "....#.", "...#..", "..#...", ".#....", "#.....",
-            "#.....", "######",
-        ],
-    ),
-];
-
-/// Decodes a 10-row picture made of 6-wide letters separated by 2 blank columns.
-fn ocr(lit: &[(i64, i64)]) -> String {
-    let x0 = lit.iter().map(|p| p.0).min().unwrap();
-    let y0 = lit.iter().map(|p| p.1).min().unwrap();
-    let width = (lit.iter().map(|p| p.0).max().unwrap() - x0 + 1) as usize;
-    let mut glyphs = vec![[[false; 6]; 10]; width.div_ceil(8)];
-    for &(x, y) in lit {
-        let (x, y) = ((x - x0) as usize, (y - y0) as usize);
-        if y < 10 && x % 8 < 6 {
-            glyphs[x / 8][y][x % 8] = true;
-        }
-    }
-    glyphs
-        .iter()
-        .map(|glyph| {
-            let distance = |rows: &[&str; 10]| {
-                rows.iter()
-                    .zip(glyph)
-                    .map(|(row, g)| {
-                        row.bytes()
-                            .zip(g)
-                            .filter(|&(b, &g)| (b == b'#') != g)
-                            .count()
-                    })
-                    .sum::<usize>()
-            };
-            LETTERS
-                .iter()
-                .min_by_key(|(_, rows)| distance(rows))
-                .unwrap()
-                .0
-        })
-        .collect()
+pub fn part1(sky: &Sky) -> String {
+    let t = sky.time;
+    recognize_points(sky.stars.iter().map(|s| (s[0] + s[2] * t, s[1] + s[3] * t)))
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> String {
-    let stars = read_input(input);
-    let t = solve(&stars);
-    let lit: Vec<(i64, i64)> = stars
-        .iter()
-        .map(|s| (s[0] + s[2] * t, s[1] + s[3] * t))
-        .collect();
-    ocr(&lit)
-}
-
-pub fn part2(input: &str) -> i64 {
-    solve(&read_input(input))
+pub fn part2(sky: &Sky) -> i64 {
+    sky.time
 }
 
 #[cfg(test)]
@@ -239,24 +97,7 @@ position=<-3,  6> velocity=< 2, -1>
 ";
 
     #[test]
-    fn example_time() {
-        assert_eq!(part2(EXAMPLE), 3);
-    }
-
-    #[test]
-    fn font_round_trip() {
-        let mut lit = Vec::new();
-        for (i, (_, rows)) in LETTERS.iter().enumerate() {
-            for (y, row) in rows.iter().enumerate() {
-                assert_eq!(row.len(), 6);
-                for (x, b) in row.bytes().enumerate() {
-                    if b == b'#' {
-                        lit.push(((i * 8 + x) as i64, y as i64));
-                    }
-                }
-            }
-        }
-        let expected: String = LETTERS.iter().map(|l| l.0).collect();
-        assert_eq!(ocr(&lit), expected);
+    fn examples() {
+        assert_eq!(part2(&parse(EXAMPLE)), 3);
     }
 }

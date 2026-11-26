@@ -3,7 +3,8 @@
 //! Dependencies are stored as bitmasks. Part 1 repeatedly picks the alphabetically first
 //! ready step; part 2 simulates the workers event by event.
 
-fn read_input(input: &str) -> (u32, [u32; 26]) {
+/// Bitmask of the steps that appear, and for each step the bitmask of its prerequisites.
+pub fn parse(input: &str) -> (u32, [u32; 26]) {
     let mut present = 0u32;
     let mut deps = [0u32; 26];
     for line in input.lines().filter(|l| l.len() > 36) {
@@ -19,13 +20,7 @@ fn ready(todo: u32, done: u32, deps: &[u32; 26]) -> Option<usize> {
     (0..26).find(|&i| todo & (1 << i) != 0 && deps[i] & !done == 0)
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> String {
-    let (mut todo, deps) = read_input(input);
+pub fn part1(&(mut todo, deps): &(u32, [u32; 26])) -> String {
     let mut done = 0u32;
     let mut order = String::new();
     while let Some(next) = ready(todo, done, &deps) {
@@ -36,8 +31,7 @@ pub fn part1(input: &str) -> String {
     order
 }
 
-fn schedule(input: &str, workers: usize, base: u32) -> u32 {
-    let (mut todo, deps) = read_input(input);
+fn schedule(&(mut todo, deps): &(u32, [u32; 26]), workers: usize, base: u32) -> u32 {
     let mut done = 0u32;
     let mut time = 0;
     // (finish time, step)
@@ -66,7 +60,7 @@ fn schedule(input: &str, workers: usize, base: u32) -> u32 {
     time
 }
 
-pub fn part2(input: &str) -> u32 {
+pub fn part2(input: &(u32, [u32; 26])) -> u32 {
     schedule(input, 5, 60)
 }
 
@@ -86,7 +80,7 @@ Step F must be finished before step E can begin.
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE), "CABDFE");
-        assert_eq!(schedule(EXAMPLE, 2, 0), 15);
+        assert_eq!(part1(&parse(EXAMPLE)), "CABDFE");
+        assert_eq!(schedule(&parse(EXAMPLE), 2, 0), 15);
     }
 }

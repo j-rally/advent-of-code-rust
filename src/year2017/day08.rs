@@ -5,48 +5,63 @@
 
 use rustc_hash::FxHashMap;
 
-fn solve(input: &str) -> (i64, i64) {
+/// `reg += delta if cond_reg <cmp> value`, with `dec` already folded into the sign of `delta`.
+pub struct Instruction<'a> {
+    reg: &'a str,
+    delta: i64,
+    cond_reg: &'a str,
+    cmp: &'a str,
+    value: i64,
+}
+
+pub fn parse(input: &str) -> Vec<Instruction<'_>> {
+    input
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(|line| {
+            let t: Vec<&str> = line.split_whitespace().collect();
+            let amount: i64 = t[2].parse().unwrap();
+            Instruction {
+                reg: t[0],
+                delta: if t[1] == "inc" { amount } else { -amount },
+                cond_reg: t[4],
+                cmp: t[5],
+                value: t[6].parse().unwrap(),
+            }
+        })
+        .collect()
+}
+
+/// Returns the final largest register and the largest value ever held.
+fn run(program: &[Instruction<'_>]) -> (i64, i64) {
     let mut regs: FxHashMap<&str, i64> = FxHashMap::default();
     let mut highest = 0;
-    for line in input.lines().filter(|l| !l.trim().is_empty()) {
-        let t: Vec<&str> = line.split_whitespace().collect();
-        // reg op amount if creg cmp value
-        let cval = *regs.get(t[4]).unwrap_or(&0);
-        let value: i64 = t[6].parse().unwrap();
-        let ok = match t[5] {
-            "<" => cval < value,
-            "<=" => cval <= value,
-            ">" => cval > value,
-            ">=" => cval >= value,
-            "==" => cval == value,
-            "!=" => cval != value,
+    for ins in program {
+        let cval = *regs.get(ins.cond_reg).unwrap_or(&0);
+        let ok = match ins.cmp {
+            "<" => cval < ins.value,
+            "<=" => cval <= ins.value,
+            ">" => cval > ins.value,
+            ">=" => cval >= ins.value,
+            "==" => cval == ins.value,
+            "!=" => cval != ins.value,
             other => panic!("unknown comparison {other}"),
         };
         if ok {
-            let amount: i64 = t[2].parse().unwrap();
-            let r = regs.entry(t[0]).or_insert(0);
-            if t[1] == "inc" {
-                *r += amount;
-            } else {
-                *r -= amount;
-            }
+            let r = regs.entry(ins.reg).or_insert(0);
+            *r += ins.delta;
             highest = highest.max(*r);
         }
     }
     (regs.values().copied().max().unwrap_or(0), highest)
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(program: &[Instruction<'_>]) -> i64 {
+    run(program).0
 }
 
-pub fn part1(input: &str) -> i64 {
-    solve(input).0
-}
-
-pub fn part2(input: &str) -> i64 {
-    solve(input).1
+pub fn part2(program: &[Instruction<'_>]) -> i64 {
+    run(program).1
 }
 
 #[cfg(test)]
@@ -61,7 +76,7 @@ c inc -20 if c == 10
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE), 1);
-        assert_eq!(part2(EXAMPLE), 10);
+        assert_eq!(part1(&parse(EXAMPLE)), 1);
+        assert_eq!(part2(&parse(EXAMPLE)), 10);
     }
 }

@@ -6,9 +6,10 @@
 
 use rustc_hash::FxHashMap;
 
+/// Position, velocity and acceleration, three coordinates each.
 type Particle = [i64; 9];
 
-fn read_input(input: &str) -> Vec<Particle> {
+pub fn parse(input: &str) -> Vec<Particle> {
     input
         .lines()
         .filter(|l| !l.trim().is_empty())
@@ -23,14 +24,9 @@ fn read_input(input: &str) -> Vec<Particle> {
         .collect()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> usize {
+pub fn part1(particles: &[Particle]) -> usize {
     let t: i64 = 1_000_000;
-    read_input(input)
+    particles
         .iter()
         .enumerate()
         .min_by_key(|(_, p)| {
@@ -42,8 +38,8 @@ pub fn part1(input: &str) -> usize {
         .0
 }
 
-pub fn part2(input: &str) -> usize {
-    let mut particles = read_input(input);
+pub fn part2(particles: &[Particle]) -> usize {
+    let mut particles = particles.to_vec();
     let mut quiet = 0;
     while quiet < 200 && particles.len() > 1 {
         let mut counts: FxHashMap<[i64; 3], usize> = FxHashMap::default();
@@ -72,12 +68,12 @@ mod tests {
     #[test]
     fn examples() {
         let p1 = "p=< 3,0,0>, v=< 2,0,0>, a=<-1,0,0>\np=< 4,0,0>, v=< 0,0,0>, a=<-2,0,0>\n";
-        assert_eq!(part1(p1), 0);
+        assert_eq!(part1(&parse(p1)), 0);
         let p2 = "p=<-6,0,0>, v=< 3,0,0>, a=< 0,0,0>
 p=<-4,0,0>, v=< 2,0,0>, a=< 0,0,0>
 p=<-2,0,0>, v=< 1,0,0>, a=< 0,0,0>
 p=< 3,0,0>, v=<-1,0,0>, a=< 0,0,0>
 ";
-        assert_eq!(part2(p2), 1);
+        assert_eq!(part2(&parse(p2)), 1);
     }
 }

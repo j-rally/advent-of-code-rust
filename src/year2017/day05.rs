@@ -2,15 +2,15 @@
 //!
 //! Direct simulation of the jump list; part 2 decrements offsets of three or more.
 
-fn read_input(input: &str) -> Vec<i32> {
+pub fn parse(input: &str) -> Vec<i32> {
     input
         .split_whitespace()
         .map(|n| n.parse().unwrap())
         .collect()
 }
 
-fn run(input: &str, strange: bool) -> usize {
-    let mut jumps = read_input(input);
+fn run(jumps: &[i32], strange: bool) -> usize {
+    let mut jumps = jumps.to_vec();
     let mut pc: i32 = 0;
     let mut steps = 0;
     while pc >= 0 && (pc as usize) < jumps.len() {
@@ -27,17 +27,12 @@ fn run(input: &str, strange: bool) -> usize {
     steps
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(jumps: &[i32]) -> usize {
+    run(jumps, false)
 }
 
-pub fn part1(input: &str) -> usize {
-    run(input, false)
-}
-
-pub fn part2(input: &str) -> usize {
-    run(input, true)
+pub fn part2(jumps: &[i32]) -> usize {
+    run(jumps, true)
 }
 
 #[cfg(test)]
@@ -46,7 +41,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1("0\n3\n0\n1\n-3\n"), 5);
-        assert_eq!(part2("0\n3\n0\n1\n-3\n"), 10);
+        assert_eq!(part1(&parse("0\n3\n0\n1\n-3\n")), 5);
+        assert_eq!(part2(&parse("0\n3\n0\n1\n-3\n")), 10);
     }
 }

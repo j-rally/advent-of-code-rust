@@ -5,12 +5,12 @@
 
 use rustc_hash::{FxHashMap, FxHashSet};
 
-struct Tower<'a> {
+pub struct Tower<'a> {
     weight: FxHashMap<&'a str, u32>,
     children: FxHashMap<&'a str, Vec<&'a str>>,
 }
 
-fn read_input(input: &str) -> Tower<'_> {
+pub fn parse(input: &str) -> Tower<'_> {
     let mut weight = FxHashMap::default();
     let mut children = FxHashMap::default();
     for line in input.lines().filter(|l| !l.trim().is_empty()) {
@@ -60,19 +60,13 @@ fn total(tower: &Tower<'_>, node: &str, fix: &mut Option<u32>) -> u32 {
     tower.weight[node] + totals.iter().sum::<u32>()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1<'a>(tower: &Tower<'a>) -> &'a str {
+    bottom(tower)
 }
 
-pub fn part1(input: &str) -> String {
-    bottom(&read_input(input)).to_string()
-}
-
-pub fn part2(input: &str) -> u32 {
-    let tower = read_input(input);
+pub fn part2(tower: &Tower<'_>) -> u32 {
     let mut fix = None;
-    total(&tower, bottom(&tower), &mut fix);
+    total(tower, bottom(tower), &mut fix);
     fix.unwrap()
 }
 
@@ -97,7 +91,7 @@ cntj (57)
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE), "tknk");
-        assert_eq!(part2(EXAMPLE), 60);
+        assert_eq!(part1(&parse(EXAMPLE)), "tknk");
+        assert_eq!(part2(&parse(EXAMPLE)), 60);
     }
 }

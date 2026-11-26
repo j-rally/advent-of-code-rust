@@ -7,12 +7,12 @@ use crate::util::parse::*;
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 
-struct Bot {
+pub struct Bot {
     pos: [i64; 3],
     r: i64,
 }
 
-fn read_input(input: &str) -> Vec<Bot> {
+pub fn parse(input: &str) -> Vec<Bot> {
     let nums: Vec<i64> = input.iter_signed().collect();
     nums.chunks_exact(4)
         .map(|c| Bot {
@@ -22,13 +22,7 @@ fn read_input(input: &str) -> Vec<Bot> {
         .collect()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> usize {
-    let bots = read_input(input);
+pub fn part1(bots: &[Bot]) -> usize {
     let strongest = bots.iter().max_by_key(|b| b.r).unwrap();
     bots.iter()
         .filter(|b| {
@@ -47,8 +41,7 @@ fn distance(point: &[i64; 3], lo: &[i64; 3], size: i64) -> i64 {
         .sum()
 }
 
-pub fn part2(input: &str) -> i64 {
-    let bots = read_input(input);
+pub fn part2(bots: &[Bot]) -> i64 {
     let extent = bots
         .iter()
         .flat_map(|b| b.pos.iter().map(move |p| p.abs() + b.r))
@@ -124,7 +117,7 @@ pos=<10,10,10>, r=5
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE1), 7);
-        assert_eq!(part2(EXAMPLE2), 36);
+        assert_eq!(part1(&parse(EXAMPLE1)), 7);
+        assert_eq!(part2(&parse(EXAMPLE2)), 36);
     }
 }

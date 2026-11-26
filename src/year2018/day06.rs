@@ -4,9 +4,10 @@
 //! point owning a border cell has infinite area. Part 2 sums per-axis distances separately.
 use crate::util::parse::*;
 
+/// `(min x, max x, min y, max y)`.
 type Bounds = (i32, i32, i32, i32);
 
-fn read_input(input: &str) -> (Vec<(i32, i32)>, Bounds) {
+pub fn parse(input: &str) -> (Vec<(i32, i32)>, Bounds) {
     let nums: Vec<i32> = input.iter_signed().collect();
     let points: Vec<(i32, i32)> = nums.chunks_exact(2).map(|c| (c[0], c[1])).collect();
     let x0 = points.iter().map(|p| p.0).min().unwrap();
@@ -16,13 +17,8 @@ fn read_input(input: &str) -> (Vec<(i32, i32)>, Bounds) {
     (points, (x0, x1, y0, y1))
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> usize {
-    let (points, (x0, x1, y0, y1)) = read_input(input);
+pub fn part1((points, (x0, x1, y0, y1)): &(Vec<(i32, i32)>, Bounds)) -> usize {
+    let (x0, x1, y0, y1) = (*x0, *x1, *y0, *y1);
     let mut area = vec![0usize; points.len()];
     let mut infinite = vec![false; points.len()];
     for y in y0..=y1 {
@@ -53,8 +49,7 @@ pub fn part1(input: &str) -> usize {
         .unwrap()
 }
 
-fn region(input: &str, limit: i32) -> usize {
-    let (points, (x0, x1, y0, y1)) = read_input(input);
+fn region((points, (x0, x1, y0, y1)): &(Vec<(i32, i32)>, Bounds), limit: i32) -> usize {
     let margin = limit / points.len() as i32 + 1;
     let xs: Vec<i32> = (x0 - margin..=x1 + margin)
         .map(|x| points.iter().map(|p| (p.0 - x).abs()).sum())
@@ -67,7 +62,7 @@ fn region(input: &str, limit: i32) -> usize {
         .sum()
 }
 
-pub fn part2(input: &str) -> usize {
+pub fn part2(input: &(Vec<(i32, i32)>, Bounds)) -> usize {
     region(input, 10000)
 }
 
@@ -79,7 +74,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE), 17);
-        assert_eq!(region(EXAMPLE, 32), 16);
+        assert_eq!(part1(&parse(EXAMPLE)), 17);
+        assert_eq!(region(&parse(EXAMPLE), 32), 16);
     }
 }

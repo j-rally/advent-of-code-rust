@@ -38,7 +38,6 @@ pub(crate) fn knot_hash(input: &str) -> [u8; 16] {
 
 fn product(input: &str, size: usize) -> u32 {
     let lengths: Vec<usize> = input
-        .trim()
         .split(',')
         .map(|n| n.trim().parse().unwrap())
         .collect();
@@ -46,9 +45,9 @@ fn product(input: &str, size: usize) -> u32 {
     list[0] as u32 * list[1] as u32
 }
 
-/// Passes the raw input through; each part parses what it needs.
+/// Trims the input only: part 1 reads it as numbers, part 2 hashes its raw bytes.
 pub fn parse(input: &str) -> &str {
-    input
+    input.trim()
 }
 
 pub fn part1(input: &str) -> u32 {
@@ -56,7 +55,7 @@ pub fn part1(input: &str) -> u32 {
 }
 
 pub fn part2(input: &str) -> String {
-    knot_hash(input.trim())
+    knot_hash(input)
         .iter()
         .map(|b| format!("{b:02x}"))
         .collect()
@@ -68,10 +67,10 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(product("3,4,1,5", 5), 12);
-        assert_eq!(part2(""), "a2582a3a0e66e6e86e3812dcb672a272");
-        assert_eq!(part2("AoC 2017"), "33efeb34ea91902bb2f59c9920caa6cd");
-        assert_eq!(part2("1,2,3"), "3efbe78a8d82f29979031a4aa0b16a9d");
-        assert_eq!(part2("1,2,4"), "63960835bcdc130f0b66d7ff4f6a5a8e");
+        assert_eq!(product(parse("3,4,1,5"), 5), 12);
+        assert_eq!(part2(parse("")), "a2582a3a0e66e6e86e3812dcb672a272");
+        assert_eq!(part2(parse("AoC 2017")), "33efeb34ea91902bb2f59c9920caa6cd");
+        assert_eq!(part2(parse("1,2,3")), "3efbe78a8d82f29979031a4aa0b16a9d");
+        assert_eq!(part2(parse("1,2,4")), "63960835bcdc130f0b66d7ff4f6a5a8e");
     }
 }

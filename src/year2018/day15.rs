@@ -12,7 +12,9 @@ struct Unit {
     elf: bool,
 }
 
-struct Cave {
+/// The map as a flat array, so index order is reading order.
+#[derive(Clone)]
+pub struct Cave {
     walls: Vec<bool>,
     width: usize,
     units: Vec<Unit>,
@@ -20,7 +22,7 @@ struct Cave {
 
 const NONE: usize = usize::MAX;
 
-fn read_input(input: &str) -> Cave {
+pub fn parse(input: &str) -> Cave {
     let lines: Vec<&str> = input
         .lines()
         .map(str::trim)
@@ -65,8 +67,8 @@ fn bfs(cave: &Cave, occupied: &[usize], start: usize, dist: &mut [u32]) {
 
 /// Runs the battle. Returns `None` if `stop_on_elf_death` and an elf died, otherwise the
 /// outcome and whether the elves won.
-fn battle(input: &str, elf_power: i32, stop_on_elf_death: bool) -> Option<(i32, bool)> {
-    let mut cave = read_input(input);
+fn battle(cave: &Cave, elf_power: i32, stop_on_elf_death: bool) -> Option<(i32, bool)> {
+    let mut cave = cave.clone();
     let size = cave.walls.len();
     let w = cave.width;
     let mut occupied = vec![NONE; size];
@@ -141,18 +143,13 @@ fn battle(input: &str, elf_power: i32, stop_on_elf_death: bool) -> Option<(i32, 
     }
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(cave: &Cave) -> i32 {
+    battle(cave, 3, false).unwrap().0
 }
 
-pub fn part1(input: &str) -> i32 {
-    battle(input, 3, false).unwrap().0
-}
-
-pub fn part2(input: &str) -> i32 {
+pub fn part2(cave: &Cave) -> i32 {
     (4..)
-        .find_map(|power| battle(input, power, true).filter(|&(_, elves)| elves))
+        .find_map(|power| battle(cave, power, true).filter(|&(_, elves)| elves))
         .unwrap()
         .0
 }
@@ -162,11 +159,31 @@ mod tests {
     use super::*;
 
     const EXAMPLES: [(&str, i32, Option<i32>); 6] = [
-        ("#######\n#.G...#\n#...EG#\n#.#.#G#\n#..G#E#\n#.....#\n#######\n", 27730, Some(4988)),
-        ("#######\n#G..#E#\n#E#E.E#\n#G.##.#\n#...#E#\n#...E.#\n#######\n", 36334, None),
-        ("#######\n#E..EG#\n#.#G.E#\n#E.##E#\n#G..#.#\n#..E#.#\n#######\n", 39514, Some(31284)),
-        ("#######\n#E.G#.#\n#.#G..#\n#G.#.G#\n#G..#.#\n#...E.#\n#######\n", 27755, Some(3478)),
-        ("#######\n#.E...#\n#.#..G#\n#.###.#\n#E#G#G#\n#...#G#\n#######\n", 28944, Some(6474)),
+        (
+            "#######\n#.G...#\n#...EG#\n#.#.#G#\n#..G#E#\n#.....#\n#######\n",
+            27730,
+            Some(4988),
+        ),
+        (
+            "#######\n#G..#E#\n#E#E.E#\n#G.##.#\n#...#E#\n#...E.#\n#######\n",
+            36334,
+            None,
+        ),
+        (
+            "#######\n#E..EG#\n#.#G.E#\n#E.##E#\n#G..#.#\n#..E#.#\n#######\n",
+            39514,
+            Some(31284),
+        ),
+        (
+            "#######\n#E.G#.#\n#.#G..#\n#G.#.G#\n#G..#.#\n#...E.#\n#######\n",
+            27755,
+            Some(3478),
+        ),
+        (
+            "#######\n#.E...#\n#.#..G#\n#.###.#\n#E#G#G#\n#...#G#\n#######\n",
+            28944,
+            Some(6474),
+        ),
         (
             "#########\n#G......#\n#.E.#...#\n#..##..G#\n#...##..#\n#...#...#\n#.G...G.#\n#.....G.#\n#########\n",
             18740,
@@ -177,9 +194,10 @@ mod tests {
     #[test]
     fn examples() {
         for (input, p1, p2) in EXAMPLES {
-            assert_eq!(part1(input), p1);
+            let cave = parse(input);
+            assert_eq!(part1(&cave), p1);
             if let Some(p2) = p2 {
-                assert_eq!(part2(input), p2);
+                assert_eq!(part2(&cave), p2);
             }
         }
     }
@@ -188,7 +206,7 @@ mod tests {
     fn movement() {
         // The elf picks the in-range square at (4,2) and takes the reading-order first
         // step, which is to the right.
-        let mut cave = read_input("#######\n#.E...#\n#.....#\n#...G.#\n#######\n");
+        let mut cave = parse("#######\n#.E...#\n#.....#\n#...G.#\n#######\n");
         let mut occupied = vec![NONE; cave.walls.len()];
         for (i, u) in cave.units.iter().enumerate() {
             occupied[u.pos] = i;

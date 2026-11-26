@@ -11,7 +11,8 @@ fn find(parent: &mut [usize], mut x: usize) -> usize {
     x
 }
 
-fn components(input: &str) -> Vec<usize> {
+/// Returns the root of each program's connected set.
+pub fn parse(input: &str) -> Vec<usize> {
     let lines: Vec<&str> = input.lines().filter(|l| !l.trim().is_empty()).collect();
     let mut parent: Vec<usize> = (0..lines.len()).collect();
     for line in &lines {
@@ -26,18 +27,11 @@ fn components(input: &str) -> Vec<usize> {
     (0..lines.len()).map(|i| find(&mut parent, i)).collect()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> usize {
-    let roots = components(input);
+pub fn part1(roots: &[usize]) -> usize {
     roots.iter().filter(|&&r| r == roots[0]).count()
 }
 
-pub fn part2(input: &str) -> usize {
-    let roots = components(input);
+pub fn part2(roots: &[usize]) -> usize {
     roots.iter().enumerate().filter(|&(i, &r)| i == r).count()
 }
 
@@ -56,7 +50,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE), 6);
-        assert_eq!(part2(EXAMPLE), 2);
+        assert_eq!(part1(&parse(EXAMPLE)), 6);
+        assert_eq!(part2(&parse(EXAMPLE)), 2);
     }
 }

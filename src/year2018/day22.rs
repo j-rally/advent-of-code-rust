@@ -10,7 +10,8 @@ use std::collections::BinaryHeap;
 /// How far past the target the search may wander.
 const MARGIN: usize = 100;
 
-struct Cave {
+/// Region types (0 rocky, 1 wet, 2 narrow) for the area up to `MARGIN` past the target.
+pub struct Cave {
     kinds: Vec<u8>,
     width: usize,
     height: usize,
@@ -18,10 +19,10 @@ struct Cave {
     ty: usize,
 }
 
-fn build(input: &str, width: usize, height: usize) -> Cave {
+pub fn parse(input: &str) -> Cave {
     let v: Vec<usize> = input.iter_unsigned().collect();
     let (depth, tx, ty) = (v[0], v[1], v[2]);
-    let (width, height) = (width.max(tx + 1), height.max(ty + 1));
+    let (width, height) = (tx + MARGIN, ty + MARGIN);
     let mut erosion = vec![0usize; width * height];
     for y in 0..height {
         for x in 0..width {
@@ -47,22 +48,16 @@ fn build(input: &str, width: usize, height: usize) -> Cave {
     }
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> usize {
-    let cave = build(input, 0, 0);
-    (0..=cave.ty)
-        .flat_map(|y| (0..=cave.tx).map(move |x| (x, y)))
-        .map(|(x, y)| cave.kinds[y * cave.width + x] as usize)
+pub fn part1(cave: &Cave) -> usize {
+    cave.kinds
+        .chunks(cave.width)
+        .take(cave.ty + 1)
+        .flat_map(|row| &row[..=cave.tx])
+        .map(|&k| k as usize)
         .sum()
 }
 
-pub fn part2(input: &str) -> u32 {
-    let v: Vec<usize> = input.iter_unsigned().collect();
-    let cave = build(input, v[1] + MARGIN, v[2] + MARGIN);
+pub fn part2(cave: &Cave) -> u32 {
     let (w, h) = (cave.width, cave.height);
     // Tools: 0 = neither, 1 = torch, 2 = climbing gear.
     let mut best = vec![u32::MAX; w * h * 3];
@@ -120,7 +115,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE), 114);
-        assert_eq!(part2(EXAMPLE), 45);
+        assert_eq!(part1(&parse(EXAMPLE)), 114);
+        assert_eq!(part2(&parse(EXAMPLE)), 45);
     }
 }

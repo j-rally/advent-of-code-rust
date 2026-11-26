@@ -31,7 +31,13 @@ fn flip(p: &Pattern) -> Pattern {
         .collect()
 }
 
-fn rules(input: &str) -> (Vec<usize>, Vec<usize>) {
+/// Lookup tables from every 2x2 and 3x3 bitmask to the bitmask of its enhanced block.
+pub struct Rules {
+    two: Vec<usize>,
+    three: Vec<usize>,
+}
+
+pub fn parse(input: &str) -> Rules {
     let mut two = vec![0; 16];
     let mut three = vec![0; 512];
     for line in input.lines().filter(|l| !l.trim().is_empty()) {
@@ -45,19 +51,15 @@ fn rules(input: &str) -> (Vec<usize>, Vec<usize>) {
             p = rotate(&p);
         }
     }
-    (two, three)
+    Rules { two, three }
 }
 
-fn run(input: &str, iterations: usize) -> usize {
-    let (two, three) = rules(input);
+fn run(rules: &Rules, iterations: usize) -> usize {
+    let Rules { two, three } = rules;
     let mut size = 3;
     let mut grid: Vec<bool> = parse_pattern(".#./..#/###").concat();
     for _ in 0..iterations {
-        let (b, table) = if size % 2 == 0 {
-            (2, &two)
-        } else {
-            (3, &three)
-        };
+        let (b, table) = if size % 2 == 0 { (2, two) } else { (3, three) };
         let nb = b + 1;
         let blocks = size / b;
         let nsize = blocks * nb;
@@ -86,17 +88,12 @@ fn run(input: &str, iterations: usize) -> usize {
     grid.iter().filter(|&&b| b).count()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(rules: &Rules) -> usize {
+    run(rules, 5)
 }
 
-pub fn part1(input: &str) -> usize {
-    run(input, 5)
-}
-
-pub fn part2(input: &str) -> usize {
-    run(input, 18)
+pub fn part2(rules: &Rules) -> usize {
+    run(rules, 18)
 }
 
 #[cfg(test)]
@@ -106,6 +103,6 @@ mod tests {
     #[test]
     fn examples() {
         let example = "../.# => ##./#../...\n.#./..#/### => #..#/..../..../#..#\n";
-        assert_eq!(run(example, 2), 12);
+        assert_eq!(run(&parse(example), 2), 12);
     }
 }

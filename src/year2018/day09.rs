@@ -32,23 +32,17 @@ fn play(players: usize, last: usize) -> u64 {
     scores.into_iter().max().unwrap()
 }
 
-fn read_input(input: &str) -> (usize, usize) {
+/// Returns the number of players and the value of the last marble.
+pub fn parse(input: &str) -> (usize, usize) {
     let v: Vec<usize> = input.iter_unsigned().collect();
     (v[0], v[1])
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> u64 {
-    let (players, last) = read_input(input);
+pub fn part1(&(players, last): &(usize, usize)) -> u64 {
     play(players, last)
 }
 
-pub fn part2(input: &str) -> u64 {
-    let (players, last) = read_input(input);
+pub fn part2(&(players, last): &(usize, usize)) -> u64 {
     play(players, last * 100)
 }
 
@@ -58,14 +52,29 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1("9 players; last marble is worth 25 points"), 32);
-        assert_eq!(part1("10 players; last marble is worth 1618 points"), 8317);
         assert_eq!(
-            part1("13 players; last marble is worth 7999 points"),
+            part1(&parse("9 players; last marble is worth 25 points")),
+            32
+        );
+        assert_eq!(
+            part1(&parse("10 players; last marble is worth 1618 points")),
+            8317
+        );
+        assert_eq!(
+            part1(&parse("13 players; last marble is worth 7999 points")),
             146373
         );
-        assert_eq!(part1("17 players; last marble is worth 1104 points"), 2764);
-        assert_eq!(part1("21 players; last marble is worth 6111 points"), 54718);
-        assert_eq!(part1("30 players; last marble is worth 5807 points"), 37305);
+        assert_eq!(
+            part1(&parse("17 players; last marble is worth 1104 points")),
+            2764
+        );
+        assert_eq!(
+            part1(&parse("21 players; last marble is worth 6111 points")),
+            54718
+        );
+        assert_eq!(
+            part1(&parse("30 players; last marble is worth 5807 points")),
+            37305
+        );
     }
 }

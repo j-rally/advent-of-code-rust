@@ -5,28 +5,30 @@
 
 use rustc_hash::FxHashSet;
 
-fn count_valid(input: &str, key: fn(&str) -> String) -> usize {
+pub fn parse(input: &str) -> Vec<Vec<&str>> {
     input
         .lines()
         .filter(|l| !l.trim().is_empty())
-        .filter(|l| {
+        .map(|l| l.split_whitespace().collect())
+        .collect()
+}
+
+fn count_valid(phrases: &[Vec<&str>], key: fn(&str) -> String) -> usize {
+    phrases
+        .iter()
+        .filter(|words| {
             let mut seen = FxHashSet::default();
-            l.split_whitespace().all(|w| seen.insert(key(w)))
+            words.iter().all(|w| seen.insert(key(w)))
         })
         .count()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(phrases: &[Vec<&str>]) -> usize {
+    count_valid(phrases, |w| w.to_string())
 }
 
-pub fn part1(input: &str) -> usize {
-    count_valid(input, |w| w.to_string())
-}
-
-pub fn part2(input: &str) -> usize {
-    count_valid(input, |w| {
+pub fn part2(phrases: &[Vec<&str>]) -> usize {
+    count_valid(phrases, |w| {
         let mut b: Vec<u8> = w.bytes().collect();
         b.sort_unstable();
         String::from_utf8(b).unwrap()
@@ -39,11 +41,9 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(
-            part1("aa bb cc dd ee\naa bb cc dd aa\naa bb cc dd aaa\n"),
-            2
-        );
+        let p1 = "aa bb cc dd ee\naa bb cc dd aa\naa bb cc dd aaa\n";
+        assert_eq!(part1(&parse(p1)), 2);
         let p2 = "abcde fghij\nabcde xyz ecdab\na ab abc abd abf abj\niiii oiii ooii oooi oooo\noiii ioii iioi iiio\n";
-        assert_eq!(part2(p2), 3);
+        assert_eq!(part2(&parse(p2)), 3);
     }
 }

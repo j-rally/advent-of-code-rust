@@ -35,9 +35,9 @@ pub(crate) fn execute(op: usize, a: usize, b: usize, c: usize, r: &mut [usize]) 
 }
 
 /// An elfcode program: instruction pointer register and `[op, a, b, c]` instructions.
-pub(crate) struct Program {
-    pub ip: usize,
-    pub code: Vec<[usize; 4]>,
+pub struct Program {
+    pub(crate) ip: usize,
+    pub(crate) code: Vec<[usize; 4]>,
 }
 
 pub(crate) fn parse_program(input: &str) -> Program {
@@ -57,7 +57,13 @@ pub(crate) fn parse_program(input: &str) -> Program {
 
 type Sample = ([usize; 4], [usize; 4], [usize; 4]);
 
-fn read_input(input: &str) -> (Vec<Sample>, Vec<[usize; 4]>) {
+/// The samples from the first section and the test program from the second.
+pub struct Manual {
+    samples: Vec<Sample>,
+    program: Vec<[usize; 4]>,
+}
+
+pub fn parse(input: &str) -> Manual {
     let mut samples = Vec::new();
     let mut program = Vec::new();
     let lines: Vec<&str> = input
@@ -79,7 +85,7 @@ fn read_input(input: &str) -> (Vec<Sample>, Vec<[usize; 4]>) {
             i += 1;
         }
     }
-    (samples, program)
+    Manual { samples, program }
 }
 
 fn candidates((before, [_, a, b, c], after): &Sample) -> u16 {
@@ -100,23 +106,17 @@ fn candidates((before, [_, a, b, c], after): &Sample) -> u16 {
         .fold(0, |mask, op| mask | (1 << op))
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> usize {
-    let (samples, _) = read_input(input);
-    samples
+pub fn part1(manual: &Manual) -> usize {
+    manual
+        .samples
         .iter()
         .filter(|s| candidates(s).count_ones() >= 3)
         .count()
 }
 
-pub fn part2(input: &str) -> usize {
-    let (samples, program) = read_input(input);
+pub fn part2(manual: &Manual) -> usize {
     let mut possible = [0xffffu16; 16];
-    for s in &samples {
+    for s in &manual.samples {
         possible[s.1[0]] &= candidates(s);
     }
     let mut mapping = [usize::MAX; 16];
@@ -130,7 +130,7 @@ pub fn part2(input: &str) -> usize {
         }
     }
     let mut r = [0; 4];
-    for [num, a, b, c] in program {
+    for &[num, a, b, c] in &manual.program {
         execute(mapping[num], a, b, c, &mut r);
     }
     r[0]
@@ -140,10 +140,13 @@ pub fn part2(input: &str) -> usize {
 mod tests {
     use super::*;
 
+    const EXAMPLE: &str = "Before: [3, 2, 1, 1]\n9 2 1 2\nAfter:  [3, 2, 2, 1]\n";
+
     #[test]
-    fn example() {
-        let sample = ([3, 2, 1, 1], [9, 2, 1, 2], [3, 2, 2, 1]);
-        let mask = candidates(&sample);
+    fn examples() {
+        let manual = parse(EXAMPLE);
+        assert_eq!(part1(&manual), 1);
+        let mask = candidates(&manual.samples[0]);
         assert_eq!(mask.count_ones(), 3);
         assert_eq!(mask, (1 << 1) | (1 << 2) | (1 << 9)); // addi, mulr, seti
     }

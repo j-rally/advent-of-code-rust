@@ -5,21 +5,15 @@
 use crate::util::parse::*;
 use rustc_hash::FxHashSet;
 
-fn read_input(input: &str) -> Vec<i64> {
+pub fn parse(input: &str) -> Vec<i64> {
     input.iter_signed().collect()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(changes: &[i64]) -> i64 {
+    changes.iter().sum()
 }
 
-pub fn part1(input: &str) -> i64 {
-    read_input(input).iter().sum()
-}
-
-pub fn part2(input: &str) -> i64 {
-    let changes = read_input(input);
+pub fn part2(changes: &[i64]) -> i64 {
     let mut seen = FxHashSet::default();
     let mut freq = 0;
     seen.insert(freq);
@@ -38,11 +32,11 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1("+1\n-2\n+3\n+1"), 3);
-        assert_eq!(part1("-1\n-2\n-3"), -6);
-        assert_eq!(part2("+1\n-1"), 0);
-        assert_eq!(part2("+3\n+3\n+4\n-2\n-4"), 10);
-        assert_eq!(part2("-6\n+3\n+8\n+5\n-6"), 5);
-        assert_eq!(part2("+7\n+7\n-2\n-7\n-4"), 14);
+        assert_eq!(part1(&parse("+1\n-2\n+3\n+1")), 3);
+        assert_eq!(part1(&parse("-1\n-2\n-3")), -6);
+        assert_eq!(part2(&parse("+1\n-1")), 0);
+        assert_eq!(part2(&parse("+3\n+3\n+4\n-2\n-4")), 10);
+        assert_eq!(part2(&parse("-6\n+3\n+8\n+5\n-6")), 5);
+        assert_eq!(part2(&parse("+7\n+7\n-2\n-7\n-4")), 14);
     }
 }

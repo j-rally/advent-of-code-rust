@@ -3,7 +3,8 @@
 //! Walk the hex grid in axial coordinates; the distance from the origin is
 //! `(|q| + |r| + |q + r|) / 2`. Part 2 tracks the maximum along the way.
 
-fn solve(input: &str) -> (i32, i32) {
+/// Walks the path once, returning the final and the furthest distance from the start.
+pub fn parse(input: &str) -> (i32, i32) {
     let (mut q, mut r) = (0i32, 0i32);
     let mut furthest = 0;
     let dist = |q: i32, r: i32| (q.abs() + r.abs() + (q + r).abs()) / 2;
@@ -24,17 +25,12 @@ fn solve(input: &str) -> (i32, i32) {
     (dist(q, r), furthest)
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(&(last, _): &(i32, i32)) -> i32 {
+    last
 }
 
-pub fn part1(input: &str) -> i32 {
-    solve(input).0
-}
-
-pub fn part2(input: &str) -> i32 {
-    solve(input).1
+pub fn part2(&(_, furthest): &(i32, i32)) -> i32 {
+    furthest
 }
 
 #[cfg(test)]
@@ -43,10 +39,10 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1("ne,ne,ne"), 3);
-        assert_eq!(part1("ne,ne,sw,sw"), 0);
-        assert_eq!(part1("ne,ne,s,s"), 2);
-        assert_eq!(part1("se,sw,se,sw,sw"), 3);
-        assert_eq!(part2("ne,ne,sw,sw"), 2);
+        assert_eq!(part1(&parse("ne,ne,ne")), 3);
+        assert_eq!(part1(&parse("ne,ne,sw,sw")), 0);
+        assert_eq!(part1(&parse("ne,ne,s,s")), 2);
+        assert_eq!(part1(&parse("se,sw,se,sw,sw")), 3);
+        assert_eq!(part2(&parse("ne,ne,sw,sw")), 2);
     }
 }

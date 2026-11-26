@@ -3,54 +3,41 @@
 //! Each of the 128 rows is the knot hash (from day 10) of `key-row`, read as bits.
 //! Part 2 counts connected regions of used squares with a flood fill.
 
+use crate::util::grid::Grid;
+use crate::util::point::Point;
 use crate::year2017::day10::knot_hash;
 
-fn grid(input: &str) -> Vec<[bool; 128]> {
+pub fn parse(input: &str) -> Grid<bool> {
     let key = input.trim();
-    (0..128)
-        .map(|row| {
-            let hash = knot_hash(&format!("{key}-{row}"));
-            let mut bits = [false; 128];
-            for (i, bit) in bits.iter_mut().enumerate() {
-                *bit = hash[i / 8] >> (7 - i % 8) & 1 == 1;
-            }
-            bits
-        })
-        .collect()
-}
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> usize {
-    grid(input).iter().flatten().filter(|&&b| b).count()
-}
-
-pub fn part2(input: &str) -> usize {
-    let mut g = grid(input);
-    let mut regions = 0;
+    let mut grid = Grid::new(128, 128, false);
     for y in 0..128 {
+        let hash = knot_hash(&format!("{key}-{y}"));
         for x in 0..128 {
-            if !g[y][x] {
-                continue;
-            }
-            regions += 1;
-            let mut stack = vec![(x, y)];
-            g[y][x] = false;
-            while let Some((cx, cy)) = stack.pop() {
-                let neighbours = [
-                    (cx.wrapping_sub(1), cy),
-                    (cx + 1, cy),
-                    (cx, cy.wrapping_sub(1)),
-                    (cx, cy + 1),
-                ];
-                for (nx, ny) in neighbours {
-                    if nx < 128 && ny < 128 && g[ny][nx] {
-                        g[ny][nx] = false;
-                        stack.push((nx, ny));
-                    }
+            grid[Point::new(x, y)] = hash[x as usize / 8] >> (7 - x % 8) & 1 == 1;
+        }
+    }
+    grid
+}
+
+pub fn part1(grid: &Grid<bool>) -> usize {
+    grid.cells.iter().filter(|&&b| b).count()
+}
+
+pub fn part2(grid: &Grid<bool>) -> usize {
+    let mut used = grid.clone();
+    let mut regions = 0;
+    for start in grid.points() {
+        if !used[start] {
+            continue;
+        }
+        regions += 1;
+        used[start] = false;
+        let mut stack = vec![start];
+        while let Some(p) = stack.pop() {
+            for n in p.neighbors() {
+                if used.get(n) == Some(&true) {
+                    used[n] = false;
+                    stack.push(n);
                 }
             }
         }
@@ -64,7 +51,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1("flqrgnkx"), 8108);
-        assert_eq!(part2("flqrgnkx"), 1242);
+        assert_eq!(part1(&parse("flqrgnkx")), 8108);
+        assert_eq!(part2(&parse("flqrgnkx")), 1242);
     }
 }

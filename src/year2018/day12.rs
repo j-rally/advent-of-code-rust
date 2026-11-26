@@ -3,7 +3,8 @@
 //! Simulate the pots with an offset-tracked vector. The pattern eventually becomes a glider
 //! that shifts by a constant amount per generation, so part 2 extrapolates linearly.
 
-fn read_input(input: &str) -> (Vec<bool>, [bool; 32]) {
+/// The initial pots, and the rule outcome for each 5-pot window read as a binary number.
+pub fn parse(input: &str) -> (Vec<bool>, [bool; 32]) {
     let mut lines = input.lines().map(str::trim);
     let initial = lines.next().unwrap().trim_start_matches("initial state: ");
     let state = initial.bytes().map(|b| b == b'#').collect();
@@ -44,11 +45,11 @@ fn sum(state: &[bool], offset: i64) -> i64 {
         .sum()
 }
 
-fn run(input: &str, generations: i64) -> i64 {
-    let (mut state, rules) = read_input(input);
+fn run((initial, rules): &(Vec<bool>, [bool; 32]), generations: i64) -> i64 {
+    let mut state = initial.clone();
     let mut offset = 0;
     for r#gen in 0..generations {
-        let (next, next_offset) = step(&state, offset, &rules);
+        let (next, next_offset) = step(&state, offset, rules);
         if next == state {
             let remaining = generations - r#gen;
             let count = state.iter().filter(|&&p| p).count() as i64;
@@ -60,16 +61,11 @@ fn run(input: &str, generations: i64) -> i64 {
     sum(&state, offset)
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> i64 {
+pub fn part1(input: &(Vec<bool>, [bool; 32])) -> i64 {
     run(input, 20)
 }
 
-pub fn part2(input: &str) -> i64 {
+pub fn part2(input: &(Vec<bool>, [bool; 32])) -> i64 {
     run(input, 50_000_000_000)
 }
 
@@ -98,13 +94,14 @@ initial state: #..#.#..##......###...###
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE), 325);
+        let input = parse(EXAMPLE);
+        assert_eq!(part1(&input), 325);
         // Brute force and extrapolation must agree.
-        let (mut state, rules) = read_input(EXAMPLE);
+        let (mut state, rules) = input.clone();
         let mut offset = 0;
         for _ in 0..300 {
             (state, offset) = step(&state, offset, &rules);
         }
-        assert_eq!(run(EXAMPLE, 300), sum(&state, offset));
+        assert_eq!(run(&input, 300), sum(&state, offset));
     }
 }
