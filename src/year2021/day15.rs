@@ -3,28 +3,20 @@
 //! Dijkstra over the grid with a binary heap. Part 2 tiles the grid 5x5 virtually, computing the
 //! risk of a tiled cell as `(base + tx + ty - 1) % 9 + 1`.
 
+use crate::util::grid::Grid;
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 
-fn read_input(input: &str) -> (Vec<u8>, usize, usize) {
-    let lines: Vec<&[u8]> = input
-        .lines()
-        .map(|l| l.trim().as_bytes())
-        .filter(|l| !l.is_empty())
-        .collect();
-    let (h, w) = (lines.len(), lines[0].len());
-    (
-        lines
-            .iter()
-            .flat_map(|l| l.iter().map(|b| b - b'0'))
-            .collect(),
-        w,
-        h,
-    )
+/// Risk levels as numbers `1..=9`.
+pub fn parse(input: &str) -> Grid<u8> {
+    let mut grid = Grid::parse(input);
+    grid.cells.iter_mut().for_each(|b| *b -= b'0');
+    grid
 }
 
-fn lowest_risk(input: &str, scale: usize) -> u32 {
-    let (base, bw, bh) = read_input(input);
+/// Dijkstra over the flat cell array, which is faster than going through `Point`s here.
+fn lowest_risk(grid: &Grid<u8>, scale: usize) -> u32 {
+    let (base, bw, bh) = (&grid.cells, grid.width as usize, grid.height as usize);
     let (w, h) = (bw * scale, bh * scale);
     let risk = |x: usize, y: usize| -> u32 {
         let v = base[(y % bh) * bw + x % bw] as usize + x / bw + y / bh;
@@ -60,16 +52,11 @@ fn lowest_risk(input: &str, scale: usize) -> u32 {
     unreachable!()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part1(input: &Grid<u8>) -> impl std::fmt::Display + use<> {
     lowest_risk(input, 1)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part2(input: &Grid<u8>) -> impl std::fmt::Display + use<> {
     lowest_risk(input, 5)
 }
 
@@ -91,7 +78,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "40");
-        assert_eq!(part2(EXAMPLE).to_string(), "315");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "40");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "315");
     }
 }

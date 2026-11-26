@@ -3,35 +3,48 @@
 //! Fold the commands into a position. In part 2 the depth component of part 1 is exactly the
 //! "aim", so a single pass computes both.
 
-fn simulate(input: &str) -> (i64, i64, i64) {
-    let (mut pos, mut aim, mut depth) = (0, 0, 0);
+pub enum Command {
+    Forward(i64),
+    Down(i64),
+    Up(i64),
+}
+
+pub fn parse(input: &str) -> Vec<Command> {
     let mut tokens = input.split_ascii_whitespace();
+    let mut commands = Vec::new();
     while let (Some(cmd), Some(n)) = (tokens.next(), tokens.next()) {
-        let n: i64 = n.parse().unwrap();
-        match cmd {
-            "forward" => {
+        let n = n.parse().unwrap();
+        commands.push(match cmd {
+            "forward" => Command::Forward(n),
+            "down" => Command::Down(n),
+            "up" => Command::Up(n),
+            _ => unreachable!(),
+        });
+    }
+    commands
+}
+
+fn simulate(commands: &[Command]) -> (i64, i64, i64) {
+    let (mut pos, mut aim, mut depth) = (0, 0, 0);
+    for command in commands {
+        match *command {
+            Command::Forward(n) => {
                 pos += n;
                 depth += aim * n;
             }
-            "down" => aim += n,
-            "up" => aim -= n,
-            _ => unreachable!(),
+            Command::Down(n) => aim += n,
+            Command::Up(n) => aim -= n,
         }
     }
     (pos, aim, depth)
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part1(input: &[Command]) -> impl std::fmt::Display + use<> {
     let (pos, aim, _) = simulate(input);
     pos * aim
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part2(input: &[Command]) -> impl std::fmt::Display + use<> {
     let (pos, _, depth) = simulate(input);
     pos * depth
 }
@@ -44,7 +57,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "150");
-        assert_eq!(part2(EXAMPLE).to_string(), "900");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "150");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "900");
     }
 }

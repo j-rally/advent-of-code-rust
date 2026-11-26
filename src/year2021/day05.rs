@@ -3,7 +3,7 @@
 //! Rasterise each line segment onto a dense grid of counters, stepping by the sign of the delta
 //! in each axis, and count cells covered at least twice.
 
-fn read_input(input: &str) -> Vec<[i32; 4]> {
+pub fn parse(input: &str) -> Vec<[i32; 4]> {
     input
         .lines()
         .filter(|l| !l.trim().is_empty())
@@ -18,12 +18,11 @@ fn read_input(input: &str) -> Vec<[i32; 4]> {
         .collect()
 }
 
-fn overlaps(input: &str, diagonals: bool) -> usize {
-    let lines = read_input(input);
+fn overlaps(lines: &[[i32; 4]], diagonals: bool) -> usize {
     let size = lines.iter().flatten().copied().max().unwrap_or(0) as usize + 1;
     let mut grid = vec![0u8; size * size];
     let mut total = 0;
-    for [x1, y1, x2, y2] in lines {
+    for &[x1, y1, x2, y2] in lines {
         let (dx, dy) = ((x2 - x1).signum(), (y2 - y1).signum());
         if !diagonals && dx != 0 && dy != 0 {
             continue;
@@ -45,16 +44,11 @@ fn overlaps(input: &str, diagonals: bool) -> usize {
     total
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part1(input: &[[i32; 4]]) -> impl std::fmt::Display + use<> {
     overlaps(input, false)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part2(input: &[[i32; 4]]) -> impl std::fmt::Display + use<> {
     overlaps(input, true)
 }
 
@@ -76,7 +70,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "5");
-        assert_eq!(part2(EXAMPLE).to_string(), "12");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "5");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "12");
     }
 }

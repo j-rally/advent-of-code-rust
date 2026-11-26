@@ -3,30 +3,30 @@
 //! Count ones per bit column for gamma/epsilon. For the ratings, repeatedly filter the list by
 //! the most (or least) common bit at each position until one number remains.
 
-fn read_input(input: &str) -> (Vec<u32>, usize) {
+pub struct Report {
+    nums: Vec<u32>,
+    width: usize,
+}
+
+pub fn parse(input: &str) -> Report {
     let lines: Vec<&str> = input.split_ascii_whitespace().collect();
     let width = lines[0].len();
     let nums = lines
         .iter()
         .map(|l| u32::from_str_radix(l, 2).unwrap())
         .collect();
-    (nums, width)
+    Report { nums, width }
 }
 
 fn ones(nums: &[u32], bit: usize) -> usize {
     nums.iter().filter(|&&n| n >> bit & 1 == 1).count()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    let (nums, width) = read_input(input);
+pub fn part1(input: &Report) -> impl std::fmt::Display + use<> {
+    let Report { nums, width } = input;
     let mut gamma = 0;
-    for bit in 0..width {
-        if 2 * ones(&nums, bit) > nums.len() {
+    for bit in 0..*width {
+        if 2 * ones(nums, bit) > nums.len() {
             gamma |= 1 << bit;
         }
     }
@@ -46,9 +46,9 @@ fn rating(mut nums: Vec<u32>, width: usize, most: bool) -> u32 {
     nums[0]
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    let (nums, width) = read_input(input);
-    rating(nums.clone(), width, true) * rating(nums, width, false)
+pub fn part2(input: &Report) -> impl std::fmt::Display + use<> {
+    let Report { nums, width } = input;
+    rating(nums.clone(), *width, true) * rating(nums.clone(), *width, false)
 }
 
 #[cfg(test)]
@@ -60,7 +60,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "198");
-        assert_eq!(part2(EXAMPLE).to_string(), "230");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "198");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "230");
     }
 }

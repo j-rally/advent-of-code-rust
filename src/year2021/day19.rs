@@ -9,7 +9,7 @@ use std::collections::VecDeque;
 
 type Point = [i32; 3];
 
-fn read_input(input: &str) -> Vec<Vec<Point>> {
+fn parse_scanners(input: &str) -> Vec<Vec<Point>> {
     let input = input.replace('\r', "");
     input
         .trim()
@@ -101,8 +101,14 @@ fn align(
     None
 }
 
-fn solve(input: &str) -> (usize, i32) {
-    let scanners = read_input(input);
+pub struct Map {
+    beacons: FxHashSet<Point>,
+    scanners: Vec<Point>,
+}
+
+/// Reads the reports and places every scanner and beacon in scanner 0's frame.
+pub fn parse(input: &str) -> Map {
+    let scanners = parse_scanners(input);
     let n = scanners.len();
     let prints: Vec<FxHashSet<i32>> = scanners.iter().map(|s| fingerprint(s)).collect();
     let rots = rotations();
@@ -124,27 +130,26 @@ fn solve(input: &str) -> (usize, i32) {
         }
     }
 
-    let beacons: FxHashSet<Point> = placed.iter().flatten().flatten().copied().collect();
+    let beacons = placed.iter().flatten().flatten().copied().collect();
+    Map {
+        beacons,
+        scanners: positions,
+    }
+}
+
+pub fn part1(input: &Map) -> impl std::fmt::Display + use<> {
+    input.beacons.len()
+}
+
+pub fn part2(input: &Map) -> impl std::fmt::Display + use<> {
+    let positions = &input.scanners;
     let mut far = 0;
-    for a in &positions {
-        for b in &positions {
+    for a in positions {
+        for b in positions {
             far = far.max((0..3).map(|k| (a[k] - b[k]).abs()).sum());
         }
     }
-    (beacons.len(), far)
-}
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    solve(input).0
-}
-
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    solve(input).1
+    far
 }
 
 #[cfg(test)]
@@ -292,7 +297,7 @@ mod tests {
     #[test]
     fn examples() {
         assert_eq!(rotations().len(), 24);
-        assert_eq!(part1(EXAMPLE).to_string(), "79");
-        assert_eq!(part2(EXAMPLE).to_string(), "3621");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "79");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "3621");
     }
 }

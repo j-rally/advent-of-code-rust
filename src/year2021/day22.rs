@@ -6,9 +6,10 @@
 
 use rustc_hash::FxHashMap;
 
-type Cuboid = [i64; 6];
+pub type Cuboid = [i64; 6];
 
-fn read_input(input: &str) -> Vec<(bool, Cuboid)> {
+/// `(on?, [x0, x1, y0, y1, z0, z1])` per step.
+pub fn parse(input: &str) -> Vec<(bool, Cuboid)> {
     input
         .lines()
         .map(str::trim)
@@ -62,22 +63,17 @@ fn reboot(steps: impl Iterator<Item = (bool, Cuboid)>) -> i64 {
     signed.iter().map(|(c, s)| volume(c) * s).sum()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part1(input: &[(bool, Cuboid)]) -> impl std::fmt::Display + use<> {
     let region = [-50, 50, -50, 50, -50, 50];
     reboot(
-        read_input(input)
-            .into_iter()
-            .filter_map(|(on, c)| intersect(&c, &region).map(|c| (on, c))),
+        input
+            .iter()
+            .filter_map(|(on, c)| intersect(c, &region).map(|c| (*on, c))),
     )
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    reboot(read_input(input).into_iter())
+pub fn part2(input: &[(bool, Cuboid)]) -> impl std::fmt::Display + use<> {
+    reboot(input.iter().copied())
 }
 
 #[cfg(test)]
@@ -154,8 +150,8 @@ off x=-93533..-4276,y=-16170..68771,z=-104985..-24507
 
     #[test]
     fn examples() {
-        assert_eq!(part1(SMALL).to_string(), "39");
-        assert_eq!(part1(LARGE).to_string(), "474140");
-        assert_eq!(part2(LARGE).to_string(), "2758514936282235");
+        assert_eq!(part1(&parse(SMALL)).to_string(), "39");
+        assert_eq!(part1(&parse(LARGE)).to_string(), "474140");
+        assert_eq!(part2(&parse(LARGE)).to_string(), "2758514936282235");
     }
 }

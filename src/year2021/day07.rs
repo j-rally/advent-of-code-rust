@@ -3,7 +3,7 @@
 //! Linear cost is minimised at the median. Triangular cost is minimised within 1 of the mean, so
 //! checking a few positions around the mean suffices.
 
-fn read_input(input: &str) -> Vec<i64> {
+pub fn parse(input: &str) -> Vec<i64> {
     input
         .trim()
         .split(',')
@@ -11,20 +11,14 @@ fn read_input(input: &str) -> Vec<i64> {
         .collect()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    let mut crabs = read_input(input);
+pub fn part1(input: &[i64]) -> impl std::fmt::Display + use<> {
+    let mut crabs = input.to_vec();
     crabs.sort_unstable();
     let median = crabs[crabs.len() / 2];
     crabs.iter().map(|c| (c - median).abs()).sum::<i64>()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    let crabs = read_input(input);
+pub fn part2(crabs: &[i64]) -> impl std::fmt::Display + use<> {
     let mean = crabs.iter().sum::<i64>() / crabs.len() as i64;
     let cost = |t: i64| -> i64 {
         crabs
@@ -46,7 +40,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "37");
-        assert_eq!(part2(EXAMPLE).to_string(), "168");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "37");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "168");
     }
 }

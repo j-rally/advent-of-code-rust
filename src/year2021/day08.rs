@@ -7,30 +7,32 @@ fn mask(s: &str) -> u8 {
     s.bytes().fold(0, |m, b| m | 1 << (b - b'a'))
 }
 
-fn entries(input: &str) -> impl Iterator<Item = (Vec<u8>, Vec<u8>)> + '_ {
-    input.lines().filter(|l| !l.trim().is_empty()).map(|l| {
-        let (a, b) = l.split_once('|').unwrap();
-        (
-            a.split_ascii_whitespace().map(mask).collect(),
-            b.split_ascii_whitespace().map(mask).collect(),
-        )
-    })
-}
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
+/// `(ten patterns, four output digits)` per entry, as segment masks.
+pub fn parse(input: &str) -> Vec<(Vec<u8>, Vec<u8>)> {
     input
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| {
+            let (a, b) = l.split_once('|').unwrap();
+            (
+                a.split_ascii_whitespace().map(mask).collect(),
+                b.split_ascii_whitespace().map(mask).collect(),
+            )
+        })
+        .collect()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    entries(input)
+pub fn part1(input: &[(Vec<u8>, Vec<u8>)]) -> impl std::fmt::Display + use<> {
+    input
+        .iter()
         .flat_map(|(_, out)| out)
         .filter(|m| matches!(m.count_ones(), 2 | 3 | 4 | 7))
         .count()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    entries(input)
+pub fn part2(input: &[(Vec<u8>, Vec<u8>)]) -> impl std::fmt::Display + use<> {
+    input
+        .iter()
         .map(|(patterns, out)| {
             let one = *patterns.iter().find(|m| m.count_ones() == 2).unwrap();
             let four = *patterns.iter().find(|m| m.count_ones() == 4).unwrap();
@@ -77,7 +79,7 @@ gcafb gcf dcaebfg ecagb gf abcdeg gaef cafbge fdbac fegbdc | fgae cfgab fg bagce
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "26");
-        assert_eq!(part2(EXAMPLE).to_string(), "61229");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "26");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "61229");
     }
 }

@@ -3,62 +3,41 @@
 //! Low points are cells lower than all orthogonal neighbours. Basins are the connected regions
 //! of non-9 cells, found with an iterative flood fill.
 
-fn read_input(input: &str) -> (Vec<u8>, usize, usize) {
-    let lines: Vec<&[u8]> = input
-        .lines()
-        .map(|l| l.trim().as_bytes())
-        .filter(|l| !l.is_empty())
-        .collect();
-    let (h, w) = (lines.len(), lines[0].len());
-    let grid = lines
-        .iter()
-        .flat_map(|l| l.iter().map(|b| b - b'0'))
-        .collect();
-    (grid, w, h)
+use crate::util::grid::Grid;
+
+pub fn parse(input: &str) -> Grid<u8> {
+    Grid::parse(input)
 }
 
-fn neighbours(i: usize, w: usize, h: usize) -> impl Iterator<Item = usize> {
-    let (x, y) = (i % w, i / w);
-    [
-        (x > 0).then(|| i - 1),
-        (x + 1 < w).then(|| i + 1),
-        (y > 0).then(|| i - w),
-        (y + 1 < h).then(|| i + w),
-    ]
-    .into_iter()
-    .flatten()
-}
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    let (grid, w, h) = read_input(input);
-    (0..grid.len())
-        .filter(|&i| neighbours(i, w, h).all(|j| grid[j] > grid[i]))
-        .map(|i| grid[i] as u32 + 1)
+pub fn part1(grid: &Grid<u8>) -> impl std::fmt::Display + use<> {
+    grid.points()
+        .filter(|&p| {
+            p.neighbors()
+                .all(|n| grid.get(n).is_none_or(|&h| h > grid[p]))
+        })
+        .map(|p| (grid[p] - b'0') as u32 + 1)
         .sum::<u32>()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    let (mut grid, w, h) = read_input(input);
+pub fn part2(grid: &Grid<u8>) -> impl std::fmt::Display + use<> {
+    let mut grid = grid.clone();
     let mut sizes = Vec::new();
     let mut stack = Vec::new();
-    for start in 0..grid.len() {
-        if grid[start] == 9 {
+    for start in grid.points() {
+        if grid[start] == b'9' {
             continue;
         }
-        grid[start] = 9;
+        grid[start] = b'9';
         stack.push(start);
         let mut size = 0;
-        while let Some(i) = stack.pop() {
+        while let Some(p) = stack.pop() {
             size += 1;
-            for j in neighbours(i, w, h) {
-                if grid[j] != 9 {
-                    grid[j] = 9;
-                    stack.push(j);
+            for n in p.neighbors() {
+                if let Some(h) = grid.get_mut(n)
+                    && *h != b'9'
+                {
+                    *h = b'9';
+                    stack.push(n);
                 }
             }
         }
@@ -76,7 +55,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "15");
-        assert_eq!(part2(EXAMPLE).to_string(), "1134");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "15");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "1134");
     }
 }

@@ -18,8 +18,9 @@ fn slot(room: usize, k: usize) -> usize {
     11 + room * 4 + k
 }
 
-fn read_input(input: &str, unfold: bool) -> (State, usize) {
-    let mut rows: Vec<Vec<u8>> = input
+/// The amphipods in each room row, top to bottom, as `1..=4` for `A..=D`.
+pub fn parse(input: &str) -> Vec<Vec<u8>> {
+    input
         .lines()
         .filter_map(|l| {
             let letters: Vec<u8> = l
@@ -29,7 +30,11 @@ fn read_input(input: &str, unfold: bool) -> (State, usize) {
                 .collect();
             (letters.len() == 4).then_some(letters)
         })
-        .collect();
+        .collect()
+}
+
+fn start_state(rows: &[Vec<u8>], unfold: bool) -> (State, usize) {
+    let mut rows = rows.to_vec();
     if unfold {
         rows.insert(1, vec![4, 3, 2, 1]);
         rows.insert(2, vec![4, 2, 1, 3]);
@@ -48,8 +53,8 @@ fn hall_clear(s: &State, from: usize, to: usize) -> bool {
     (lo..=hi).all(|h| s[h] == 0)
 }
 
-fn organise(input: &str, unfold: bool) -> u32 {
-    let (start, depth) = read_input(input, unfold);
+fn organise(rows: &[Vec<u8>], unfold: bool) -> u32 {
+    let (start, depth) = start_state(rows, unfold);
     let mut goal = [0; 27];
     for r in 0..4 {
         for k in 0..depth {
@@ -129,16 +134,11 @@ fn organise(input: &str, unfold: bool) -> u32 {
     unreachable!()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part1(input: &[Vec<u8>]) -> impl std::fmt::Display + use<> {
     organise(input, false)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part2(input: &[Vec<u8>]) -> impl std::fmt::Display + use<> {
     organise(input, true)
 }
 
@@ -155,7 +155,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "12521");
-        assert_eq!(part2(EXAMPLE).to_string(), "44169");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "12521");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "44169");
     }
 }

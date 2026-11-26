@@ -4,7 +4,8 @@
 //! push `w + B`, `div z 26` blocks pop and must satisfy `w_i = w_j + B_j + A_i`. Each matched
 //! pair of digits is then chosen independently to maximise or minimise the model number.
 
-fn constraints(input: &str) -> Vec<(usize, usize, i64)> {
+/// `(j, i, diff)` for each matched push/pop pair of digits: `w_i = w_j + diff`.
+pub fn parse(input: &str) -> Vec<(usize, usize, i64)> {
     let lines: Vec<&str> = input
         .lines()
         .map(str::trim)
@@ -19,7 +20,6 @@ fn constraints(input: &str) -> Vec<(usize, usize, i64)> {
         let b = arg(block[15]);
         if pops {
             let (j, bj) = stack.pop().unwrap();
-            // w_i = w_j + diff
             pairs.push((j, i, bj + a));
         } else {
             stack.push((i, b));
@@ -28,9 +28,9 @@ fn constraints(input: &str) -> Vec<(usize, usize, i64)> {
     pairs
 }
 
-fn model(input: &str, largest: bool) -> String {
+fn model(constraints: &[(usize, usize, i64)], largest: bool) -> String {
     let mut digits = [0i64; 14];
-    for (j, i, diff) in constraints(input) {
+    for &(j, i, diff) in constraints {
         let wj = if largest {
             9.min(9 - diff)
         } else {
@@ -42,16 +42,11 @@ fn model(input: &str, largest: bool) -> String {
     digits.iter().map(|d| d.to_string()).collect()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part1(input: &[(usize, usize, i64)]) -> impl std::fmt::Display + use<> {
     model(input, true)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part2(input: &[(usize, usize, i64)]) -> impl std::fmt::Display + use<> {
     model(input, false)
 }
 
@@ -117,8 +112,8 @@ mod tests {
     #[test]
     fn synthetic_program() {
         let program = synthetic();
-        let hi = part1(&program).to_string();
-        let lo = part2(&program).to_string();
+        let hi = part1(&parse(&program)).to_string();
+        let lo = part2(&parse(&program)).to_string();
         assert_eq!(run(&program, &hi), 0);
         assert_eq!(run(&program, &lo), 0);
         assert!(lo <= hi);

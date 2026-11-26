@@ -3,7 +3,13 @@
 //! Only adjacent pair counts matter, so each step maps pair `AB` with insertion `C` to `AC` and
 //! `CB`. Element counts are the first letter of every pair plus the final template letter.
 
-fn solve(input: &str, steps: usize) -> u64 {
+pub struct Polymer {
+    template: Vec<usize>,
+    /// Element inserted between each pair, or `usize::MAX` for none.
+    rules: [[usize; 26]; 26],
+}
+
+pub fn parse(input: &str) -> Polymer {
     let mut lines = input.lines().map(str::trim).filter(|l| !l.is_empty());
     let template: Vec<usize> = lines
         .next()
@@ -16,6 +22,11 @@ fn solve(input: &str, steps: usize) -> u64 {
         let b = line.as_bytes();
         rules[(b[0] - b'A') as usize][(b[1] - b'A') as usize] = (b[line.len() - 1] - b'A') as usize;
     }
+    Polymer { template, rules }
+}
+
+fn solve(polymer: &Polymer, steps: usize) -> u64 {
+    let Polymer { template, rules } = polymer;
 
     let mut pairs = [[0u64; 26]; 26];
     for w in template.windows(2) {
@@ -50,16 +61,11 @@ fn solve(input: &str, steps: usize) -> u64 {
     present.clone().max().unwrap() - present.min().unwrap()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part1(input: &Polymer) -> impl std::fmt::Display + use<> {
     solve(input, 10)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part2(input: &Polymer) -> impl std::fmt::Display + use<> {
     solve(input, 40)
 }
 
@@ -89,7 +95,7 @@ CN -> C
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "1588");
-        assert_eq!(part2(EXAMPLE).to_string(), "2188189693529");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "1588");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "2188189693529");
     }
 }

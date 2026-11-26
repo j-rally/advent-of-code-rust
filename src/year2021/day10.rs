@@ -3,7 +3,7 @@
 //! Push expected closers onto a stack. A mismatch makes the line corrupted; otherwise whatever
 //! remains on the stack (popped in reverse) is the completion string.
 
-enum Line {
+pub enum Line {
     Corrupted(u64),
     Incomplete(u64),
 }
@@ -40,31 +40,29 @@ fn check(line: &str) -> Line {
     Line::Incomplete(score)
 }
 
-fn lines(input: &str) -> impl Iterator<Item = Line> + '_ {
+pub fn parse(input: &str) -> Vec<Line> {
     input
         .lines()
         .map(str::trim)
         .filter(|l| !l.is_empty())
         .map(check)
+        .collect()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
+pub fn part1(input: &[Line]) -> impl std::fmt::Display + use<> {
     input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    lines(input)
-        .map(|l| match l {
+        .iter()
+        .map(|l| match *l {
             Line::Corrupted(s) => s,
             Line::Incomplete(_) => 0,
         })
         .sum::<u64>()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    let mut scores: Vec<u64> = lines(input)
-        .filter_map(|l| match l {
+pub fn part2(input: &[Line]) -> impl std::fmt::Display + use<> {
+    let mut scores: Vec<u64> = input
+        .iter()
+        .filter_map(|l| match *l {
             Line::Incomplete(s) => Some(s),
             Line::Corrupted(_) => None,
         })
@@ -91,7 +89,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "26397");
-        assert_eq!(part2(EXAMPLE).to_string(), "288957");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "26397");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "288957");
     }
 }

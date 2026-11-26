@@ -4,9 +4,9 @@
 //! splits are then simple list edits, and the magnitude folds adjacent same-depth leaves on a
 //! stack.
 
-type Number = Vec<(u32, u32)>;
+pub type Number = Vec<(u32, u32)>;
 
-fn read_input(line: &str) -> Number {
+fn parse_number(line: &str) -> Number {
     let mut depth = 0;
     let mut out = Vec::new();
     for b in line.bytes() {
@@ -67,30 +67,23 @@ fn magnitude(n: &Number) -> u32 {
     stack[0].0
 }
 
-fn numbers(input: &str) -> Vec<Number> {
+pub fn parse(input: &str) -> Vec<Number> {
     input
         .lines()
         .map(str::trim)
         .filter(|l| !l.is_empty())
-        .map(read_input)
+        .map(parse_number)
         .collect()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    let nums = numbers(input);
+pub fn part1(nums: &[Number]) -> impl std::fmt::Display + use<> {
     let sum = nums[1..]
         .iter()
         .fold(nums[0].clone(), |acc, n| add(&acc, n));
     magnitude(&sum)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    let nums = numbers(input);
+pub fn part2(nums: &[Number]) -> impl std::fmt::Display + use<> {
     let mut best = 0;
     for (i, a) in nums.iter().enumerate() {
         for (j, b) in nums.iter().enumerate() {
@@ -121,12 +114,12 @@ mod tests {
     #[test]
     fn examples() {
         assert_eq!(
-            magnitude(&read_input(
+            magnitude(&parse_number(
                 "[[[[8,7],[7,7]],[[8,6],[7,7]]],[[[0,7],[6,6]],[8,7]]]"
             )),
             3488
         );
-        assert_eq!(part1(EXAMPLE).to_string(), "4140");
-        assert_eq!(part2(EXAMPLE).to_string(), "3993");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "4140");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "3993");
     }
 }
