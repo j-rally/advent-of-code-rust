@@ -41,10 +41,10 @@ impl Sim<'_> {
                     .all(|&r| r & 1 == 0)
                     .then(|| rock.iter().map(|&r| r >> 1).collect())
             };
-            if let Some(s) = shifted {
-                if self.fits(&s, y) {
-                    rock = s;
-                }
+            if let Some(s) = shifted
+                && self.fits(&s, y)
+            {
+                rock = s;
             }
             if y > 0 && self.fits(&rock, y - 1) {
                 y -= 1;
@@ -61,9 +61,13 @@ impl Sim<'_> {
     }
 }
 
-fn height(input: &str, total: u64) -> u64 {
+pub fn parse(input: &str) -> Vec<u8> {
+    input.trim().as_bytes().to_vec()
+}
+
+fn height(jets: &[u8], total: u64) -> u64 {
     let mut sim = Sim {
-        jets: input.trim().as_bytes(),
+        jets,
         jet: 0,
         tower: Vec::new(),
     };
@@ -91,16 +95,11 @@ fn height(input: &str, total: u64) -> u64 {
     sim.tower.len() as u64 + extra
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part1(input: &[u8]) -> impl std::fmt::Display + use<> {
     height(input, 2022)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part2(input: &[u8]) -> impl std::fmt::Display + use<> {
     height(input, 1_000_000_000_000)
 }
 
@@ -112,7 +111,7 @@ mod tests {
 
     #[test]
     fn example() {
-        assert_eq!(part1(EXAMPLE).to_string(), "3068");
-        assert_eq!(part2(EXAMPLE).to_string(), "1514285714288");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "3068");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "1514285714288");
     }
 }

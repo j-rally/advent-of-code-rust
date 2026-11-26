@@ -1,9 +1,12 @@
 //! # Day 10: Cathode-Ray Tube
 //!
 //! Expand instructions into per-cycle X values; part 2 renders the 40x6 CRT and
-//! decodes the letters with a lookup table for the 4x6 AoC font.
+//! reads the letters with the shared OCR helper.
 
-fn xs(input: &str) -> Vec<i32> {
+use crate::util::ocr::recognize;
+
+/// The value of X during each cycle.
+pub fn parse(input: &str) -> Vec<i32> {
     let mut x = 1;
     let mut v = Vec::new();
     for line in input.lines().map(str::trim).filter(|l| !l.is_empty()) {
@@ -16,21 +19,14 @@ fn xs(input: &str) -> Vec<i32> {
     v
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    let v = xs(input);
+pub fn part1(v: &[i32]) -> impl std::fmt::Display + use<> {
     [20, 60, 100, 140, 180, 220]
         .iter()
         .map(|&c| c as i32 * v[c - 1])
         .sum::<i32>()
 }
 
-fn render(input: &str) -> Vec<Vec<bool>> {
-    let v = xs(input);
+fn render(v: &[i32]) -> Vec<Vec<bool>> {
     (0..6)
         .map(|row| {
             (0..40)
@@ -40,50 +36,8 @@ fn render(input: &str) -> Vec<Vec<bool>> {
         .collect()
 }
 
-const FONT: [(char, &str); 17] = [
-    ('A', ".##.#..##..######..##..#"),
-    ('B', "###.#..####.#..##..####."),
-    ('C', ".##.#..##...#...#..#.##."),
-    ('E', "#####...###.#...#...####"),
-    ('F', "#####...###.#...#...#..."),
-    ('G', ".##.#..##...#.###..#.###"),
-    ('H', "#..##..######..##..##..#"),
-    ('I', ".###..#...#...#...#..###"),
-    ('J', "..##...#...#...##..#.##."),
-    ('K', "#..##.#.##..#.#.#.#.#..#"),
-    ('L', "#...#...#...#...#...####"),
-    ('O', ".##.#..##..##..##..#.##."),
-    ('P', "###.#..##..####.#...#..."),
-    ('R', "###.#..##..####.#.#.#..#"),
-    ('S', ".####...#....##....####."),
-    ('U', "#..##..##..##..##..#.##."),
-    ('Z', "####...#..#..#..#...####"),
-];
-
-/// Decodes a 6-row screen of 4-wide letters separated by one blank column.
-pub fn ocr(screen: &[Vec<bool>]) -> String {
-    let width = screen[0].len();
-    (0..width.div_ceil(5))
-        .map(|i| {
-            let glyph: String = (0..6)
-                .flat_map(|r| (0..4).map(move |c| (r, i * 5 + c)))
-                .map(|(r, c)| {
-                    if screen[r].get(c).copied().unwrap_or(false) {
-                        '#'
-                    } else {
-                        '.'
-                    }
-                })
-                .collect();
-            FONT.iter()
-                .find(|(_, g)| *g == glyph)
-                .map_or('?', |&(ch, _)| ch)
-        })
-        .collect()
-}
-
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    ocr(&render(input))
+pub fn part2(input: &[i32]) -> impl std::fmt::Display + use<> {
+    recognize(&render(input))
 }
 
 #[cfg(test)]
@@ -94,8 +48,8 @@ mod tests {
 
     #[test]
     fn example() {
-        assert_eq!(part1(EXAMPLE).to_string(), "13140");
-        let screen = render(EXAMPLE);
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "13140");
+        let screen = render(&parse(EXAMPLE));
         let first: String = screen[0]
             .iter()
             .map(|&b| if b { '#' } else { '.' })
@@ -117,6 +71,6 @@ mod tests {
             .iter()
             .map(|r| r.chars().map(|c| c == '#').collect())
             .collect();
-        assert_eq!(ocr(&screen), "HE");
+        assert_eq!(recognize(&screen), "HE");
     }
 }

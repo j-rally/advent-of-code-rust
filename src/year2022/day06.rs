@@ -2,8 +2,11 @@
 //!
 //! Sliding window with per-letter counts, tracking how many letters are duplicated.
 
-fn find(input: &str, n: usize) -> usize {
-    let b = input.trim().as_bytes();
+pub fn parse(input: &str) -> Vec<u8> {
+    input.trim().as_bytes().to_vec()
+}
+
+fn find(b: &[u8], n: usize) -> usize {
     let mut counts = [0u32; 256];
     let mut dups = 0;
     for i in 0..b.len() {
@@ -25,16 +28,11 @@ fn find(input: &str, n: usize) -> usize {
     unreachable!()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part1(input: &[u8]) -> impl std::fmt::Display + use<> {
     find(input, 4)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part2(input: &[u8]) -> impl std::fmt::Display + use<> {
     find(input, 14)
 }
 
@@ -44,10 +42,25 @@ mod tests {
 
     #[test]
     fn example() {
-        assert_eq!(part1("mjqjpqmgbljsphdztnvjfqwrcgsmlb").to_string(), "7");
-        assert_eq!(part1("bvwbjplbgvbhsrlpgdmjqwftvncz").to_string(), "5");
-        assert_eq!(part1("zcfzfwzzqfrljwzlrfnpqdbhtmscgvjw").to_string(), "11");
-        assert_eq!(part2("mjqjpqmgbljsphdztnvjfqwrcgsmlb").to_string(), "19");
-        assert_eq!(part2("zcfzfwzzqfrljwzlrfnpqdbhtmscgvjw").to_string(), "26");
+        assert_eq!(
+            part1(&parse("mjqjpqmgbljsphdztnvjfqwrcgsmlb")).to_string(),
+            "7"
+        );
+        assert_eq!(
+            part1(&parse("bvwbjplbgvbhsrlpgdmjqwftvncz")).to_string(),
+            "5"
+        );
+        assert_eq!(
+            part1(&parse("zcfzfwzzqfrljwzlrfnpqdbhtmscgvjw")).to_string(),
+            "11"
+        );
+        assert_eq!(
+            part2(&parse("mjqjpqmgbljsphdztnvjfqwrcgsmlb")).to_string(),
+            "19"
+        );
+        assert_eq!(
+            part2(&parse("zcfzfwzzqfrljwzlrfnpqdbhtmscgvjw")).to_string(),
+            "26"
+        );
     }
 }

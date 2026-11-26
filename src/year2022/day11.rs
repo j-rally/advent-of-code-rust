@@ -2,13 +2,15 @@
 //!
 //! Direct simulation. Part 2 keeps worry levels modulo the product of all divisors.
 
+#[derive(Clone)]
 enum Op {
     Add(u64),
     Mul(u64),
     Square,
 }
 
-struct Monkey {
+#[derive(Clone)]
+pub struct Monkey {
     items: Vec<u64>,
     op: Op,
     div: u64,
@@ -16,7 +18,7 @@ struct Monkey {
     no: usize,
 }
 
-fn read_input(input: &str) -> Vec<Monkey> {
+pub fn parse(input: &str) -> Vec<Monkey> {
     let input = input.replace('\r', "");
     input
         .split("\n\n")
@@ -48,8 +50,8 @@ fn read_input(input: &str) -> Vec<Monkey> {
         .collect()
 }
 
-fn solve(input: &str, rounds: usize, relief: bool) -> u64 {
-    let mut monkeys = read_input(input);
+fn solve(monkeys: &[Monkey], rounds: usize, relief: bool) -> u64 {
+    let mut monkeys = monkeys.to_vec();
     let modulus: u64 = monkeys.iter().map(|m| m.div).product();
     let mut counts = vec![0u64; monkeys.len()];
     for _ in 0..rounds {
@@ -77,16 +79,11 @@ fn solve(input: &str, rounds: usize, relief: bool) -> u64 {
     counts[0] * counts[1]
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part1(input: &[Monkey]) -> impl std::fmt::Display + use<> {
     solve(input, 20, true)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part2(input: &[Monkey]) -> impl std::fmt::Display + use<> {
     solve(input, 10_000, false)
 }
 
@@ -125,7 +122,7 @@ Monkey 3:
 
     #[test]
     fn example() {
-        assert_eq!(part1(EXAMPLE).to_string(), "10605");
-        assert_eq!(part2(EXAMPLE).to_string(), "2713310158");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "10605");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "2713310158");
     }
 }

@@ -3,29 +3,38 @@
 //! Simulate the knots step by step; each knot moves one step (with signum) toward
 //! its predecessor when they are no longer touching.
 
+use crate::util::point::{ORIGIN, Point};
 use rustc_hash::FxHashSet;
 
-fn simulate(input: &str, knots: usize) -> usize {
-    let mut rope = vec![(0i32, 0i32); knots];
+/// `(direction, steps)` per motion.
+pub fn parse(input: &str) -> Vec<(Point, u32)> {
+    input
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .map(|line| {
+            let (d, n) = line.split_once(' ').unwrap();
+            (
+                Point::from_direction(d.as_bytes()[0]).unwrap(),
+                n.parse().unwrap(),
+            )
+        })
+        .collect()
+}
+
+fn simulate(motions: &[(Point, u32)], knots: usize) -> usize {
+    let mut rope = vec![ORIGIN; knots];
     let mut seen = FxHashSet::default();
-    seen.insert((0, 0));
-    for line in input.lines().map(str::trim).filter(|l| !l.is_empty()) {
-        let (d, n) = line.split_once(' ').unwrap();
-        let (dx, dy) = match d {
-            "R" => (1, 0),
-            "L" => (-1, 0),
-            "U" => (0, 1),
-            _ => (0, -1),
-        };
-        for _ in 0..n.parse::<u32>().unwrap() {
-            rope[0].0 += dx;
-            rope[0].1 += dy;
+    seen.insert(ORIGIN);
+    for &(dir, n) in motions {
+        for _ in 0..n {
+            rope[0] += dir;
             for i in 1..knots {
-                let (hx, hy) = rope[i - 1];
-                let (tx, ty) = &mut rope[i];
-                if (hx - *tx).abs() > 1 || (hy - *ty).abs() > 1 {
-                    *tx += (hx - *tx).signum();
-                    *ty += (hy - *ty).signum();
+                let head = rope[i - 1];
+                let tail = &mut rope[i];
+                if (head.x - tail.x).abs() > 1 || (head.y - tail.y).abs() > 1 {
+                    tail.x += (head.x - tail.x).signum();
+                    tail.y += (head.y - tail.y).signum();
                 }
             }
             seen.insert(rope[knots - 1]);
@@ -34,16 +43,11 @@ fn simulate(input: &str, knots: usize) -> usize {
     seen.len()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part1(input: &[(Point, u32)]) -> impl std::fmt::Display + use<> {
     simulate(input, 2)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part2(input: &[(Point, u32)]) -> impl std::fmt::Display + use<> {
     simulate(input, 10)
 }
 
@@ -55,8 +59,8 @@ mod tests {
     fn example() {
         let small = "R 4\nU 4\nL 3\nD 1\nR 4\nD 1\nL 5\nR 2\n";
         let large = "R 5\nU 8\nL 8\nD 3\nR 17\nD 10\nL 25\nU 20\n";
-        assert_eq!(part1(small).to_string(), "13");
-        assert_eq!(part2(small).to_string(), "1");
-        assert_eq!(part2(large).to_string(), "36");
+        assert_eq!(part1(&parse(small)).to_string(), "13");
+        assert_eq!(part2(&parse(small)).to_string(), "1");
+        assert_eq!(part2(&parse(large)).to_string(), "36");
     }
 }

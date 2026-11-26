@@ -2,7 +2,8 @@
 //!
 //! Sum each blank-line separated group, sort descending, take the top one or three.
 
-fn totals(input: &str) -> Vec<u64> {
+/// Calories carried by each elf, largest first.
+pub fn parse(input: &str) -> Vec<u64> {
     let mut totals = Vec::new();
     let mut current = 0;
     for line in input.lines().map(str::trim) {
@@ -18,17 +19,12 @@ fn totals(input: &str) -> Vec<u64> {
     totals
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(input: &[u64]) -> impl std::fmt::Display + use<> {
+    input[0]
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    totals(input)[0]
-}
-
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    totals(input).iter().take(3).sum::<u64>()
+pub fn part2(input: &[u64]) -> impl std::fmt::Display + use<> {
+    input.iter().take(3).sum::<u64>()
 }
 
 #[cfg(test)]
@@ -39,7 +35,7 @@ mod tests {
 
     #[test]
     fn example() {
-        assert_eq!(part1(EXAMPLE).to_string(), "24000");
-        assert_eq!(part2(EXAMPLE).to_string(), "45000");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "24000");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "45000");
     }
 }

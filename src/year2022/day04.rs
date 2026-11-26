@@ -2,34 +2,31 @@
 //!
 //! Parse four numbers per line and compare the interval endpoints directly.
 
-fn pairs(input: &str) -> impl Iterator<Item = [u32; 4]> + '_ {
-    input.lines().filter(|l| !l.trim().is_empty()).map(|l| {
-        let mut it = l
-            .trim()
-            .split(|c| c == '-' || c == ',')
-            .map(|n| n.parse().unwrap());
-        [
-            it.next().unwrap(),
-            it.next().unwrap(),
-            it.next().unwrap(),
-            it.next().unwrap(),
-        ]
-    })
-}
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
+pub fn parse(input: &str) -> Vec<[u32; 4]> {
     input
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| {
+            let mut it = l.trim().split(['-', ',']).map(|n| n.parse().unwrap());
+            [
+                it.next().unwrap(),
+                it.next().unwrap(),
+                it.next().unwrap(),
+                it.next().unwrap(),
+            ]
+        })
+        .collect()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    pairs(input)
+pub fn part1(input: &[[u32; 4]]) -> impl std::fmt::Display + use<> {
+    input
+        .iter()
         .filter(|[a, b, c, d]| (a <= c && d <= b) || (c <= a && b <= d))
         .count()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    pairs(input).filter(|[a, b, c, d]| a <= d && c <= b).count()
+pub fn part2(input: &[[u32; 4]]) -> impl std::fmt::Display + use<> {
+    input.iter().filter(|[a, b, c, d]| a <= d && c <= b).count()
 }
 
 #[cfg(test)]
@@ -40,7 +37,7 @@ mod tests {
 
     #[test]
     fn example() {
-        assert_eq!(part1(EXAMPLE).to_string(), "2");
-        assert_eq!(part2(EXAMPLE).to_string(), "4");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "2");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "4");
     }
 }

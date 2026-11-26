@@ -3,7 +3,8 @@
 //! Replay the terminal session with a stack of directory sizes; popping a directory
 //! adds its total to the parent and records it.
 
-fn sizes(input: &str) -> Vec<u64> {
+/// Total size of every directory; the root comes last.
+pub fn parse(input: &str) -> Vec<u64> {
     let mut stack: Vec<u64> = Vec::new();
     let mut done = Vec::new();
     for line in input.lines().map(str::trim) {
@@ -35,17 +36,11 @@ fn sizes(input: &str) -> Vec<u64> {
     done
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(input: &[u64]) -> impl std::fmt::Display + use<> {
+    input.iter().filter(|&&s| s <= 100_000).sum::<u64>()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    sizes(input).iter().filter(|&&s| s <= 100_000).sum::<u64>()
-}
-
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    let s = sizes(input);
+pub fn part2(s: &[u64]) -> impl std::fmt::Display + use<> {
     let root = *s.last().unwrap();
     let need = root - 40_000_000;
     *s.iter().filter(|&&x| x >= need).min().unwrap()
@@ -82,7 +77,7 @@ $ ls
 
     #[test]
     fn example() {
-        assert_eq!(part1(EXAMPLE).to_string(), "95437");
-        assert_eq!(part2(EXAMPLE).to_string(), "24933642");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "95437");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "24933642");
     }
 }

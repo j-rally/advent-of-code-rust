@@ -5,12 +5,14 @@
 
 use rustc_hash::FxHashMap;
 
-enum Job<'a> {
+pub enum Job<'a> {
     Num(i64),
     Op(&'a str, u8, &'a str),
 }
 
-fn read_input(input: &str) -> FxHashMap<&str, Job<'_>> {
+pub type Monkeys<'a> = FxHashMap<&'a str, Job<'a>>;
+
+pub fn parse(input: &str) -> Monkeys<'_> {
     input
         .lines()
         .map(str::trim)
@@ -28,7 +30,7 @@ fn read_input(input: &str) -> FxHashMap<&str, Job<'_>> {
         .collect()
 }
 
-fn eval(m: &FxHashMap<&str, Job>, name: &str) -> i64 {
+fn eval(m: &Monkeys, name: &str) -> i64 {
     match m[name] {
         Job::Num(n) => n,
         Job::Op(a, op, b) => {
@@ -43,7 +45,7 @@ fn eval(m: &FxHashMap<&str, Job>, name: &str) -> i64 {
     }
 }
 
-fn has_humn(m: &FxHashMap<&str, Job>, name: &str) -> bool {
+fn has_humn(m: &Monkeys, name: &str) -> bool {
     name == "humn"
         || match m[name] {
             Job::Num(_) => false,
@@ -52,7 +54,7 @@ fn has_humn(m: &FxHashMap<&str, Job>, name: &str) -> bool {
 }
 
 /// Returns the value `humn` must have so that `name` evaluates to `target`.
-fn solve(m: &FxHashMap<&str, Job>, name: &str, target: i64) -> i64 {
+fn solve(m: &Monkeys, name: &str, target: i64) -> i64 {
     if name == "humn" {
         return target;
     }
@@ -80,24 +82,18 @@ fn solve(m: &FxHashMap<&str, Job>, name: &str, target: i64) -> i64 {
     }
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(input: &Monkeys) -> impl std::fmt::Display + use<> {
+    eval(input, "root")
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    eval(&read_input(input), "root")
-}
-
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    let m = read_input(input);
+pub fn part2(m: &Monkeys) -> impl std::fmt::Display + use<> {
     let Job::Op(a, _, b) = m["root"] else {
         unreachable!()
     };
-    if has_humn(&m, a) {
-        solve(&m, a, eval(&m, b))
+    if has_humn(m, a) {
+        solve(m, a, eval(m, b))
     } else {
-        solve(&m, b, eval(&m, a))
+        solve(m, b, eval(m, a))
     }
 }
 
@@ -124,7 +120,7 @@ hmdt: 32
 
     #[test]
     fn example() {
-        assert_eq!(part1(EXAMPLE).to_string(), "152");
-        assert_eq!(part2(EXAMPLE).to_string(), "301");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "152");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "301");
     }
 }
