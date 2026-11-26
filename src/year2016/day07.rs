@@ -3,16 +3,37 @@
 //! Split each address into supernet (outside brackets) and hypernet
 //! sequences, then scan windows of 4 (ABBA) or 3 (ABA/BAB) bytes.
 
-fn split(line: &str) -> (Vec<&[u8]>, Vec<&[u8]>) {
-    let (mut sup, mut hyp) = (Vec::new(), Vec::new());
-    for (i, part) in line.split(['[', ']']).enumerate() {
-        if i % 2 == 0 {
-            sup.push(part.as_bytes());
-        } else {
-            hyp.push(part.as_bytes());
-        }
-    }
-    (sup, hyp)
+/// An address split into its supernet and hypernet sequences.
+pub struct Address<'a> {
+    supernet: Vec<&'a [u8]>,
+    hypernet: Vec<&'a [u8]>,
+}
+
+pub fn parse(input: &str) -> Vec<Address<'_>> {
+    input
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .map(|line| {
+            let (mut supernet, mut hypernet) = (Vec::new(), Vec::new());
+            for (i, part) in line.split(['[', ']']).enumerate() {
+                if i % 2 == 0 {
+                    supernet.push(part.as_bytes());
+                } else {
+                    hypernet.push(part.as_bytes());
+                }
+            }
+            Address { supernet, hypernet }
+        })
+        .collect()
+}
+
+pub fn part1(addresses: &[Address<'_>]) -> usize {
+    addresses.iter().filter(|a| tls(a)).count()
+}
+
+pub fn part2(addresses: &[Address<'_>]) -> usize {
+    addresses.iter().filter(|a| ssl(a)).count()
 }
 
 fn has_abba(s: &[u8]) -> bool {
@@ -20,37 +41,19 @@ fn has_abba(s: &[u8]) -> bool {
         .any(|w| w[0] == w[3] && w[1] == w[2] && w[0] != w[1])
 }
 
-fn tls(line: &str) -> bool {
-    let (sup, hyp) = split(line);
-    sup.iter().any(|s| has_abba(s)) && !hyp.iter().any(|s| has_abba(s))
+fn tls(a: &Address<'_>) -> bool {
+    a.supernet.iter().any(|s| has_abba(s)) && !a.hypernet.iter().any(|s| has_abba(s))
 }
 
-fn ssl(line: &str) -> bool {
-    let (sup, hyp) = split(line);
-    sup.iter()
+fn ssl(a: &Address<'_>) -> bool {
+    a.supernet
+        .iter()
         .flat_map(|s| s.windows(3))
         .filter(|w| w[0] == w[2] && w[0] != w[1])
         .any(|w| {
             let bab = [w[1], w[0], w[1]];
-            hyp.iter().any(|h| h.windows(3).any(|x| x == bab))
+            a.hypernet.iter().any(|h| h.windows(3).any(|x| x == bab))
         })
-}
-
-fn lines(input: &str) -> impl Iterator<Item = &str> {
-    input.lines().map(str::trim).filter(|l| !l.is_empty())
-}
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> usize {
-    lines(input).filter(|l| tls(l)).count()
-}
-
-pub fn part2(input: &str) -> usize {
-    lines(input).filter(|l| ssl(l)).count()
 }
 
 #[cfg(test)]
@@ -59,13 +62,9 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(
-            part1("abba[mnop]qrst\nabcd[bddb]xyyx\naaaa[qwer]tyui\nioxxoj[asdfgh]zxcvbn\n"),
-            2
-        );
-        assert_eq!(
-            part2("aba[bab]xyz\nxyx[xyx]xyx\naaa[kek]eke\nzazbz[bzb]cdb\n"),
-            3
-        );
+        let ex1 = "abba[mnop]qrst\nabcd[bddb]xyyx\naaaa[qwer]tyui\nioxxoj[asdfgh]zxcvbn\n";
+        assert_eq!(part1(&parse(ex1)), 2);
+        let ex2 = "aba[bab]xyz\nxyx[xyx]xyx\naaa[kek]eke\nzazbz[bzb]cdb\n";
+        assert_eq!(part2(&parse(ex2)), 3);
     }
 }

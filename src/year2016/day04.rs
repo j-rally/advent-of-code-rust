@@ -3,13 +3,13 @@
 //! Count letters, sort by (count desc, letter asc) to build the checksum.
 //! Part 2 shift-decrypts real rooms and looks for "northpole".
 
-struct Room<'a> {
+pub struct Room<'a> {
     name: &'a str,
     id: u32,
     checksum: &'a str,
 }
 
-fn read_input(input: &str) -> impl Iterator<Item = Room<'_>> {
+pub fn parse(input: &str) -> Vec<Room<'_>> {
     input
         .lines()
         .map(str::trim)
@@ -23,9 +23,23 @@ fn read_input(input: &str) -> impl Iterator<Item = Room<'_>> {
                 checksum,
             }
         })
+        .collect()
 }
 
-fn is_real(room: &Room) -> bool {
+pub fn part1(rooms: &[Room<'_>]) -> u32 {
+    rooms.iter().filter(|r| is_real(r)).map(|r| r.id).sum()
+}
+
+pub fn part2(rooms: &[Room<'_>]) -> u32 {
+    rooms
+        .iter()
+        .filter(|r| is_real(r))
+        .find(|r| decrypt(r).contains("northpole"))
+        .unwrap()
+        .id
+}
+
+fn is_real(room: &Room<'_>) -> bool {
     let mut counts = [0i32; 26];
     for b in room.name.bytes().filter(u8::is_ascii_lowercase) {
         counts[(b - b'a') as usize] += 1;
@@ -39,7 +53,7 @@ fn is_real(room: &Room) -> bool {
     sum == room.checksum
 }
 
-fn decrypt(room: &Room) -> String {
+fn decrypt(room: &Room<'_>) -> String {
     room.name
         .bytes()
         .map(|b| {
@@ -52,23 +66,6 @@ fn decrypt(room: &Room) -> String {
         .collect()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> u32 {
-    read_input(input).filter(is_real).map(|r| r.id).sum()
-}
-
-pub fn part2(input: &str) -> u32 {
-    read_input(input)
-        .filter(is_real)
-        .find(|r| decrypt(r).contains("northpole"))
-        .unwrap()
-        .id
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -76,12 +73,8 @@ mod tests {
     #[test]
     fn examples() {
         let ex = "aaaaa-bbb-z-y-x-123[abxyz]\na-b-c-d-e-f-g-h-987[abcde]\nnot-a-real-room-404[oarel]\ntotally-real-room-200[decoy]\n";
-        assert_eq!(part1(ex), 1514);
-        let room = Room {
-            name: "qzmt-zixmtkozy-ivhz",
-            id: 343,
-            checksum: "",
-        };
-        assert_eq!(decrypt(&room), "very encrypted name");
+        assert_eq!(part1(&parse(ex)), 1514);
+        let rooms = parse("qzmt-zixmtkozy-ivhz-343[abcde]");
+        assert_eq!(decrypt(&rooms[0]), "very encrypted name");
     }
 }

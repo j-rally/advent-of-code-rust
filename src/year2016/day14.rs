@@ -7,6 +7,20 @@
 use md5::{Digest, Md5};
 use rayon::prelude::*;
 
+/// The salt.
+pub fn parse(input: &str) -> &str {
+    input.trim()
+}
+
+pub fn part1(salt: &str) -> usize {
+    solve(salt, 0)
+}
+
+pub fn part2(salt: &str) -> usize {
+    solve(salt, 2016)
+}
+
+/// What the key search needs to know about one hash.
 #[derive(Clone, Copy)]
 struct Info {
     triple: Option<u8>,
@@ -44,8 +58,8 @@ fn info(salt: &str, index: usize, stretch: usize) -> Info {
     Info { triple, fives }
 }
 
+/// Index that produces the 64th key.
 fn solve(salt: &str, stretch: usize) -> usize {
-    let salt = salt.trim();
     let mut infos: Vec<Info> = Vec::new();
     let mut found = 0;
     let mut i = 0;
@@ -58,32 +72,18 @@ fn solve(salt: &str, stretch: usize) -> usize {
                 .collect();
             infos.extend(batch);
         }
-        if let Some(c) = infos[i].triple {
-            if infos[i + 1..=i + 1000]
+        if let Some(c) = infos[i].triple
+            && infos[i + 1..=i + 1000]
                 .iter()
                 .any(|n| n.fives & (1 << c) != 0)
-            {
-                found += 1;
-                if found == 64 {
-                    return i;
-                }
+        {
+            found += 1;
+            if found == 64 {
+                return i;
             }
         }
         i += 1;
     }
-}
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> usize {
-    solve(input, 0)
-}
-
-pub fn part2(input: &str) -> usize {
-    solve(input, 2016)
 }
 
 #[cfg(test)]
@@ -92,7 +92,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1("abc"), 22728);
-        assert_eq!(part2("abc"), 22551);
+        assert_eq!(part1(parse("abc")), 22728);
+        assert_eq!(part2(parse("abc")), 22551);
     }
 }

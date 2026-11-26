@@ -3,37 +3,33 @@
 //! Track visited coordinates in a hash set. In part 2 the moves alternate
 //! between Santa and Robo-Santa.
 
+use crate::util::point::{ORIGIN, Point};
 use rustc_hash::FxHashSet;
 
-fn visit(input: &str, walkers: usize) -> usize {
-    let mut positions = vec![(0i32, 0i32); walkers];
+/// The sequence of moves as direction vectors.
+pub fn parse(input: &str) -> Vec<Point> {
+    input.bytes().filter_map(Point::from_direction).collect()
+}
+
+pub fn part1(moves: &[Point]) -> usize {
+    visit(moves, 1)
+}
+
+pub fn part2(moves: &[Point]) -> usize {
+    visit(moves, 2)
+}
+
+/// Number of distinct houses visited when `walkers` take turns following `moves`.
+fn visit(moves: &[Point], walkers: usize) -> usize {
+    let mut positions = vec![ORIGIN; walkers];
     let mut seen = FxHashSet::default();
-    seen.insert((0, 0));
-    for (i, b) in input.trim().bytes().enumerate() {
+    seen.insert(ORIGIN);
+    for (i, &step) in moves.iter().enumerate() {
         let p = &mut positions[i % walkers];
-        match b {
-            b'^' => p.1 -= 1,
-            b'v' => p.1 += 1,
-            b'<' => p.0 -= 1,
-            b'>' => p.0 += 1,
-            _ => continue,
-        }
+        *p += step;
         seen.insert(*p);
     }
     seen.len()
-}
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> usize {
-    visit(input, 1)
-}
-
-pub fn part2(input: &str) -> usize {
-    visit(input, 2)
 }
 
 #[cfg(test)]
@@ -42,11 +38,11 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(">"), 2);
-        assert_eq!(part1("^>v<"), 4);
-        assert_eq!(part1("^v^v^v^v^v"), 2);
-        assert_eq!(part2("^v"), 3);
-        assert_eq!(part2("^>v<"), 3);
-        assert_eq!(part2("^v^v^v^v^v"), 11);
+        assert_eq!(part1(&parse(">")), 2);
+        assert_eq!(part1(&parse("^>v<")), 4);
+        assert_eq!(part1(&parse("^v^v^v^v^v")), 2);
+        assert_eq!(part2(&parse("^v")), 3);
+        assert_eq!(part2(&parse("^>v<")), 3);
+        assert_eq!(part2(&parse("^v^v^v^v^v")), 11);
     }
 }

@@ -2,6 +2,23 @@
 //!
 //! Direct implementation of each rule over the bytes of every string.
 
+/// The strings to classify.
+pub fn parse(input: &str) -> Vec<&[u8]> {
+    input
+        .lines()
+        .map(|l| l.trim().as_bytes())
+        .filter(|l| !l.is_empty())
+        .collect()
+}
+
+pub fn part1(strings: &[&[u8]]) -> usize {
+    strings.iter().filter(|s| nice1(s)).count()
+}
+
+pub fn part2(strings: &[&[u8]]) -> usize {
+    strings.iter().filter(|s| nice2(s)).count()
+}
+
 fn nice1(s: &[u8]) -> bool {
     let vowels = s.iter().filter(|b| b"aeiou".contains(b)).count();
     let double = s.windows(2).any(|w| w[0] == w[1]);
@@ -18,32 +35,15 @@ fn nice2(s: &[u8]) -> bool {
     pair && repeat
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> usize {
-    input.lines().filter(|l| nice1(l.trim().as_bytes())).count()
-}
-
-pub fn part2(input: &str) -> usize {
-    input.lines().filter(|l| nice2(l.trim().as_bytes())).count()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn examples() {
-        assert_eq!(
-            part1("ugknbfddgicrmopn\naaa\njchzalrnumimnmhp\nhaegwjzuvuyypxyu\ndvszwmarrgswjxmb"),
-            2
-        );
-        assert_eq!(
-            part2("qjhvhtzxzqqjkmpb\nxxyxx\nuurcxstgjtwhsrwy\nieodomkazucvgmuy\naaa"),
-            2
-        );
+        let ex1 = "ugknbfddgicrmopn\naaa\njchzalrnumimnmhp\nhaegwjzuvuyypxyu\ndvszwmarrgswjxmb";
+        assert_eq!(part1(&parse(ex1)), 2);
+        let ex2 = "qjhvhtzxzqqjkmpb\nxxyxx\nuurcxstgjtwhsrwy\nieodomkazucvgmuy\naaa";
+        assert_eq!(part2(&parse(ex2)), 2);
     }
 }

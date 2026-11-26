@@ -4,6 +4,19 @@
 //! from across the circle) has a closed form in terms of the largest power of
 //! three not exceeding `n`.
 
+/// The number of elves.
+pub fn parse(input: &str) -> u64 {
+    input.trim().parse().unwrap()
+}
+
+pub fn part1(&n: &u64) -> u64 {
+    josephus(n)
+}
+
+pub fn part2(&n: &u64) -> u64 {
+    across(n)
+}
+
 fn josephus(n: u64) -> u64 {
     let p = 1 << (63 - n.leading_zeros());
     2 * (n - p) + 1
@@ -21,19 +34,6 @@ fn across(n: u64) -> u64 {
     } else {
         2 * n - 3 * p
     }
-}
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> u64 {
-    josephus(input.trim().parse().unwrap())
-}
-
-pub fn part2(input: &str) -> u64 {
-    across(input.trim().parse().unwrap())
 }
 
 #[cfg(test)]
@@ -56,8 +56,8 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1("5"), 3);
-        assert_eq!(part2("5"), 2);
+        assert_eq!(part1(&parse("5")), 3);
+        assert_eq!(part2(&parse("5")), 2);
         for n in 1..200 {
             assert_eq!(across(n as u64), brute_across(n) as u64, "n = {n}");
         }

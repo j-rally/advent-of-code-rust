@@ -5,8 +5,11 @@
 
 use crate::util::parse::*;
 
-const WEAPONS: [(u32, u32, u32); 5] = [(8, 4, 0), (10, 5, 0), (25, 6, 0), (40, 7, 0), (74, 8, 0)];
-const ARMOR: [(u32, u32, u32); 6] = [
+/// `(cost or hit points, damage, armor)`.
+type Stats = (u32, u32, u32);
+
+const WEAPONS: [Stats; 5] = [(8, 4, 0), (10, 5, 0), (25, 6, 0), (40, 7, 0), (74, 8, 0)];
+const ARMOR: [Stats; 6] = [
     (0, 0, 0),
     (13, 0, 1),
     (31, 0, 2),
@@ -14,7 +17,7 @@ const ARMOR: [(u32, u32, u32); 6] = [
     (75, 0, 4),
     (102, 0, 5),
 ];
-const RINGS: [(u32, u32, u32); 6] = [
+const RINGS: [Stats; 6] = [
     (25, 1, 0),
     (50, 2, 0),
     (100, 3, 0),
@@ -23,13 +26,36 @@ const RINGS: [(u32, u32, u32); 6] = [
     (80, 0, 3),
 ];
 
+/// The boss's `(hit points, damage, armor)`.
+pub fn parse(input: &str) -> Stats {
+    let n: Vec<u32> = input.iter_unsigned().collect();
+    (n[0], n[1], n[2])
+}
+
+pub fn part1(&boss: &Stats) -> u32 {
+    outcomes(boss)
+        .filter(|&(_, w)| w)
+        .map(|(c, _)| c)
+        .min()
+        .unwrap()
+}
+
+pub fn part2(&boss: &Stats) -> u32 {
+    outcomes(boss)
+        .filter(|&(_, w)| !w)
+        .map(|(c, _)| c)
+        .max()
+        .unwrap()
+}
+
 /// Returns whether a player with `(hp, damage, armor)` beats the boss.
-fn wins(player: (u32, u32, u32), boss: (u32, u32, u32)) -> bool {
+fn wins(player: Stats, boss: Stats) -> bool {
     let turns = |hp: u32, dmg: u32, armor: u32| hp.div_ceil(dmg.saturating_sub(armor).max(1));
     turns(boss.0, player.1, boss.2) <= turns(player.0, boss.1, player.2)
 }
 
-fn loadouts() -> Vec<(u32, u32, u32)> {
+/// Every legal `(cost, damage, armor)` combination of equipment.
+fn loadouts() -> Vec<Stats> {
     let mut rings = vec![(0, 0, 0)];
     for (i, a) in RINGS.iter().enumerate() {
         rings.push(*a);
@@ -48,33 +74,11 @@ fn loadouts() -> Vec<(u32, u32, u32)> {
     out
 }
 
-fn outcomes(input: &str) -> impl Iterator<Item = (u32, bool)> + use<> {
-    let n: Vec<u32> = input.iter_unsigned().collect();
-    let boss = (n[0], n[1], n[2]);
+/// `(cost, player wins)` for every loadout.
+fn outcomes(boss: Stats) -> impl Iterator<Item = (u32, bool)> {
     loadouts()
         .into_iter()
         .map(move |(cost, dmg, armor)| (cost, wins((100, dmg, armor), boss)))
-}
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> u32 {
-    outcomes(input)
-        .filter(|&(_, w)| w)
-        .map(|(c, _)| c)
-        .min()
-        .unwrap()
-}
-
-pub fn part2(input: &str) -> u32 {
-    outcomes(input)
-        .filter(|&(_, w)| !w)
-        .map(|(c, _)| c)
-        .max()
-        .unwrap()
 }
 
 #[cfg(test)]

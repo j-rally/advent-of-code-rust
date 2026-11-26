@@ -7,7 +7,12 @@
 
 use rustc_hash::FxHashSet;
 
-fn read_input(input: &str) -> (Vec<(&str, &str)>, &str) {
+pub struct Input<'a> {
+    rules: Vec<(&'a str, &'a str)>,
+    molecule: &'a str,
+}
+
+pub fn parse(input: &str) -> Input<'_> {
     let mut rules = Vec::new();
     let mut molecule = "";
     for line in input.lines().map(str::trim).filter(|l| !l.is_empty()) {
@@ -16,18 +21,13 @@ fn read_input(input: &str) -> (Vec<(&str, &str)>, &str) {
             None => molecule = line,
         }
     }
-    (rules, molecule)
+    Input { rules, molecule }
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> usize {
-    let (rules, molecule) = read_input(input);
+pub fn part1(input: &Input<'_>) -> usize {
+    let molecule = input.molecule;
     let mut seen = FxHashSet::default();
-    for (from, to) in rules {
+    for &(from, to) in &input.rules {
         for (i, _) in molecule.match_indices(from) {
             seen.insert(format!(
                 "{}{}{}",
@@ -40,8 +40,8 @@ pub fn part1(input: &str) -> usize {
     seen.len()
 }
 
-pub fn part2(input: &str) -> usize {
-    let (_, molecule) = read_input(input);
+pub fn part2(input: &Input<'_>) -> usize {
+    let molecule = input.molecule;
     let elements = molecule.bytes().filter(u8::is_ascii_uppercase).count();
     let rn = molecule.matches("Rn").count();
     let ar = molecule.matches("Ar").count();
@@ -56,7 +56,7 @@ mod tests {
     #[test]
     fn examples() {
         let rules = "H => HO\nH => OH\nO => HH\n\n";
-        assert_eq!(part1(&format!("{rules}HOH")), 4);
-        assert_eq!(part1(&format!("{rules}HOHOHO")), 7);
+        assert_eq!(part1(&parse(&format!("{rules}HOH"))), 4);
+        assert_eq!(part1(&parse(&format!("{rules}HOHOHO"))), 7);
     }
 }

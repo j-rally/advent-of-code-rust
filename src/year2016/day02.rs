@@ -3,45 +3,45 @@
 //! Model each keypad as a grid of bytes with spaces for invalid cells and
 //! only move when the destination is a real key.
 
-fn solve(input: &str, pad: &[&[u8]], start: (usize, usize)) -> String {
-    let (mut r, mut c) = start;
+use crate::util::grid::Grid;
+use crate::util::point::Point;
+
+/// The moves for each digit of the code.
+pub fn parse(input: &str) -> Vec<Vec<Point>> {
+    input
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .map(|line| line.bytes().filter_map(Point::from_direction).collect())
+        .collect()
+}
+
+pub fn part1(lines: &[Vec<Point>]) -> String {
+    solve(lines, "123\n456\n789", Point::new(1, 1))
+}
+
+pub fn part2(lines: &[Vec<Point>]) -> String {
+    solve(
+        lines,
+        "  1  \n 234 \n56789\n ABC \n  D  ",
+        Point::new(0, 2),
+    )
+}
+
+/// Follows the moves on `keypad` (spaces are gaps) and returns the keys pressed.
+fn solve(lines: &[Vec<Point>], keypad: &str, start: Point) -> String {
+    let pad = Grid::parse(keypad);
+    let mut pos = start;
     let mut out = String::new();
-    for line in input.lines().map(str::trim).filter(|l| !l.is_empty()) {
-        for b in line.bytes() {
-            let (nr, nc) = match b {
-                b'U' => (r.wrapping_sub(1), c),
-                b'D' => (r + 1, c),
-                b'L' => (r, c.wrapping_sub(1)),
-                _ => (r, c + 1),
-            };
-            if pad
-                .get(nr)
-                .and_then(|row| row.get(nc))
-                .is_some_and(|&k| k != b' ')
-            {
-                (r, c) = (nr, nc);
+    for line in lines {
+        for &step in line {
+            if pad.get(pos + step).is_some_and(|&k| k != b' ') {
+                pos += step;
             }
         }
-        out.push(pad[r][c] as char);
+        out.push(pad[pos] as char);
     }
     out
-}
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> String {
-    solve(input, &[b"123", b"456", b"789"], (1, 1))
-}
-
-pub fn part2(input: &str) -> String {
-    solve(
-        input,
-        &[b"  1  ", b" 234 ", b"56789", b" ABC ", b"  D  "],
-        (2, 0),
-    )
 }
 
 #[cfg(test)]
@@ -52,7 +52,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EX), "1985");
-        assert_eq!(part2(EX), "5DB3");
+        assert_eq!(part1(&parse(EX)), "1985");
+        assert_eq!(part2(&parse(EX)), "5DB3");
     }
 }

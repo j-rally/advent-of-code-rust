@@ -4,7 +4,7 @@
 //! `a = 1`; both report register `b` when the program halts.
 
 #[derive(Clone, Copy)]
-enum Instr {
+pub enum Instr {
     Hlf(usize),
     Tpl(usize),
     Inc(usize),
@@ -13,14 +13,14 @@ enum Instr {
     Jio(usize, i64),
 }
 
-fn read_input(input: &str) -> Vec<Instr> {
+pub fn parse(input: &str) -> Vec<Instr> {
     let reg = |s: &str| (s.trim_end_matches(',') != "a") as usize;
+    let off = |s: &str| s.parse::<i64>().unwrap();
     input
         .lines()
         .filter(|l| !l.trim().is_empty())
         .map(|line| {
             let t: Vec<&str> = line.split_whitespace().collect();
-            let off = |s: &str| s.parse::<i64>().unwrap();
             match t[0] {
                 "hlf" => Instr::Hlf(reg(t[1])),
                 "tpl" => Instr::Tpl(reg(t[1])),
@@ -34,6 +34,15 @@ fn read_input(input: &str) -> Vec<Instr> {
         .collect()
 }
 
+pub fn part1(program: &[Instr]) -> u64 {
+    run(program, 0)[1]
+}
+
+pub fn part2(program: &[Instr]) -> u64 {
+    run(program, 1)[1]
+}
+
+/// Runs until the program counter leaves the program and returns registers `[a, b]`.
 fn run(program: &[Instr], a: u64) -> [u64; 2] {
     let mut r = [a, 0];
     let mut pc = 0i64;
@@ -71,26 +80,13 @@ fn run(program: &[Instr], a: u64) -> [u64; 2] {
     r
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> u64 {
-    run(&read_input(input), 0)[1]
-}
-
-pub fn part2(input: &str) -> u64 {
-    run(&read_input(input), 1)[1]
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn example() {
-        let program = read_input("inc a\njio a, +2\ntpl a\ninc a\n");
+        let program = parse("inc a\njio a, +2\ntpl a\ninc a\n");
         assert_eq!(run(&program, 0), [2, 0]);
     }
 }

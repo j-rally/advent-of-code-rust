@@ -3,7 +3,10 @@
 //! Sort the blocked ranges by start and sweep once, tracking the first allowed
 //! address and the size of every gap between merged ranges.
 
-fn sweep(input: &str, max: u64) -> (u64, u64) {
+const MAX: u64 = u32::MAX as u64;
+
+/// The blocked ranges (inclusive), sorted by start.
+pub fn parse(input: &str) -> Vec<(u64, u64)> {
     let mut ranges: Vec<(u64, u64)> = input
         .lines()
         .filter(|l| !l.trim().is_empty())
@@ -13,8 +16,21 @@ fn sweep(input: &str, max: u64) -> (u64, u64) {
         })
         .collect();
     ranges.sort_unstable();
+    ranges
+}
+
+pub fn part1(ranges: &[(u64, u64)]) -> u64 {
+    sweep(ranges, MAX).0
+}
+
+pub fn part2(ranges: &[(u64, u64)]) -> u64 {
+    sweep(ranges, MAX).1
+}
+
+/// The lowest allowed address and the number of allowed addresses in `0..=max`.
+fn sweep(ranges: &[(u64, u64)], max: u64) -> (u64, u64) {
     let (mut next, mut first, mut allowed) = (0u64, None, 0);
-    for (lo, hi) in ranges {
+    for &(lo, hi) in ranges {
         if lo > next {
             first.get_or_insert(next);
             allowed += lo - next;
@@ -28,25 +44,12 @@ fn sweep(input: &str, max: u64) -> (u64, u64) {
     (first.unwrap(), allowed)
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> u64 {
-    sweep(input, u32::MAX as u64).0
-}
-
-pub fn part2(input: &str) -> u64 {
-    sweep(input, u32::MAX as u64).1
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn examples() {
-        assert_eq!(sweep("5-8\n0-2\n4-7\n", 9), (3, 2));
+        assert_eq!(sweep(&parse("5-8\n0-2\n4-7\n"), 9), (3, 2));
     }
 }

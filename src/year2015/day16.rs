@@ -16,39 +16,52 @@ const READING: [(&str, u32); 10] = [
     ("perfumes", 1),
 ];
 
-fn find(input: &str, matches: fn(&str, u32, u32) -> bool) -> u32 {
-    for line in input.lines() {
-        let Some((sue, rest)) = line.split_once(": ") else {
-            continue;
-        };
-        let ok = rest.split(", ").all(|item| {
-            let (name, value) = item.split_once(": ").unwrap();
-            let value: u32 = value.trim().parse().unwrap();
-            let expected = READING.iter().find(|(n, _)| *n == name).unwrap().1;
-            matches(name, value, expected)
-        });
-        if ok {
-            return sue.trim_start_matches("Sue ").parse().unwrap();
-        }
-    }
-    unreachable!("no matching Sue")
+/// What we remember about one aunt: her number and some `(compound, count)` pairs.
+pub struct Sue<'a> {
+    number: u32,
+    compounds: Vec<(&'a str, u32)>,
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
+pub fn parse(input: &str) -> Vec<Sue<'_>> {
     input
+        .lines()
+        .filter_map(|line| line.split_once(": "))
+        .map(|(sue, rest)| Sue {
+            number: sue.trim_start_matches("Sue ").parse().unwrap(),
+            compounds: rest
+                .split(", ")
+                .map(|item| {
+                    let (name, value) = item.split_once(": ").unwrap();
+                    (name, value.trim().parse().unwrap())
+                })
+                .collect(),
+        })
+        .collect()
 }
 
-pub fn part1(input: &str) -> u32 {
-    find(input, |_, v, e| v == e)
+pub fn part1(sues: &[Sue<'_>]) -> u32 {
+    find(sues, |_, v, e| v == e)
 }
 
-pub fn part2(input: &str) -> u32 {
-    find(input, |name, v, e| match name {
+pub fn part2(sues: &[Sue<'_>]) -> u32 {
+    find(sues, |name, v, e| match name {
         "cats" | "trees" => v > e,
         "pomeranians" | "goldfish" => v < e,
         _ => v == e,
     })
+}
+
+/// Number of the first Sue whose every compound `matches(name, value, reading)`.
+fn find(sues: &[Sue<'_>], matches: fn(&str, u32, u32) -> bool) -> u32 {
+    sues.iter()
+        .find(|sue| {
+            sue.compounds.iter().all(|&(name, value)| {
+                let expected = READING.iter().find(|(n, _)| *n == name).unwrap().1;
+                matches(name, value, expected)
+            })
+        })
+        .expect("no matching Sue")
+        .number
 }
 
 #[cfg(test)]
@@ -59,7 +72,7 @@ mod tests {
     fn examples() {
         let input =
             "Sue 1: cats: 7, trees: 1\nSue 2: children: 3, cats: 7\nSue 3: cats: 8, goldfish: 4";
-        assert_eq!(part1(input), 2);
-        assert_eq!(part2(input), 3);
+        assert_eq!(part1(&parse(input)), 2);
+        assert_eq!(part2(&parse(input)), 3);
     }
 }

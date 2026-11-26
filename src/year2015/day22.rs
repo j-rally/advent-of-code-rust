@@ -9,6 +9,22 @@ use rustc_hash::FxHashSet;
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 
+const COSTS: [i32; 5] = [53, 73, 113, 173, 229];
+
+/// The boss's `(hit points, damage)`.
+pub fn parse(input: &str) -> (i32, i32) {
+    let n: Vec<i32> = input.iter_signed().collect();
+    (n[0], n[1])
+}
+
+pub fn part1(&(boss_hp, boss_dmg): &(i32, i32)) -> i32 {
+    least_mana(50, 500, boss_hp, boss_dmg, false)
+}
+
+pub fn part2(&(boss_hp, boss_dmg): &(i32, i32)) -> i32 {
+    least_mana(50, 500, boss_hp, boss_dmg, true)
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 struct State {
     hp: i32,
@@ -38,8 +54,6 @@ impl State {
         armor
     }
 }
-
-const COSTS: [i32; 5] = [53, 73, 113, 173, 229];
 
 fn least_mana(hp: i32, mana: i32, boss_hp: i32, boss_dmg: i32, hard: bool) -> i32 {
     let start = State {
@@ -108,24 +122,6 @@ fn least_mana(hp: i32, mana: i32, boss_hp: i32, boss_dmg: i32, hard: bool) -> i3
         }
     }
     unreachable!("the boss cannot be beaten")
-}
-
-fn solve(input: &str, hard: bool) -> i32 {
-    let n: Vec<i32> = input.iter_signed().collect();
-    least_mana(50, 500, n[0], n[1], hard)
-}
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> i32 {
-    solve(input, false)
-}
-
-pub fn part2(input: &str) -> i32 {
-    solve(input, true)
 }
 
 #[cfg(test)]

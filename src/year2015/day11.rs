@@ -3,6 +3,30 @@
 //! Increment the password like a base-26 number, jumping straight past any
 //! forbidden letter (resetting the suffix to `a`) until all rules hold.
 
+/// The current password's letters.
+pub fn parse(input: &str) -> Vec<u8> {
+    input.trim().as_bytes().to_vec()
+}
+
+pub fn part1(password: &[u8]) -> String {
+    String::from_utf8(next(password)).unwrap()
+}
+
+pub fn part2(password: &[u8]) -> String {
+    String::from_utf8(next(&next(password))).unwrap()
+}
+
+/// The next valid password after `p`.
+fn next(p: &[u8]) -> Vec<u8> {
+    let mut p = p.to_vec();
+    loop {
+        increment(&mut p);
+        if valid(&p) {
+            return p;
+        }
+    }
+}
+
 fn increment(p: &mut [u8]) {
     for c in p.iter_mut().rev() {
         if *c == b'z' {
@@ -33,29 +57,6 @@ fn valid(p: &[u8]) -> bool {
     straight && pairs >= 2 && !p.iter().any(|c| matches!(c, b'i' | b'o' | b'l'))
 }
 
-fn next(p: &str) -> String {
-    let mut p = p.trim().as_bytes().to_vec();
-    loop {
-        increment(&mut p);
-        if valid(&p) {
-            return String::from_utf8(p).unwrap();
-        }
-    }
-}
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> String {
-    next(input)
-}
-
-pub fn part2(input: &str) -> String {
-    next(&next(input))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -65,7 +66,7 @@ mod tests {
         assert!(!valid(b"hijklmmn"));
         assert!(!valid(b"abbceffg"));
         assert!(!valid(b"abbcegjk"));
-        assert_eq!(part1("abcdefgh"), "abcdffaa");
-        assert_eq!(part1("ghijklmn"), "ghjaabcc");
+        assert_eq!(part1(&parse("abcdefgh")), "abcdffaa");
+        assert_eq!(part1(&parse("ghijklmn")), "ghjaabcc");
     }
 }

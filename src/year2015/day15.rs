@@ -5,7 +5,8 @@
 
 use crate::util::parse::*;
 
-fn read_input(input: &str) -> Vec<[i64; 5]> {
+/// Each ingredient's capacity, durability, flavor, texture and calories.
+pub fn parse(input: &str) -> Vec<[i64; 5]> {
     input
         .lines()
         .filter_map(|l| {
@@ -15,6 +16,15 @@ fn read_input(input: &str) -> Vec<[i64; 5]> {
         .collect()
 }
 
+pub fn part1(ingredients: &[[i64; 5]]) -> i64 {
+    search(ingredients, 100, [0; 5], None)
+}
+
+pub fn part2(ingredients: &[[i64; 5]]) -> i64 {
+    search(ingredients, 100, [0; 5], Some(500))
+}
+
+/// Best score splitting `left` teaspoons between `ingredients`, on top of `totals`.
 fn search(ingredients: &[[i64; 5]], left: i64, totals: [i64; 5], calories: Option<i64>) -> i64 {
     match ingredients {
         [] => 0,
@@ -42,19 +52,6 @@ fn search(ingredients: &[[i64; 5]], left: i64, totals: [i64; 5], calories: Optio
     }
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> i64 {
-    search(&read_input(input), 100, [0; 5], None)
-}
-
-pub fn part2(input: &str) -> i64 {
-    search(&read_input(input), 100, [0; 5], Some(500))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -66,7 +63,7 @@ Cinnamon: capacity 2, durability 3, flavor -2, texture -1, calories 3
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE), 62842880);
-        assert_eq!(part2(EXAMPLE), 57600000);
+        assert_eq!(part1(&parse(EXAMPLE)), 62842880);
+        assert_eq!(part2(&parse(EXAMPLE)), 57600000);
     }
 }

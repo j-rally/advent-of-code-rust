@@ -5,8 +5,23 @@
 
 use crate::util::parse::*;
 
-fn ways(input: &str, target: usize) -> Vec<u64> {
-    let sizes: Vec<usize> = input.iter_unsigned().collect();
+const EGGNOG: usize = 150;
+
+/// Container sizes in liters.
+pub fn parse(input: &str) -> Vec<usize> {
+    input.iter_unsigned().collect()
+}
+
+pub fn part1(sizes: &[usize]) -> u64 {
+    count_all(sizes, EGGNOG)
+}
+
+pub fn part2(sizes: &[usize]) -> u64 {
+    count_min(sizes, EGGNOG)
+}
+
+/// `ways(..)[k]` is the number of combinations of exactly `k` containers holding `target`.
+fn ways(sizes: &[usize], target: usize) -> Vec<u64> {
     let n = sizes.len();
     let mut dp = vec![vec![0u64; target + 1]; n + 1];
     dp[0][0] = 1;
@@ -20,28 +35,15 @@ fn ways(input: &str, target: usize) -> Vec<u64> {
     dp.iter().map(|row| row[target]).collect()
 }
 
-fn count_all(input: &str, target: usize) -> u64 {
-    ways(input, target).iter().sum()
+fn count_all(sizes: &[usize], target: usize) -> u64 {
+    ways(sizes, target).iter().sum()
 }
 
-fn count_min(input: &str, target: usize) -> u64 {
-    ways(input, target)
+fn count_min(sizes: &[usize], target: usize) -> u64 {
+    ways(sizes, target)
         .into_iter()
         .find(|&w| w > 0)
         .unwrap_or(0)
-}
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> u64 {
-    count_all(input, 150)
-}
-
-pub fn part2(input: &str) -> u64 {
-    count_min(input, 150)
 }
 
 #[cfg(test)]
@@ -50,8 +52,8 @@ mod tests {
 
     #[test]
     fn examples() {
-        let input = "20\n15\n10\n5\n5\n";
-        assert_eq!(count_all(input, 25), 4);
-        assert_eq!(count_min(input, 25), 3);
+        let sizes = parse("20\n15\n10\n5\n5\n");
+        assert_eq!(count_all(&sizes, 25), 4);
+        assert_eq!(count_min(&sizes, 25), 3);
     }
 }

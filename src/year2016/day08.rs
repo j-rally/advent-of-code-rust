@@ -1,10 +1,30 @@
 //! # Day 8: Two-Factor Authentication
 //!
-//! Simulate the 50x6 screen directly. Part 2 reads the lit pixels with a
-//! small OCR over 5-column letter cells using the standard AoC font.
+//! Simulate the 50x6 screen directly. Part 2 reads the lit pixels with the
+//! shared OCR, one 5-column letter cell at a time.
+
+use crate::util::ocr::recognize;
 
 const W: usize = 50;
 const H: usize = 6;
+
+/// The screen after every instruction; `true` is lit.
+pub fn parse(input: &str) -> Vec<Vec<bool>> {
+    screen(input, W, H)
+}
+
+pub fn part1(screen: &[Vec<bool>]) -> usize {
+    screen.iter().flatten().filter(|&&b| b).count()
+}
+
+pub fn part2(screen: &[Vec<bool>]) -> String {
+    let text = ocr(screen);
+    if text.contains('?') {
+        // Fall back to the raw picture so an unknown glyph is still readable.
+        return format!("{text}\n{}", render(screen).join("\n"));
+    }
+    text
+}
 
 fn screen(input: &str, w: usize, h: usize) -> Vec<Vec<bool>> {
     let mut g = vec![vec![false; w]; h];
@@ -32,42 +52,12 @@ fn screen(input: &str, w: usize, h: usize) -> Vec<Vec<bool>> {
     g
 }
 
-const FONT: &[(char, [&str; 6])] = &[
-    ('A', [".##.", "#..#", "#..#", "####", "#..#", "#..#"]),
-    ('B', ["###.", "#..#", "###.", "#..#", "#..#", "###."]),
-    ('C', [".##.", "#..#", "#...", "#...", "#..#", ".##."]),
-    ('E', ["####", "#...", "###.", "#...", "#...", "####"]),
-    ('F', ["####", "#...", "###.", "#...", "#...", "#..."]),
-    ('G', [".##.", "#..#", "#...", "#.##", "#..#", ".###"]),
-    ('H', ["#..#", "#..#", "####", "#..#", "#..#", "#..#"]),
-    ('I', [".###", "..#.", "..#.", "..#.", "..#.", ".###"]),
-    ('I', ["###", ".#.", ".#.", ".#.", ".#.", "###"]),
-    ('J', ["..##", "...#", "...#", "...#", "#..#", ".##."]),
-    ('K', ["#..#", "#.#.", "##..", "#.#.", "#.#.", "#..#"]),
-    ('L', ["#...", "#...", "#...", "#...", "#...", "####"]),
-    ('O', [".##.", "#..#", "#..#", "#..#", "#..#", ".##."]),
-    ('P', ["###.", "#..#", "#..#", "###.", "#...", "#..."]),
-    ('R', ["###.", "#..#", "#..#", "###.", "#.#.", "#..#"]),
-    ('S', [".###", "#...", "#...", ".##.", "...#", "###."]),
-    ('U', ["#..#", "#..#", "#..#", "#..#", "#..#", ".##."]),
-    ('Y', ["#...#", "#...#", ".#.#.", "..#..", "..#..", "..#.."]),
-    ('Z', ["####", "...#", "..#.", ".#..", "#...", "####"]),
-];
-
-/// Reads letters drawn in 5-column cells; unknown glyphs become `?`.
-pub(crate) fn ocr(g: &[Vec<bool>]) -> String {
-    let width = g[0].len();
-    (0..width / 5)
+/// Letters sit in fixed 5-column cells and may touch, so recognise each cell on its own.
+fn ocr(g: &[Vec<bool>]) -> String {
+    (0..g[0].len() / 5)
         .map(|cell| {
-            let x0 = cell * 5;
-            FONT.iter()
-                .find(|(_, rows)| {
-                    rows.iter().zip(g).all(|(pat, row)| {
-                        let pat = pat.as_bytes();
-                        (0..5).all(|dx| (pat.get(dx) == Some(&b'#')) == row[x0 + dx])
-                    })
-                })
-                .map_or('?', |(c, _)| *c)
+            let rows: Vec<Vec<bool>> = g.iter().map(|r| r[cell * 5..cell * 5 + 5].to_vec()).collect();
+            recognize(&rows)
         })
         .collect()
 }
@@ -76,25 +66,6 @@ fn render(g: &[Vec<bool>]) -> Vec<String> {
     g.iter()
         .map(|r| r.iter().map(|&b| if b { '#' } else { '.' }).collect())
         .collect()
-}
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> usize {
-    screen(input, W, H).iter().flatten().filter(|&&b| b).count()
-}
-
-pub fn part2(input: &str) -> String {
-    let g = screen(input, W, H);
-    let text = ocr(&g);
-    if text.contains('?') {
-        // Fall back to the raw picture so an unknown glyph is still readable.
-        return format!("{text}\n{}", render(&g).join("\n"));
-    }
-    text
 }
 
 #[cfg(test)]
@@ -106,7 +77,7 @@ mod tests {
         let ex = "rect 3x2\nrotate column x=1 by 1\nrotate row y=0 by 4\nrotate column x=1 by 1\n";
         let g = screen(ex, 7, 3);
         assert_eq!(render(&g), [".#..#.#", "#.#....", ".#....."]);
-        assert_eq!(g.iter().flatten().filter(|&&b| b).count(), 6);
+        assert_eq!(part1(&g), 6);
     }
 
     #[test]
