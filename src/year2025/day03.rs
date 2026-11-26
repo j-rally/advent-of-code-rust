@@ -1,34 +1,36 @@
-//! # Day 3: [Title]
+//! # Day 3: Lobby
+//!
+//! Part 1 tracks the best tens digit seen so far while scanning for the units digit. Part 2
+//! greedily keeps a monotonic stack of 12 digits, popping smaller digits while enough remain.
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
+/// The digits of each battery bank.
+pub fn parse(input: &str) -> Vec<Vec<u32>> {
     input
+        .lines()
+        .map(|line| line.chars().filter_map(|c| c.to_digit(10)).collect())
+        .collect()
 }
 
-pub fn part1(input: &str) -> usize {
+pub fn part1(banks: &[Vec<u32>]) -> usize {
     let mut sum = 0;
 
-    for line in input.lines() {
-        let mut max_number = 0;
-        let digits: Vec<u32> = line.chars()
-            .filter_map(|c| c.to_digit(10))
-            .collect();
-
+    for digits in banks {
         if digits.len() < 2 {
             continue;
         }
 
+        let mut max_number = 0;
         // left_max tracks the highest digit seen so far
         let mut left_max = digits[0];
 
         // Iterate right pointer through remaining digits
-        for right in 1..digits.len() {
+        for &right in &digits[1..] {
             // Form a two-digit number with left_max and current right digit
-            let number = left_max * 10 + digits[right];
-            max_number = std::cmp::max(max_number, number);
+            let number = left_max * 10 + right;
+            max_number = max_number.max(number);
 
             // Update left_max for next iteration
-            left_max = std::cmp::max(left_max, digits[right]);
+            left_max = left_max.max(right);
         }
 
         sum += max_number;
@@ -37,41 +39,36 @@ pub fn part1(input: &str) -> usize {
     sum as usize
 }
 
-pub fn part2(input: &str) -> usize {
+pub fn part2(banks: &[Vec<u32>]) -> usize {
+    let target_len = 12;
     let mut sum = 0;
 
-    for line in input.lines() {
-        let digits: Vec<u32> = line.chars()
-            .filter_map(|c| c.to_digit(10))
-            .collect();
-
-        if digits.len() < 12 {
+    for digits in banks {
+        if digits.len() < target_len {
             continue;
         }
 
         // Greedy approach: select 12 digits that form the maximum number
         let mut selected: Vec<u32> = Vec::new();
-        let target_len = 12;
 
-        for i in 0..digits.len() {
+        for (i, &digit) in digits.iter().enumerate() {
             // While we can still remove digits from selected and current digit is larger
             // and we have enough remaining digits to reach target_len
-            while !selected.is_empty()
-                && selected.last().unwrap() < &digits[i]
-                && selected.len() + (digits.len() - i) > target_len {
+            while selected.last().is_some_and(|&last| last < digit)
+                && selected.len() + (digits.len() - i) > target_len
+            {
                 selected.pop();
             }
 
             if selected.len() < target_len {
-                selected.push(digits[i]);
+                selected.push(digit);
             }
         }
 
         // Convert selected digits to a number
-        let mut number: u64 = 0;
-        for &digit in &selected[..12] {
-            number = number * 10 + digit as u64;
-        }
+        let number = selected
+            .iter()
+            .fold(0u64, |number, &digit| number * 10 + digit as u64);
 
         sum += number;
     }
@@ -83,30 +80,31 @@ pub fn part2(input: &str) -> usize {
 mod tests {
     use super::*;
 
-    const EXAMPLE: &str = "987654321111111
+    const EXAMPLE: &str = "\
+987654321111111
 811111111111119
 234234234234278
 818181911112111";
 
     #[test]
     fn test_simple() {
-        assert_eq!(part1("91112"), 92);
+        assert_eq!(part1(&parse("91112")), 92);
     }
 
     #[test]
     fn test_simple_part2() {
         // From "987654321111111" we should select the 12 largest digits
         // Greedy: 9,8,7,6,5,4,3,2,1,1,1,1 = 987654321111
-        assert_eq!(part2("987654321111111"), 987654321111);
+        assert_eq!(part2(&parse("987654321111111")), 987654321111);
     }
 
     #[test]
     fn test_part1() {
-        assert_eq!(part1(EXAMPLE), 357);
+        assert_eq!(part1(&parse(EXAMPLE)), 357);
     }
 
     #[test]
     fn test_part2() {
-        assert_eq!(part2(EXAMPLE), 3121910778619);
+        assert_eq!(part2(&parse(EXAMPLE)), 3121910778619);
     }
 }

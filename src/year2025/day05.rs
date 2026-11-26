@@ -1,87 +1,71 @@
-//! # Day 5: [Title]
+//! # Day 5: Cafeteria
+//!
+//! Part 1 checks each ingredient against every fresh range. Part 2 sorts the ranges and merges
+//! overlapping or adjacent ones before summing their sizes.
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+/// The fresh ingredient ID ranges and the available ingredient IDs.
+pub struct Inventory {
+    ranges: Vec<(usize, usize)>,
+    ingredient_ids: Vec<usize>,
 }
 
-pub fn part1(input: &str) -> usize {
-    let sections: Vec<&str> = input.split("\n\n").collect();
+pub fn parse(input: &str) -> Inventory {
+    let (ranges, ids) = input.split_once("\n\n").unwrap_or((input, ""));
 
-    if sections.len() != 2 {
-        return 0;
-    }
-
-    // Parse ranges
-    let ranges: Vec<(usize, usize)> = sections[0]
+    let ranges = ranges
         .lines()
         .filter(|line| !line.is_empty())
         .map(|line| {
-            let parts: Vec<&str> = line.split('-').collect();
-            let start = parts[0].parse::<usize>().unwrap();
-            let end = parts[1].parse::<usize>().unwrap();
-            (start, end)
+            let (start, end) = line.split_once('-').unwrap();
+            (start.parse().unwrap(), end.parse().unwrap())
         })
         .collect();
 
-    // Parse ingredient IDs
-    let ingredient_ids: Vec<usize> = sections[1]
+    let ingredient_ids = ids
         .lines()
         .filter(|line| !line.is_empty())
-        .map(|line| line.parse::<usize>().unwrap())
+        .map(|line| line.parse().unwrap())
         .collect();
 
+    Inventory {
+        ranges,
+        ingredient_ids,
+    }
+}
+
+pub fn part1(inventory: &Inventory) -> usize {
     // Count fresh ingredients (those in at least one range)
-    let mut fresh_count = 0;
-    for id in ingredient_ids {
-        let is_fresh = ranges.iter().any(|(start, end)| id >= *start && id <= *end);
-        if is_fresh {
-            fresh_count += 1;
-        }
-    }
-
-    fresh_count
+    inventory
+        .ingredient_ids
+        .iter()
+        .filter(|&&id| {
+            inventory
+                .ranges
+                .iter()
+                .any(|&(start, end)| (start..=end).contains(&id))
+        })
+        .count()
 }
 
-pub fn part2(input: &str) -> usize {
-    let sections: Vec<&str> = input.split("\n\n").collect();
-
-    if sections.is_empty() {
-        return 0;
-    }
-
-    // Parse ranges
-    let mut ranges: Vec<(usize, usize)> = sections[0]
-        .lines()
-        .filter(|line| !line.is_empty())
-        .map(|line| {
-            let parts: Vec<&str> = line.split('-').collect();
-            let start = parts[0].parse::<usize>().unwrap();
-            let end = parts[1].parse::<usize>().unwrap();
-            (start, end)
-        })
-        .collect();
-
+pub fn part2(inventory: &Inventory) -> usize {
+    let mut ranges = inventory.ranges.clone();
     if ranges.is_empty() {
         return 0;
     }
 
     // Sort ranges by start position
-    ranges.as_mut_slice().sort_by_key(|r| r.0);
-
+    ranges.sort_by_key(|r| r.0);
 
     // Merge overlapping ranges and count total size
     let mut merged: Vec<(usize, usize)> = vec![ranges[0]];
 
-    for i in 1..ranges.len() {
-        let last_idx = merged.len() - 1;
-        let (last_start, last_end) = merged[last_idx];
-        let (curr_start, curr_end) = ranges[i];
+    for &(curr_start, curr_end) in &ranges[1..] {
+        let last = merged.last_mut().unwrap();
 
         // If current range overlaps or is adjacent to last merged range
-        if curr_start <= last_end + 1 {
+        if curr_start <= last.1 + 1 {
             // Merge by extending the end
-            merged[last_idx] = (last_start, std::cmp::max(last_end, curr_end));
+            last.1 = last.1.max(curr_end);
         } else {
             // No overlap, add as new range
             merged.push((curr_start, curr_end));
@@ -89,16 +73,15 @@ pub fn part2(input: &str) -> usize {
     }
 
     // Calculate total size of merged ranges
-    merged.iter()
-        .map(|(start, end)| end - start + 1)
-        .sum()
+    merged.iter().map(|(start, end)| end - start + 1).sum()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    const EXAMPLE: &str = "3-5
+    const EXAMPLE: &str = "\
+3-5
 10-14
 16-20
 12-18
@@ -112,11 +95,11 @@ mod tests {
 
     #[test]
     fn test_part1() {
-        assert_eq!(part1(EXAMPLE), 3);
+        assert_eq!(part1(&parse(EXAMPLE)), 3);
     }
 
     #[test]
     fn test_part2() {
-        assert_eq!(part2(EXAMPLE), 14);
+        assert_eq!(part2(&parse(EXAMPLE)), 14);
     }
 }

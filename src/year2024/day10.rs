@@ -1,120 +1,98 @@
-use std::collections::HashSet;
+//! # Day 10: Hoof It
+//!
+//! Breadth-first search uphill from every trailhead. Part 1 counts reachable `9`s; part 2 counts
+//! distinct paths by carrying each path along in the queue.
+use crate::util::grid::Grid;
+use crate::util::point::Point;
+use std::collections::{HashSet, VecDeque};
 
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+/// The height map, and the position of every trailhead.
+pub struct Map {
+    grid: Grid<u8>,
+    trailheads: Vec<Point>,
 }
 
-pub fn part1(input: &str) -> u32 {
-    let grid = input
-        .lines()
-        .map(|line| {
-            line.chars()
-                .map(|c| c.to_digit(10).unwrap())
-                .collect::<Vec<_>>()
-        })
-        .collect::<Vec<_>>();
+pub fn parse(input: &str) -> Map {
+    let grid = Grid::parse(input);
+    let trailheads = grid.points().filter(|&p| grid[p] == b'0').collect();
+    Map { grid, trailheads }
+}
 
-    // get x and y coordinates of all posistions = 0
-    let mut positions = Vec::new();
-    for (y, row) in grid.iter().enumerate() {
-        for (x, &cell) in row.iter().enumerate() {
-            if cell == 0 {
-                positions.push((x, y));
-            }
-        }
-    }
-
+pub fn part1(map: &Map) -> u32 {
+    let grid = &map.grid;
     let mut count = 0;
-    for (x, y) in positions {
-        let mut visited = vec![vec![false; grid[0].len()]; grid.len()];
-        let mut queue = Vec::new();
-        queue.push((x, y));
-        visited[y][x] = true;
-        while !queue.is_empty() {
-            let (x, y) = queue.remove(0);
-            if grid[y][x] == 9 {
+    for &start in &map.trailheads {
+        let mut visited = grid.same_size_with(false);
+        let mut queue = VecDeque::from([start]);
+        visited[start] = true;
+        while let Some(p) = queue.pop_front() {
+            if grid[p] == b'9' {
                 count += 1;
                 continue;
             }
-            for (nx, ny) in get_valid_neighbours(x, y, &grid) {
-                if !is_one_higher(x, y, nx, ny, &grid) {
-                    continue;
-                }
-                if !visited[ny][nx] {
-                    visited[ny][nx] = true;
-                    queue.push((nx, ny));
+            for next in uphill(grid, p) {
+                if !visited[next] {
+                    visited[next] = true;
+                    queue.push_back(next);
                 }
             }
         }
     }
-
     count
 }
-fn is_one_higher(x: usize, y: usize, nx: usize, ny: usize, grid: &Vec<Vec<u32>>) -> bool {
-    grid[y][x] + 1 == grid[ny][nx]
-}
 
-fn get_valid_neighbours(x: usize, y: usize, grid: &Vec<Vec<u32>>) -> Vec<(usize, usize)> {
-    let mut neighbours = Vec::new();
-    if x > 0 {
-        neighbours.push((x - 1, y));
-    }
-    if y > 0 {
-        neighbours.push((x, y - 1));
-    }
-    if x < grid[0].len() - 1 {
-        neighbours.push((x + 1, y));
-    }
-    if y < grid.len() - 1 {
-        neighbours.push((x, y + 1));
-    }
-    neighbours
-}
-
-pub fn part2(input: &str) -> u32 {
-    let grid = input
-        .lines()
-        .map(|line| {
-            line.chars()
-                .map(|c| c.to_digit(10).unwrap())
-                .collect::<Vec<_>>()
-        })
-        .collect::<Vec<_>>();
-
-    let mut positions = Vec::new();
-    for (y, row) in grid.iter().enumerate() {
-        for (x, &cell) in row.iter().enumerate() {
-            if cell == 0 {
-                positions.push((x, y));
-            }
-        }
-    }
-
+pub fn part2(map: &Map) -> usize {
+    let grid = &map.grid;
     let mut unique_paths = HashSet::new();
 
-    for (x, y) in positions {
-        let mut queue = Vec::new();
-        queue.push((x, y, vec![(x, y)]));
-        while !queue.is_empty() {
-            let (x, y, path) = queue.remove(0);
-            if grid[y][x] == 9 {
+    for &start in &map.trailheads {
+        let mut queue = VecDeque::from([vec![start]]);
+        while let Some(path) = queue.pop_front() {
+            let p = *path.last().unwrap();
+            if grid[p] == b'9' {
                 unique_paths.insert(path);
                 continue;
             }
-            for (nx, ny) in get_valid_neighbours(x, y, &grid) {
-                if !is_one_higher(x, y, nx, ny, &grid) {
-                    continue;
-                }
-                if !path.contains(&(nx, ny)) {
+            for next in uphill(grid, p) {
+                if !path.contains(&next) {
                     let mut new_path = path.clone();
-                    new_path.push((nx, ny));
-                    queue.push((nx, ny, new_path));
+                    new_path.push(next);
+                    queue.push_back(new_path);
                 }
             }
         }
     }
 
-    unique_paths.len() as u32
+    unique_paths.len()
+}
+
+/// Neighbours of `p` that are exactly one higher.
+fn uphill(grid: &Grid<u8>, p: Point) -> impl Iterator<Item = Point> + '_ {
+    p.neighbors()
+        .filter(move |&n| grid.get(n) == Some(&(grid[p] + 1)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const EXAMPLE: &str = "\
+89010123
+78121874
+87430965
+96549874
+45678903
+32019012
+01329801
+10456732";
+
+    #[test]
+    fn part1_example() {
+        assert_eq!(part1(&parse(EXAMPLE)), 36);
+    }
+
+    #[test]
+    fn part2_example() {
+        assert_eq!(part2(&parse(EXAMPLE)), 81);
+    }
 }

@@ -1,27 +1,32 @@
-//! # Historian Hysteria
-
+//! # Day 1: Historian Hysteria
+//!
+//! Part 1 sorts both columns and sums the pairwise differences; part 2 counts how often each
+//! right-hand number occurs and weights the left-hand numbers by that count.
 use std::collections::HashMap;
 
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+/// The left and right location-ID columns.
+pub struct Input {
+    lefts: Vec<i32>,
+    rights: Vec<i32>,
 }
 
-pub fn part1(input: &str) -> usize {
-
-    let lines = input.lines().collect::<Vec<_>>();
+pub fn parse(input: &str) -> Input {
     let mut lefts = vec![];
     let mut rights = vec![];
-    lines.iter().for_each(|l| {
+    for l in input.lines() {
         let mut ans = l.split_whitespace();
         lefts.push(ans.next().unwrap().parse::<i32>().unwrap());
         rights.push(ans.next().unwrap().parse::<i32>().unwrap());
-        assert!(ans.next().is_none())
-    });
+        assert!(ans.next().is_none());
+    }
+    Input { lefts, rights }
+}
 
-    lefts.sort();
-    rights.sort();
+pub fn part1(input: &Input) -> usize {
+    let mut lefts = input.lefts.clone();
+    let mut rights = input.rights.clone();
+    lefts.sort_unstable();
+    rights.sort_unstable();
 
     let mut diffs = 0;
     for (left, right) in lefts.iter().zip(rights) {
@@ -31,38 +36,24 @@ pub fn part1(input: &str) -> usize {
     diffs as usize
 }
 
-pub fn part2(input: &str) -> u32 {
-    let lines = input.lines().collect::<Vec<_>>();
-    let mut lefts = vec![];
-    let mut rights = vec![];
-    lines.iter().for_each(|l| {
-        let mut ans = l.split_whitespace();
-        lefts.push(ans.next().unwrap().parse::<i32>().unwrap());
-        rights.push(ans.next().unwrap().parse::<i32>().unwrap());
-        assert!(ans.next().is_none())
-    });
-
+pub fn part2(input: &Input) -> u32 {
     let mut num_found = HashMap::new();
-    rights.iter().for_each(|item| {
-        if num_found.contains_key(item) {
-            num_found.insert(item, num_found[item] + 1);
-        } else {
-            num_found.insert(item, 1);
-        }
-    });
+    for item in &input.rights {
+        *num_found.entry(item).or_insert(0) += 1;
+    }
 
     let mut diffs = 0;
-    lefts.iter().for_each(|left| {
+    for left in &input.lefts {
         diffs += left * num_found.get(left).unwrap_or(&0);
-    });
+    }
     diffs as u32
 }
 
 #[cfg(test)]
-mod example_tests {
-use super::*;
+mod tests {
+    use super::*;
 
-const EXAMPLE: &str = "\
+    const EXAMPLE: &str = "\
 3   4
 4   3
 2   5
@@ -70,13 +61,13 @@ const EXAMPLE: &str = "\
 3   9
 3   3";
 
-#[test]
-fn part1_test() {
-    assert_eq!(part1(EXAMPLE), 11);
-}
+    #[test]
+    fn part1_example() {
+        assert_eq!(part1(&parse(EXAMPLE)), 11);
+    }
 
-#[test]
-fn part2_test() {
-    assert_eq!(part2(EXAMPLE), 31);
-}
+    #[test]
+    fn part2_example() {
+        assert_eq!(part2(&parse(EXAMPLE)), 31);
+    }
 }

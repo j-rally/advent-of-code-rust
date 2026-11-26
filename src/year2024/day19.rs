@@ -1,68 +1,81 @@
-use cached::proc_macro::cached;
+//! # Day 19: Linen Layout
+//!
+//! Memoised recursion: the ways to make a design are the sum, over towel patterns it starts
+//! with, of the ways to make the rest.
+use std::collections::HashMap;
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> u64 {
-    let solver = Solver::from(input.to_string());
-    solver.solve(true)
-}
-
-pub fn part2(input: &str) -> u64 {
-    let solver = Solver::from(input.to_string());
-    solver.solve(false)
-}
-
-#[derive(Debug)]
-struct Solver{
+/// The available towel patterns and the desired designs.
+pub struct Onsen {
     towel_patterns: Vec<String>,
     towels: Vec<String>,
 }
 
-impl Solver{
-    fn solve(&self, part1:bool) -> u64{
-        let mut count = 0;
-        for towel in &self.towels{
-            if part1{
-                if ways(self.towel_patterns.clone(), towel.clone()) > 0{
-                    count += 1;
-                }
-            }else {
-                count += ways(self.towel_patterns.clone(), towel.clone());
-            }
-        }
-        count
+pub fn parse(input: &str) -> Onsen {
+    let (top, bottom) = input.split_once("\n\n").unwrap();
+    Onsen {
+        towel_patterns: top.split(',').map(|x| x.trim().to_string()).collect(),
+        towels: bottom.lines().map(|x| x.trim().to_string()).collect(),
     }
-
-
 }
 
-#[cached]
-fn ways(towel_patterns: Vec<String>,towel: String) -> u64{
-    if towel.is_empty(){
+pub fn part1(onsen: &Onsen) -> usize {
+    let mut memo = HashMap::new();
+    onsen
+        .towels
+        .iter()
+        .filter(|towel| ways(&onsen.towel_patterns, towel, &mut memo) > 0)
+        .count()
+}
+
+pub fn part2(onsen: &Onsen) -> u64 {
+    let mut memo = HashMap::new();
+    onsen
+        .towels
+        .iter()
+        .map(|towel| ways(&onsen.towel_patterns, towel, &mut memo))
+        .sum()
+}
+
+fn ways<'a>(towel_patterns: &[String], towel: &'a str, memo: &mut HashMap<&'a str, u64>) -> u64 {
+    if towel.is_empty() {
         return 1;
     }
-    let mut count:u64 = 0;
-    for pattern in towel_patterns.iter(){
-        if towel.starts_with(pattern){
-            let new_towel = towel.replacen(pattern, "", 1);
-            count += ways(towel_patterns.clone(), new_towel);
+    if let Some(&count) = memo.get(towel) {
+        return count;
+    }
+    let mut count = 0;
+    for pattern in towel_patterns {
+        if let Some(rest) = towel.strip_prefix(pattern.as_str()) {
+            count += ways(towel_patterns, rest, memo);
         }
     }
+    memo.insert(towel, count);
     count
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-impl From<String> for Solver{
-    fn from(value: String) -> Self {
-        let (top, bottom) = value.split_once("\n\n").unwrap();
-        let towel_patterns:Vec<_> = top.split(",").map(|x| x.trim()).collect();
-        let towels:Vec<_> = bottom.lines().map(|x| x.trim()).collect();
-        Self{
-            towel_patterns: towel_patterns.iter().map(|x| x.to_string()).collect(),
-            towels: towels.iter().map(|x| x.to_string()).collect(),
-        }
+    const EXAMPLE: &str = "\
+r, wr, b, g, bwu, rb, gb, br
+
+brwrr
+bggr
+gbbr
+rrbgbr
+ubwu
+bwurrg
+brgr
+bbrgwb";
+
+    #[test]
+    fn part1_example() {
+        assert_eq!(part1(&parse(EXAMPLE)), 6);
+    }
+
+    #[test]
+    fn part2_example() {
+        assert_eq!(part2(&parse(EXAMPLE)), 16);
     }
 }

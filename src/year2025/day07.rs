@@ -1,81 +1,71 @@
-//! # Day 7: [Title]
-
+//! # Day 7: Laboratories
+//!
+//! Follows the beam down from `S`, recursing left and right at each splitter while drawing the
+//! beam into the grid. Part 1 counts splitters hit; part 2 memoises the number of timelines (beam
+//! paths reaching the bottom) from each position.
+use crate::util::grid::Grid;
+use crate::util::point::{DOWN, LEFT, Point, RIGHT};
 use std::collections::HashMap;
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+/// The manifold diagram, and the position just below `S` where the beam starts.
+pub struct Manifold {
+    grid: Grid<u8>,
+    start: Point,
 }
 
-pub fn part1(input: &str) -> usize {
-    let mut grid: Vec<Vec<char>> = input.lines().map(|line| line.chars().collect()).collect();
-    let height = grid.len();
-    let width = grid[0].len();
+pub fn parse(input: &str) -> Manifold {
+    let grid = Grid::parse(input);
+    let start = grid.find(b'S').unwrap() + DOWN;
+    Manifold { grid, start }
+}
 
-    // Find starting position 'S'
-    let mut start_pos = (0, 0);
-    for (row, line) in grid.iter().enumerate() {
-        for (col, &ch) in line.iter().enumerate() {
-            if ch == 'S' {
-                start_pos = (row, col);
-                break;
-            }
-        }
-    }
-
+pub fn part1(manifold: &Manifold) -> usize {
+    let mut grid = manifold.grid.clone();
     let mut memo = HashMap::new();
-    let split_count = process_beam(&mut grid, start_pos.0 + 1, start_pos.1, height, width, &mut memo);
-
-    // Print the final grid
-    for row in &grid {
-    }
-
-    split_count
+    process_beam(&mut grid, manifold.start, &mut memo)
 }
 
-fn process_beam(
-    grid: &mut Vec<Vec<char>>,
-    start_row: usize,
-    col: usize,
-    height: usize,
-    width: usize,
-    memo: &mut HashMap<(usize, usize), usize>,
-) -> usize {
-    let mut row = start_row;
+pub fn part2(manifold: &Manifold) -> usize {
+    let mut grid = manifold.grid.clone();
+    let mut memo = HashMap::new();
+    process_beam_p2(&mut grid, manifold.start, &mut memo)
+}
+
+/// Number of splitters the beam starting at `start` hits.
+fn process_beam(grid: &mut Grid<u8>, start: Point, memo: &mut HashMap<Point, usize>) -> usize {
+    let mut pos = start;
     let mut split_count = 0;
 
-    while row < height {
-        let current = grid[row][col];
-
-        match current {
-            '.' => {
+    while pos.y < grid.height {
+        match grid[pos] {
+            b'.' => {
                 // Convert to beam
-                grid[row][col] = '|';
-                row += 1;
+                grid[pos] = b'|';
+                pos += DOWN;
             }
-            '|' => {
+            b'|' => {
                 // Already a beam, check if we've cached results from this position
-                if let Some(&cached) = memo.get(&(row, col)) {
+                if let Some(&cached) = memo.get(&pos) {
                     split_count += cached;
                 }
                 break;
             }
-            '^' => {
+            b'^' => {
                 // Hit a splitter, create beams to left and right
                 split_count += 1;
 
                 // Process left beam
-                if col > 0 {
-                    split_count += process_beam(grid, row, col - 1, height, width, memo);
+                if pos.x > 0 {
+                    split_count += process_beam(grid, pos + LEFT, memo);
                 }
 
                 // Process right beam
-                if col < width - 1 {
-                    split_count += process_beam(grid, row, col + 1, height, width, memo);
+                if pos.x < grid.width - 1 {
+                    split_count += process_beam(grid, pos + RIGHT, memo);
                 }
 
                 // Cache result from this splitter position
-                memo.insert((row, col), split_count - 1); // -1 because we don't count the splitter itself in cache
+                memo.insert(pos, split_count - 1); // -1 because we don't count the splitter itself in cache
                 break;
             }
             _ => {
@@ -88,89 +78,50 @@ fn process_beam(
     split_count
 }
 
-pub fn part2(input: &str) -> usize {
-    let mut grid: Vec<Vec<char>> = input.lines().map(|line| line.chars().collect()).collect();
-    let height = grid.len();
-    let width = grid[0].len();
-
-    // Find starting position 'S'
-    let mut start_pos = (0, 0);
-    for (row, line) in grid.iter().enumerate() {
-        for (col, &ch) in line.iter().enumerate() {
-            if ch == 'S' {
-                start_pos = (row, col);
-                break;
-            }
-        }
-    }
-
-    let mut memo = HashMap::new();
-    let bottom_hits = process_beam_p2(&mut grid, start_pos.0 + 1, start_pos.1, height, width, &mut memo);
-
-    // Print the final grid
-    for row in &grid {
-    }
-
-    bottom_hits
-}
-
-fn process_beam_p2(
-    grid: &mut Vec<Vec<char>>,
-    start_row: usize,
-    col: usize,
-    height: usize,
-    width: usize,
-    memo: &mut HashMap<(usize, usize), usize>,
-) -> usize {
+/// Number of timelines for the beam starting at `start`.
+fn process_beam_p2(grid: &mut Grid<u8>, start: Point, memo: &mut HashMap<Point, usize>) -> usize {
     // Check memo at entry for this position
-    if let Some(&cached) = memo.get(&(start_row, col)) {
+    if let Some(&cached) = memo.get(&start) {
         return cached;
     }
 
-    let mut row = start_row;
+    let mut pos = start;
     let mut bottom_hits = 0;
 
-    while row < height {
-        let current = grid[row][col];
+    while pos.y < grid.height {
+        let current = grid[pos];
 
         // Check if we've reached the bottom row
-        if row == height - 1 {
+        if pos.y == grid.height - 1 {
             bottom_hits += 1;
-            if current == '.' {
-                grid[row][col] = '|';
+            if current == b'.' {
+                grid[pos] = b'|';
             }
             break;
         }
 
         match current {
-            '.' => {
+            b'.' => {
                 // Convert to beam
-                grid[row][col] = '|';
-                row += 1;
+                grid[pos] = b'|';
+                pos += DOWN;
             }
-            '|' => {
+            b'|' => {
                 // Already a beam, check if next position is cached
-                if let Some(&cached) = memo.get(&(row + 1, col)) {
+                if let Some(&cached) = memo.get(&(pos + DOWN)) {
                     bottom_hits += cached;
                     break;
                 }
-                row += 1;
+                pos += DOWN;
             }
-            '^' => {
+            b'^' => {
                 // Hit a splitter, create beams to left and right
-                let mut splitter_hits = 0;
-
-                // Process left beam
-                if col > 0 {
-                    splitter_hits += process_beam_p2(grid, row, col - 1, height, width, memo);
+                if pos.x > 0 {
+                    bottom_hits += process_beam_p2(grid, pos + LEFT, memo);
                 }
-
-                // Process right beam
-                if col < width - 1 {
-                    splitter_hits += process_beam_p2(grid, row, col + 1, height, width, memo);
+                if pos.x < grid.width - 1 {
+                    bottom_hits += process_beam_p2(grid, pos + RIGHT, memo);
                 }
-
-                bottom_hits += splitter_hits;
                 break;
             }
             _ => {
@@ -181,7 +132,7 @@ fn process_beam_p2(
     }
 
     // Cache the result for this starting position
-    memo.insert((start_row, col), bottom_hits);
+    memo.insert(start, bottom_hits);
     bottom_hits
 }
 
@@ -189,7 +140,8 @@ fn process_beam_p2(
 mod tests {
     use super::*;
 
-    const EXAMPLE: &str = ".......S.......
+    const EXAMPLE: &str = "\
+.......S.......
 ...............
 .......^.......
 ...............
@@ -208,11 +160,11 @@ mod tests {
 
     #[test]
     fn test_part1() {
-        assert_eq!(part1(EXAMPLE), 21);
+        assert_eq!(part1(&parse(EXAMPLE)), 21);
     }
 
     #[test]
     fn test_part2() {
-        assert_eq!(part2(EXAMPLE), 40);
+        assert_eq!(part2(&parse(EXAMPLE)), 40);
     }
 }
