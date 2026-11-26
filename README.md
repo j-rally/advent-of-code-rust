@@ -4,13 +4,19 @@ Solutions in Rust for every [Advent of Code] puzzle from 2015 to 2025, plus tool
 
 ## Layout
 
-* `src/yearYYYY/dayDD.rs` — one module per puzzle, each exposing
-  `pub fn part1(input: &str) -> impl Display` and `pub fn part2(input: &str) -> impl Display`.
-  Example-based unit tests live alongside the solution in a `#[cfg(test)]` module.
-* `src/util/` — shared parsing and geometry helpers.
-* `src/main.rs` — runner that times each part and can check answers.
-* `tests/` — extra integration tests for a few days.
-* `benches/` — benchmarks against real inputs (nightly only).
+* `src/yearYYYY/dayDD.rs` — one module per puzzle, each exposing the same three functions:
+  ```rust
+  pub fn parse(input: &str) -> Input;           // parse once…
+  pub fn part1(input: &Input) -> impl Display;  // …share between both parts
+  pub fn part2(input: &Input) -> impl Display;
+  ```
+  Example-based unit tests live alongside each solution in a `#[cfg(test)]` module.
+* `src/lib.rs` — the `solutions!` list: the single place every day is registered. The runner,
+  benchmarks and `cargo start` all use it.
+* `src/util/` — shared helpers: `grid` (2D maps indexed by `Point`), `point` (coordinates and
+  directions), `ocr` (reads block-letter answers), `parse` (number extraction), `integer`, `ansi`.
+* `src/main.rs` — runner that times parsing and each part, and can check answers.
+* `benches/` — benchmarks against real inputs (stable Rust).
 * `tools/aoc-tool/` — daily helper behind `cargo start`, `cargo today` and `cargo submit`.
 
 ## Solving a new day
@@ -32,7 +38,7 @@ It is a separate crate, so it keeps working while the day you're on doesn't comp
 **Each day**
 * `cargo start` — run it any time before midnight US Eastern: it counts down to the unlock, then
   creates `src/yearYYYY/dayDD.rs` from a template (puzzle title and first example pre-filled),
-  registers it in `lib.rs`/`main.rs`/benches, downloads the input and puzzle text
+  adds it to the `solutions!` list in `lib.rs`, downloads the input and puzzle text
   (`input/yearYYYY/dayDD.md`), and opens the file in your editor and the puzzle in your browser.
   Once today's file exists, it targets the next day instead. `cargo start 2015 7` opens a specific day.
 * `cargo today` — run the current day (and check it against answers you've already had accepted).
@@ -63,9 +69,9 @@ the second) so `--check` can verify them. `tools/get_all_days.sh` downloads inpu
 * Specific year `cargo test --release year2023`
 * Specific day `cargo test --release year2023::day01`
 
-**Benchmark** (nightly)
-* Everything `cargo +nightly bench`
-* Specific day `cargo +nightly bench year2023::day01`
+**Benchmark** (median parse / part times)
+* Everything `cargo bench`
+* Specific year or day `cargo bench -- year2023` / `cargo bench -- year2023::day01`
 
 **Miscellaneous**
 * Lints `cargo clippy`
