@@ -5,7 +5,8 @@
 //! neighbours across levels through the centre tile and the outer edges.
 use rustc_hash::FxHashSet;
 
-fn read_input(input: &str) -> u32 {
+/// The grid as a bitmask, bit `y * 5 + x` set for a bug.
+pub fn parse(input: &str) -> u32 {
     input
         .bytes()
         .filter(|b| matches!(b, b'#' | b'.' | b'?'))
@@ -26,13 +27,8 @@ fn rule(alive: bool, n: u32) -> bool {
     n == 1 || (!alive && n == 2)
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> u32 {
-    let mut mask = read_input(input);
+pub fn part1(&start: &u32) -> u32 {
+    let mut mask = start;
     let mut seen = FxHashSet::default();
     while seen.insert(mask) {
         let mut next = 0;
@@ -77,10 +73,10 @@ fn neighbours(outer: u32, this: u32, inner: u32, x: i32, y: i32) -> u32 {
     n
 }
 
-pub fn recursive(input: &str, minutes: usize) -> u32 {
+fn recursive(start: u32, minutes: usize) -> u32 {
     let size = 2 * minutes + 3;
     let mut levels = vec![0u32; size];
-    levels[size / 2] = read_input(input) & !(1 << 12);
+    levels[size / 2] = start & !(1 << 12);
     for _ in 0..minutes {
         let mut next = vec![0u32; size];
         for l in 1..size - 1 {
@@ -101,8 +97,8 @@ pub fn recursive(input: &str, minutes: usize) -> u32 {
     levels.iter().map(|m| m.count_ones()).sum()
 }
 
-pub fn part2(input: &str) -> u32 {
-    recursive(input, 200)
+pub fn part2(&start: &u32) -> u32 {
+    recursive(start, 200)
 }
 
 #[cfg(test)]
@@ -113,7 +109,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE), 2129920);
-        assert_eq!(recursive(EXAMPLE, 10), 99);
+        assert_eq!(part1(&parse(EXAMPLE)), 2129920);
+        assert_eq!(recursive(parse(EXAMPLE), 10), 99);
     }
 }

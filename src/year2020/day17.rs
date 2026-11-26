@@ -2,17 +2,17 @@
 //!
 //! A dense 4D array padded so six cycles never leave it (the 3D case just has `w` size 1).
 //! Each cycle scatters neighbour counts from the active cells, then applies the rules.
+use crate::util::grid::Grid;
+
 const CYCLES: usize = 6;
 const PAD: usize = CYCLES + 1;
 
-fn simulate(input: &str, four: bool) -> usize {
-    let lines: Vec<&[u8]> = input
-        .lines()
-        .map(str::trim)
-        .filter(|l| !l.is_empty())
-        .map(str::as_bytes)
-        .collect();
-    let (sx, sy) = (lines[0].len() + 2 * PAD, lines.len() + 2 * PAD);
+pub fn parse(input: &str) -> Grid<u8> {
+    Grid::parse(input)
+}
+
+fn simulate(grid: &Grid<u8>, four: bool) -> usize {
+    let (sx, sy) = (grid.width as usize + 2 * PAD, grid.height as usize + 2 * PAD);
     let sz = 1 + 2 * PAD;
     let sw = if four { sz } else { 1 };
     let (stride_y, stride_z) = (sx, sx * sy);
@@ -39,12 +39,9 @@ fn simulate(input: &str, four: bool) -> usize {
 
     let w0 = if four { PAD } else { 0 };
     let mut active = Vec::new();
-    for (y, row) in lines.iter().enumerate() {
-        for (x, &c) in row.iter().enumerate() {
-            if c == b'#' {
-                active.push((x + PAD) + (y + PAD) * stride_y + PAD * stride_z + w0 * stride_w);
-            }
-        }
+    for p in grid.points().filter(|&p| grid[p] == b'#') {
+        let (x, y) = (p.x as usize, p.y as usize);
+        active.push((x + PAD) + (y + PAD) * stride_y + PAD * stride_z + w0 * stride_w);
     }
 
     let mut state = vec![false; total];
@@ -72,17 +69,12 @@ fn simulate(input: &str, four: bool) -> usize {
     active.len()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(grid: &Grid<u8>) -> usize {
+    simulate(grid, false)
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    simulate(input, false)
-}
-
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    simulate(input, true)
+pub fn part2(grid: &Grid<u8>) -> usize {
+    simulate(grid, true)
 }
 
 #[cfg(test)]
@@ -93,7 +85,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "112");
-        assert_eq!(part2(EXAMPLE).to_string(), "848");
+        assert_eq!(part1(&parse(EXAMPLE)), 112);
+        assert_eq!(part2(&parse(EXAMPLE)), 848);
     }
 }

@@ -7,7 +7,7 @@ use std::collections::VecDeque;
 
 type Deck = VecDeque<u8>;
 
-fn read_input(input: &str) -> (Deck, Deck) {
+pub fn parse(input: &str) -> (Deck, Deck) {
     let input = input.replace("\r\n", "\n");
     let mut decks = input.trim().split("\n\n").map(|block| {
         block
@@ -27,13 +27,8 @@ fn score(deck: &Deck) -> usize {
         .sum()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    let (mut a, mut b) = read_input(input);
+pub fn part1(decks: &(Deck, Deck)) -> usize {
+    let (mut a, mut b) = decks.clone();
     while !a.is_empty() && !b.is_empty() {
         let (x, y) = (a.pop_front().unwrap(), b.pop_front().unwrap());
         if x > y {
@@ -76,8 +71,8 @@ fn recursive(a: &mut Deck, b: &mut Deck, sub: bool) -> bool {
     b.is_empty()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    let (mut a, mut b) = read_input(input);
+pub fn part2(decks: &(Deck, Deck)) -> usize {
+    let (mut a, mut b) = decks.clone();
     let p1 = recursive(&mut a, &mut b, false);
     score(if p1 { &a } else { &b })
 }
@@ -90,12 +85,12 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "306");
-        assert_eq!(part2(EXAMPLE).to_string(), "291");
+        assert_eq!(part1(&parse(EXAMPLE)), 306);
+        assert_eq!(part2(&parse(EXAMPLE)), 291);
         // Infinite-loop guard example from the puzzle.
         assert_eq!(
-            part2("Player 1:\n43\n19\n\nPlayer 2:\n2\n29\n14\n").to_string(),
-            "105"
+            part2(&parse("Player 1:\n43\n19\n\nPlayer 2:\n2\n29\n14\n")),
+            105
         );
     }
 }

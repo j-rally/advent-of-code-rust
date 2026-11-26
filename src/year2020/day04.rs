@@ -2,7 +2,10 @@
 //!
 //! Passports are blank-line separated `key:value` groups; part 2 validates each field
 //! against its rule.
-fn passports(input: &str) -> Vec<Vec<(String, String)>> {
+/// A passport's `key:value` fields.
+type Passport = Vec<(String, String)>;
+
+pub fn parse(input: &str) -> Vec<Passport> {
     input
         .replace("\r\n", "\n")
         .trim()
@@ -52,17 +55,12 @@ fn valid_field(k: &str, v: &str) -> bool {
     }
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(passports: &[Passport]) -> usize {
+    passports.iter().filter(|p| has_fields(p)).count()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    passports(input).iter().filter(|p| has_fields(p)).count()
-}
-
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    passports(input)
+pub fn part2(passports: &[Passport]) -> usize {
+    passports
         .iter()
         .filter(|p| has_fields(p) && p.iter().all(|(k, v)| valid_field(k, v)))
         .count()
@@ -89,9 +87,9 @@ iyr:2011 ecl:brn hgt:59in
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "2");
-        assert_eq!(part1(&EXAMPLE.replace('\n', "\r\n")).to_string(), "2");
-        assert_eq!(part2(EXAMPLE).to_string(), "2");
+        assert_eq!(part1(&parse(EXAMPLE)), 2);
+        assert_eq!(part1(&parse(&EXAMPLE.replace('\n', "\r\n"))), 2);
+        assert_eq!(part2(&parse(EXAMPLE)), 2);
     }
 
     #[test]

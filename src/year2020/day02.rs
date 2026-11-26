@@ -1,38 +1,48 @@
 //! # Day 2: Password Philosophy
 //!
 //! Each line is split on `-`, space and `:` into the policy numbers, letter and password.
-fn read_input(input: &str) -> impl Iterator<Item = (usize, usize, u8, &[u8])> {
+
+pub struct Entry<'a> {
+    lo: usize,
+    hi: usize,
+    letter: u8,
+    password: &'a [u8],
+}
+
+pub fn parse(input: &str) -> Vec<Entry<'_>> {
     input
         .lines()
         .map(str::trim)
         .filter(|l| !l.is_empty())
         .map(|line| {
             let mut it = line.split(['-', ' ', ':']).filter(|s| !s.is_empty());
-            let lo = it.next().unwrap().parse().unwrap();
-            let hi = it.next().unwrap().parse().unwrap();
-            let ch = it.next().unwrap().as_bytes()[0];
-            let pw = it.next().unwrap().as_bytes();
-            (lo, hi, ch, pw)
+            Entry {
+                lo: it.next().unwrap().parse().unwrap(),
+                hi: it.next().unwrap().parse().unwrap(),
+                letter: it.next().unwrap().as_bytes()[0],
+                password: it.next().unwrap().as_bytes(),
+            }
         })
+        .collect()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    read_input(input)
-        .filter(|&(lo, hi, ch, pw)| {
-            let n = pw.iter().filter(|&&c| c == ch).count();
-            (lo..=hi).contains(&n)
+pub fn part1(entries: &[Entry<'_>]) -> usize {
+    entries
+        .iter()
+        .filter(|e| {
+            let n = e.password.iter().filter(|&&c| c == e.letter).count();
+            (e.lo..=e.hi).contains(&n)
         })
         .count()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    read_input(input)
-        .filter(|&(lo, hi, ch, pw)| (pw.get(lo - 1) == Some(&ch)) != (pw.get(hi - 1) == Some(&ch)))
+pub fn part2(entries: &[Entry<'_>]) -> usize {
+    entries
+        .iter()
+        .filter(|e| {
+            let at = |i: usize| e.password.get(i - 1) == Some(&e.letter);
+            at(e.lo) != at(e.hi)
+        })
         .count()
 }
 
@@ -44,7 +54,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "2");
-        assert_eq!(part2(EXAMPLE).to_string(), "1");
+        assert_eq!(part1(&parse(EXAMPLE)), 2);
+        assert_eq!(part2(&parse(EXAMPLE)), 1);
     }
 }

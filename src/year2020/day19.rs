@@ -2,12 +2,18 @@
 //!
 //! A backtracking matcher that returns every possible end position of a rule, so the
 //! looping rules of part 2 (`8: 42 | 42 8`, `11: 42 31 | 42 11 31`) need no special casing.
+#[derive(Clone)]
 enum Rule {
     Char(u8),
     Alt(Vec<Vec<usize>>),
 }
 
-fn read_input(input: &str) -> (Vec<Rule>, Vec<&str>) {
+pub struct Puzzle<'a> {
+    rules: Vec<Rule>,
+    messages: Vec<&'a str>,
+}
+
+pub fn parse(input: &str) -> Puzzle<'_> {
     let mut rules = Vec::new();
     let mut messages = Vec::new();
     for line in input.lines().map(str::trim).filter(|l| !l.is_empty()) {
@@ -34,7 +40,7 @@ fn read_input(input: &str) -> (Vec<Rule>, Vec<&str>) {
         }
         rules[id] = rule;
     }
-    (rules, messages)
+    Puzzle { rules, messages }
 }
 
 /// All positions at which `rule` can finish when started at `pos`.
@@ -77,24 +83,18 @@ fn count(rules: &[Rule], messages: &[&str]) -> usize {
         .count()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(puzzle: &Puzzle<'_>) -> usize {
+    count(&puzzle.rules, &puzzle.messages)
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    let (rules, messages) = read_input(input);
-    count(&rules, &messages)
-}
-
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    let (mut rules, messages) = read_input(input);
+pub fn part2(puzzle: &Puzzle<'_>) -> usize {
+    let mut rules = puzzle.rules.clone();
     if rules.len() < 12 {
         rules.resize_with(12, || Rule::Alt(Vec::new()));
     }
     rules[8] = Rule::Alt(vec![vec![42], vec![42, 8]]);
     rules[11] = Rule::Alt(vec![vec![42, 31], vec![42, 11, 31]]);
-    count(&rules, &messages)
+    count(&rules, &puzzle.messages)
 }
 
 #[cfg(test)]
@@ -132,10 +132,10 @@ b
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "2");
-        assert_eq!(part1(&EXAMPLE.replace('\n', "\r\n")).to_string(), "2");
+        assert_eq!(part1(&parse(EXAMPLE)), 2);
+        assert_eq!(part1(&parse(&EXAMPLE.replace('\n', "\r\n"))), 2);
         // Matches a^n b^k with n > k >= 1: only `aab` and `aaabb`.
-        assert_eq!(part1(LOOPING).to_string(), "2");
-        assert_eq!(part2(LOOPING).to_string(), "2");
+        assert_eq!(part1(&parse(LOOPING)), 2);
+        assert_eq!(part2(&parse(LOOPING)), 2);
     }
 }

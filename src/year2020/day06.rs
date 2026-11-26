@@ -2,7 +2,9 @@
 //!
 //! Each person's answers become a 26-bit mask; groups take the union (part 1) or
 //! intersection (part 2) and count bits.
-fn groups(input: &str) -> Vec<Vec<u32>> {
+
+/// One answer mask per person, grouped.
+pub fn parse(input: &str) -> Vec<Vec<u32>> {
     input
         .replace("\r\n", "\n")
         .trim()
@@ -15,23 +17,18 @@ fn groups(input: &str) -> Vec<Vec<u32>> {
         .collect()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    groups(input)
+pub fn part1(groups: &[Vec<u32>]) -> u32 {
+    groups
         .iter()
         .map(|g| g.iter().fold(0, |a, b| a | b).count_ones())
-        .sum::<u32>()
+        .sum()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    groups(input)
+pub fn part2(groups: &[Vec<u32>]) -> u32 {
+    groups
         .iter()
         .map(|g| g.iter().fold(!0, |a, b| a & b).count_ones())
-        .sum::<u32>()
+        .sum()
 }
 
 #[cfg(test)]
@@ -42,7 +39,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "11");
-        assert_eq!(part2(EXAMPLE).to_string(), "6");
+        assert_eq!(part1(&parse(EXAMPLE)), 11);
+        assert_eq!(part2(&parse(EXAMPLE)), 6);
     }
 }

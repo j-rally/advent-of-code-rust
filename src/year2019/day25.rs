@@ -3,7 +3,7 @@
 //! Explores the ship depth-first through the text interface, picking up every item that is
 //! not a known trap, then walks to the Security Checkpoint and tries item subsets (in Gray
 //! code order, one take/drop per attempt) until the pressure-sensitive floor lets us through.
-use crate::year2019::intcode::IntCode;
+use crate::year2019::intcode::{self, IntCode};
 
 const DANGEROUS: [&str; 5] = [
     "infinite loop",
@@ -114,13 +114,12 @@ fn password(text: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn parse(input: &str) -> Vec<i64> {
+    intcode::parse(input)
 }
 
-pub fn part1(input: &str) -> String {
-    let mut vm = IntCode::new(input);
+pub fn part1(code: &[i64]) -> String {
+    let mut vm = IntCode::from_code(code);
     let intro = send(&mut vm, "");
     let room = parse_room(&intro).unwrap();
     let mut explorer = Explorer {
@@ -152,6 +151,6 @@ pub fn part1(input: &str) -> String {
     panic!("no item combination passed the checkpoint")
 }
 
-pub fn part2(_input: &str) -> &'static str {
+pub fn part2(_code: &[i64]) -> &'static str {
     "Merry Christmas!"
 }

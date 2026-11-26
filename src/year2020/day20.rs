@@ -5,9 +5,10 @@
 //! matching edges, strips borders, and searches all 8 image orientations for sea monsters.
 use rustc_hash::FxHashMap;
 
+/// A square image, row by row (`true` = `#`).
 type Grid = Vec<Vec<bool>>;
 
-struct Tile {
+pub struct Tile {
     id: u64,
     orientations: Vec<Grid>,
 }
@@ -54,7 +55,8 @@ fn right(g: &Grid) -> u16 {
     bits(g.iter().map(|row| row[row.len() - 1]))
 }
 
-fn read_input(input: &str) -> Vec<Tile> {
+/// Each tile with all 8 of its orientations.
+pub fn parse(input: &str) -> Vec<Tile> {
     input
         .replace("\r\n", "\n")
         .trim()
@@ -97,19 +99,13 @@ fn unmatched(tile: &Tile, counts: &FxHashMap<u16, usize>) -> usize {
         .count()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    let tiles = read_input(input);
-    let counts = edge_counts(&tiles);
+pub fn part1(tiles: &[Tile]) -> u64 {
+    let counts = edge_counts(tiles);
     tiles
         .iter()
         .filter(|t| unmatched(t, &counts) == 2)
         .map(|t| t.id)
-        .product::<u64>()
+        .product()
 }
 
 fn assemble(tiles: &[Tile]) -> Grid {
@@ -167,9 +163,8 @@ const MONSTER: [&str; 3] = [
     " #  #  #  #  #  #   ",
 ];
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    let tiles = read_input(input);
-    let image = assemble(&tiles);
+pub fn part2(tiles: &[Tile]) -> usize {
+    let image = assemble(tiles);
     let monster: Vec<(usize, usize)> = MONSTER
         .iter()
         .enumerate()
@@ -319,8 +314,8 @@ Tile 3079:
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "20899048083289");
-        assert_eq!(part2(EXAMPLE).to_string(), "273");
-        assert_eq!(part2(&EXAMPLE.replace('\n', "\r\n")).to_string(), "273");
+        assert_eq!(part1(&parse(EXAMPLE)), 20899048083289);
+        assert_eq!(part2(&parse(EXAMPLE)), 273);
+        assert_eq!(part2(&parse(&EXAMPLE.replace('\n', "\r\n"))), 273);
     }
 }

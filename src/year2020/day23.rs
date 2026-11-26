@@ -2,8 +2,12 @@
 //!
 //! The circle is a linked list stored as a flat `Vec<u32>` where `next[cup]` is the cup
 //! clockwise of `cup`, making every move O(1) (10 million moves for part 2).
-fn play(input: &str, total: usize, moves: usize) -> Vec<u32> {
-    let start: Vec<u32> = input.trim().bytes().map(|b| u32::from(b - b'0')).collect();
+/// The starting cup labels, in order.
+pub fn parse(input: &str) -> Vec<u32> {
+    input.trim().bytes().map(|b| u32::from(b - b'0')).collect()
+}
+
+fn play(start: &[u32], total: usize, moves: usize) -> Vec<u32> {
     let mut next = vec![0u32; total + 1];
     let order = start
         .iter()
@@ -36,14 +40,8 @@ fn play(input: &str, total: usize, moves: usize) -> Vec<u32> {
     next
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    let n = input.trim().len();
-    let next = play(input, n, 100);
+pub fn part1(start: &[u32]) -> String {
+    let next = play(start, start.len(), 100);
     let mut s = String::new();
     let mut cup = next[1];
     while cup != 1 {
@@ -53,8 +51,8 @@ pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     s
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    let next = play(input, 1_000_000, 10_000_000);
+pub fn part2(start: &[u32]) -> u64 {
+    let next = play(start, 1_000_000, 10_000_000);
     let a = next[1] as u64;
     a * next[a as usize] as u64
 }
@@ -65,7 +63,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1("389125467\n").to_string(), "67384529");
-        assert_eq!(part2("389125467").to_string(), "149245887792");
+        assert_eq!(part1(&parse("389125467\n")), "67384529");
+        assert_eq!(part2(&parse("389125467")), 149245887792);
     }
 }

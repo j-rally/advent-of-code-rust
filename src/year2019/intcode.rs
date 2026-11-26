@@ -31,11 +31,6 @@ pub fn parse(input: &str) -> Vec<i64> {
 }
 
 impl IntCode {
-    /// Build a VM from comma separated source text.
-    pub fn new(input: &str) -> Self {
-        Self::from_code(&parse(input))
-    }
-
     pub fn from_code(code: &[i64]) -> Self {
         IntCode {
             memory: code.to_vec(),
@@ -182,15 +177,15 @@ mod tests {
     #[test]
     fn quine() {
         let src = "109,1,204,-1,1001,100,1,100,1008,100,16,101,1006,101,0,99";
-        assert_eq!(IntCode::new(src).run_all(), parse(src));
+        assert_eq!(IntCode::from_code(&parse(src)).run_all(), parse(src));
     }
 
     #[test]
     fn large_numbers() {
-        let mut vm = IntCode::new("1102,34915192,34915192,7,4,7,99,0");
+        let mut vm = IntCode::from_code(&parse("1102,34915192,34915192,7,4,7,99,0"));
         assert_eq!(vm.run_all()[0].to_string().len(), 16);
         assert_eq!(
-            IntCode::new("104,1125899906842624,99").run_all(),
+            IntCode::from_code(&parse("104,1125899906842624,99")).run_all(),
             vec![1125899906842624]
         );
     }

@@ -40,20 +40,19 @@ fn discrete_log(target: u64) -> u64 {
     unreachable!()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+/// The card's and the door's public keys.
+pub fn parse(input: &str) -> (u64, u64) {
     let mut keys = input
         .split_ascii_whitespace()
         .map(|s| s.parse::<u64>().unwrap());
-    let (card, door) = (keys.next().unwrap(), keys.next().unwrap());
+    (keys.next().unwrap(), keys.next().unwrap())
+}
+
+pub fn part1(&(card, door): &(u64, u64)) -> u64 {
     pow(door, discrete_log(card))
 }
 
-pub fn part2(_input: &str) -> impl std::fmt::Display + use<> {
+pub fn part2(_keys: &(u64, u64)) -> &'static str {
     "Merry Christmas!"
 }
 
@@ -65,6 +64,6 @@ mod tests {
     fn examples() {
         assert_eq!(discrete_log(5764801), 8);
         assert_eq!(discrete_log(17807724), 11);
-        assert_eq!(part1("5764801\n17807724\n").to_string(), "14897079");
+        assert_eq!(part1(&parse("5764801\n17807724\n")), 14897079);
     }
 }

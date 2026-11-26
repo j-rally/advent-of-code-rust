@@ -2,22 +2,17 @@
 //!
 //! A presence table indexed by value makes pairs a single lookup; triples loop over
 //! pairs and look up the third entry.
-fn read_input(input: &str) -> Vec<usize> {
+
+pub fn parse(input: &str) -> Vec<usize> {
     input
         .split_ascii_whitespace()
         .map(|s| s.parse().unwrap())
         .collect()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    let nums = read_input(input);
+pub fn part1(nums: &[usize]) -> usize {
     let mut seen = [false; 2021];
-    for &n in &nums {
+    for &n in nums {
         if n <= 2020 {
             if seen[2020 - n] {
                 return n * (2020 - n);
@@ -28,10 +23,9 @@ pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     unreachable!()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    let nums = read_input(input);
+pub fn part2(nums: &[usize]) -> usize {
     let mut count = [0u8; 2021];
-    for &n in &nums {
+    for &n in nums {
         if n <= 2020 {
             count[n] += 1;
         }
@@ -59,7 +53,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "514579");
-        assert_eq!(part2(EXAMPLE).to_string(), "241861950");
+        assert_eq!(part1(&parse(EXAMPLE)), 514579);
+        assert_eq!(part2(&parse(EXAMPLE)), 241861950);
     }
 }

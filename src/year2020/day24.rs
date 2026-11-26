@@ -4,7 +4,8 @@
 //! for 100 days of growth, scattering neighbour counts from the black tiles each day.
 const DAYS: usize = 100;
 
-fn initial(input: &str) -> Vec<(i32, i32)> {
+/// The axial `(q, r)` coordinates of the tiles flipped to black.
+pub fn parse(input: &str) -> Vec<(i32, i32)> {
     let mut black: Vec<(i32, i32)> = Vec::new();
     for line in input.lines().map(str::trim).filter(|l| !l.is_empty()) {
         let (mut q, mut r) = (0, 0);
@@ -34,17 +35,11 @@ fn initial(input: &str) -> Vec<(i32, i32)> {
     black
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(start: &[(i32, i32)]) -> usize {
+    start.len()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    initial(input).len()
-}
-
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    let start = initial(input);
+pub fn part2(start: &[(i32, i32)]) -> usize {
     let reach = start
         .iter()
         .map(|&(q, r)| q.abs().max(r.abs()))
@@ -118,8 +113,8 @@ wseweeenwnesenwwwswnew
 
     #[test]
     fn examples() {
-        assert_eq!(initial("nwwswee"), vec![(0, 0)]);
-        assert_eq!(part1(EXAMPLE).to_string(), "10");
-        assert_eq!(part2(EXAMPLE).to_string(), "2208");
+        assert_eq!(parse("nwwswee"), vec![(0, 0)]);
+        assert_eq!(part1(&parse(EXAMPLE)), 10);
+        assert_eq!(part2(&parse(EXAMPLE)), 2208);
     }
 }

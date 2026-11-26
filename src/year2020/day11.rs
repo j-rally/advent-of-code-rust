@@ -2,50 +2,37 @@
 //!
 //! Precompute each seat's neighbour list once (adjacent seats for part 1, first visible
 //! seat in each direction for part 2), then iterate the automaton until it is stable.
-fn simulate(input: &str, visible: bool, tolerance: usize) -> usize {
-    let grid: Vec<&[u8]> = input
-        .lines()
-        .map(str::trim)
-        .filter(|l| !l.is_empty())
-        .map(str::as_bytes)
-        .collect();
-    let (h, w) = (grid.len() as i32, grid[0].len() as i32);
-    let mut index = vec![usize::MAX; (h * w) as usize];
+use crate::util::grid::Grid;
+use crate::util::point::DIAGONAL;
+
+pub fn parse(input: &str) -> Grid<u8> {
+    Grid::parse(input)
+}
+
+fn simulate(grid: &Grid<u8>, visible: bool, tolerance: usize) -> usize {
+    let mut index = grid.same_size_with(usize::MAX);
     let mut seats = Vec::new();
-    for y in 0..h {
-        for x in 0..w {
-            if grid[y as usize][x as usize] == b'L' {
-                index[(y * w + x) as usize] = seats.len();
-                seats.push((x, y));
-            }
+    for p in grid.points() {
+        if grid[p] == b'L' {
+            index[p] = seats.len();
+            seats.push(p);
         }
     }
-    let dirs = [
-        (-1, -1),
-        (0, -1),
-        (1, -1),
-        (-1, 0),
-        (1, 0),
-        (-1, 1),
-        (0, 1),
-        (1, 1),
-    ];
     let neighbours: Vec<Vec<usize>> = seats
         .iter()
-        .map(|&(x, y)| {
-            dirs.iter()
-                .filter_map(|&(dx, dy)| {
-                    let (mut nx, mut ny) = (x + dx, y + dy);
-                    while nx >= 0 && ny >= 0 && nx < w && ny < h {
-                        let i = index[(ny * w + nx) as usize];
+        .map(|&p| {
+            DIAGONAL
+                .iter()
+                .filter_map(|&d| {
+                    let mut n = p + d;
+                    while let Some(&i) = index.get(n) {
                         if i != usize::MAX {
                             return Some(i);
                         }
                         if !visible {
                             break;
                         }
-                        nx += dx;
-                        ny += dy;
+                        n += d;
                     }
                     None
                 })
@@ -73,17 +60,12 @@ fn simulate(input: &str, visible: bool, tolerance: usize) -> usize {
     }
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(grid: &Grid<u8>) -> usize {
+    simulate(grid, false, 4)
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    simulate(input, false, 4)
-}
-
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    simulate(input, true, 5)
+pub fn part2(grid: &Grid<u8>) -> usize {
+    simulate(grid, true, 5)
 }
 
 #[cfg(test)]
@@ -104,7 +86,7 @@ L.LLLLL.LL
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "37");
-        assert_eq!(part2(EXAMPLE).to_string(), "26");
+        assert_eq!(part1(&parse(EXAMPLE)), 37);
+        assert_eq!(part2(&parse(EXAMPLE)), 26);
     }
 }
