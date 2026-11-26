@@ -133,7 +133,7 @@ fn start(args: &[String]) -> Result<()> {
 fn today(_args: &[String]) -> Result<()> {
     let (year, day) = current()?;
     let status = Command::new(env::var("CARGO").unwrap_or("cargo".into()))
-        .args(["run", "--release", "-q", "--bin", "aoc", "--"])
+        .args(["run", "--release", "--bin", "aoc", "--"])
         .arg(format!("year{year}::day{day:02}"))
         .arg("--check")
         .status()
@@ -264,6 +264,9 @@ fn default_target(now: i64, started: impl Fn(u32, u32) -> bool) -> (u32, u32) {
 
 fn wait_for_unlock(year: u32, day: u32) {
     let unlock = unlock_time(year, day);
+    if unlock > now() {
+        println!("Leave this running: it sets everything up the moment the puzzle unlocks.");
+    }
     loop {
         let left = unlock - now();
         if left <= 0 {
@@ -272,10 +275,20 @@ fn wait_for_unlock(year: u32, day: u32) {
             }
             return;
         }
-        let (h, m, s) = (left / 3600, left / 60 % 60, left % 60);
-        print!("\r{year} day {day} unlocks in {h:02}:{m:02}:{s:02} ");
+        // Trailing spaces clear leftovers when the text gets shorter (e.g. "1d …" -> "23:…").
+        print!("\r{year} day {day} unlocks in {}    ", countdown(left));
         io::stdout().flush().ok();
         sleep(Duration::from_millis(if left > 2 { 1000 } else { 250 }));
+    }
+}
+
+/// `1d 02:03:04`, or `02:03:04` when under a day.
+fn countdown(secs: i64) -> String {
+    let (d, h, m, s) = (secs / 86_400, secs / 3600 % 24, secs / 60 % 60, secs % 60);
+    if d > 0 {
+        format!("{d}d {h:02}:{m:02}:{s:02}")
+    } else {
+        format!("{h:02}:{m:02}:{s:02}")
     }
 }
 
@@ -350,9 +363,12 @@ fn form_encode(s: &str) -> String {
 
 /// Runs the solution and extracts the printed answer for `part`.
 fn run_solution(year: u32, day: u32, part: u32) -> Result<String> {
+    println!("running {year} day {day} to get the part {part} answer…");
+    // Build progress and errors go to stderr, shown live; only stdout is parsed.
     let output = Command::new(env::var("CARGO").unwrap_or("cargo".into()))
-        .args(["run", "--release", "-q", "--bin", "aoc", "--"])
+        .args(["run", "--release", "--bin", "aoc", "--"])
         .arg(format!("year{year}::day{day:02}"))
+        .stderr(std::process::Stdio::inherit())
         .output()
         .map_err(|e| e.to_string())?;
     let stdout = strip_ansi(&String::from_utf8_lossy(&output.stdout));
@@ -586,6 +602,12 @@ mod tests {
             assert_eq!(days_from_civil(y, m, d), z);
         }
         assert_eq!(civil_from_days(0), (1970, 1, 1));
+    }
+
+    #[test]
+    fn formats_countdown() {
+        assert_eq!(countdown(110 * 3600 + 55 * 60 + 12), "4d 14:55:12");
+        assert_eq!(countdown(59), "00:00:59");
     }
 
     #[test]
