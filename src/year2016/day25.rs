@@ -1,9 +1,45 @@
-//! # Day 25
+//! # Day 25: Clock Signal
+//!
+//! Try `a = 1, 2, ...` on the day 12 assembunny interpreter and accept the
+//! first value whose first 64 outputs alternate 0, 1, 0, 1, ...
 
-pub fn part1(_input: &str) -> String {
-    unimplemented!()
+use super::day12::{parse, run};
+
+fn clock(prog: &[super::day12::Ins], a: i64) -> bool {
+    let mut prog = prog.to_vec();
+    let mut regs = [a, 0, 0, 0];
+    let mut count = 0;
+    let mut ok = true;
+    run(&mut prog, &mut regs, |v| {
+        if v != count % 2 {
+            ok = false;
+            return false;
+        }
+        count += 1;
+        count < 64
+    });
+    ok && count == 64
 }
 
-pub fn part2(_input: &str) -> String {
-    unimplemented!()
+pub fn part1(input: &str) -> i64 {
+    let prog = parse(input);
+    (1..).find(|&a| clock(&prog, a)).unwrap()
+}
+
+pub fn part2(_input: &str) -> &'static str {
+    "Merry Christmas!"
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn examples() {
+        // Toy program that alternates 0, 1 only when started with a = 0.
+        let prog = parse("out a\ninc a\nout a\ndec a\njnz 1 -4\n");
+        assert!(clock(&prog, 0));
+        assert!(!clock(&prog, 1));
+        assert_eq!(part2(""), "Merry Christmas!");
+    }
 }
