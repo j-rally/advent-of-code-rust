@@ -13,16 +13,17 @@ fn mask(s: &str) -> u64 {
     })
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+pub fn parse(input: &str) -> Vec<&str> {
     input
         .lines()
         .map(str::trim)
         .filter(|l| !l.is_empty())
+        .collect()
+}
+
+pub fn part1(input: &[&str]) -> impl std::fmt::Display + use<> {
+    input
+        .iter()
         .map(|l| {
             let (a, b) = l.split_at(l.len() / 2);
             (mask(a) & mask(b)).trailing_zeros()
@@ -30,13 +31,8 @@ pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
         .sum::<u32>()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    let lines: Vec<_> = input
-        .lines()
-        .map(str::trim)
-        .filter(|l| !l.is_empty())
-        .collect();
-    lines
+pub fn part2(input: &[&str]) -> impl std::fmt::Display + use<> {
+    input
         .chunks(3)
         .map(|c| (mask(c[0]) & mask(c[1]) & mask(c[2])).trailing_zeros())
         .sum::<u32>()
@@ -56,7 +52,7 @@ CrZsJsPPZsGzwwsLwLmpwMDw
 
     #[test]
     fn example() {
-        assert_eq!(part1(EXAMPLE).to_string(), "157");
-        assert_eq!(part2(EXAMPLE).to_string(), "70");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "157");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "70");
     }
 }

@@ -3,24 +3,24 @@
 //! Expand the hex to a bit vector and parse packets recursively, returning the version sum and
 //! the evaluated value of each packet together.
 
-struct Reader {
-    bits: Vec<u8>,
+/// The transmission as one bit (0 or 1) per element.
+pub fn parse(input: &str) -> Vec<u8> {
+    input
+        .trim()
+        .chars()
+        .flat_map(|c| {
+            let v = c.to_digit(16).unwrap() as u8;
+            (0..4).rev().map(move |i| v >> i & 1)
+        })
+        .collect()
+}
+
+struct Reader<'a> {
+    bits: &'a [u8],
     pos: usize,
 }
 
-impl Reader {
-    fn new(input: &str) -> Self {
-        let bits = input
-            .trim()
-            .chars()
-            .flat_map(|c| {
-                let v = c.to_digit(16).unwrap() as u8;
-                (0..4).rev().map(move |i| v >> i & 1)
-            })
-            .collect();
-        Reader { bits, pos: 0 }
-    }
-
+impl Reader<'_> {
     fn read(&mut self, n: usize) -> u64 {
         let mut v = 0;
         for _ in 0..n {
@@ -74,17 +74,12 @@ impl Reader {
     }
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(bits: &[u8]) -> impl std::fmt::Display + use<> {
+    Reader { bits, pos: 0 }.packet().0
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    Reader::new(input).packet().0
-}
-
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    Reader::new(input).packet().1
+pub fn part2(bits: &[u8]) -> impl std::fmt::Display + use<> {
+    Reader { bits, pos: 0 }.packet().1
 }
 
 #[cfg(test)]
@@ -93,17 +88,26 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1("8A004A801A8002F478").to_string(), "16");
-        assert_eq!(part1("620080001611562C8802118E34").to_string(), "12");
-        assert_eq!(part1("C0015000016115A2E0802F182340").to_string(), "23");
-        assert_eq!(part1("A0016C880162017C3686B18A3D4780").to_string(), "31");
-        assert_eq!(part2("C200B40A82").to_string(), "3");
-        assert_eq!(part2("04005AC33890").to_string(), "54");
-        assert_eq!(part2("880086C3E88112").to_string(), "7");
-        assert_eq!(part2("CE00C43D881120").to_string(), "9");
-        assert_eq!(part2("D8005AC2A8F0").to_string(), "1");
-        assert_eq!(part2("F600BC2D8F").to_string(), "0");
-        assert_eq!(part2("9C005AC2F8F0").to_string(), "0");
-        assert_eq!(part2("9C0141080250320F1802104A08").to_string(), "1");
+        assert_eq!(part1(&parse("8A004A801A8002F478")).to_string(), "16");
+        assert_eq!(
+            part1(&parse("620080001611562C8802118E34")).to_string(),
+            "12"
+        );
+        assert_eq!(
+            part1(&parse("C0015000016115A2E0802F182340")).to_string(),
+            "23"
+        );
+        assert_eq!(
+            part1(&parse("A0016C880162017C3686B18A3D4780")).to_string(),
+            "31"
+        );
+        assert_eq!(part2(&parse("C200B40A82")).to_string(), "3");
+        assert_eq!(part2(&parse("04005AC33890")).to_string(), "54");
+        assert_eq!(part2(&parse("880086C3E88112")).to_string(), "7");
+        assert_eq!(part2(&parse("CE00C43D881120")).to_string(), "9");
+        assert_eq!(part2(&parse("D8005AC2A8F0")).to_string(), "1");
+        assert_eq!(part2(&parse("F600BC2D8F")).to_string(), "0");
+        assert_eq!(part2(&parse("9C005AC2F8F0")).to_string(), "0");
+        assert_eq!(part2(&parse("9C0141080250320F1802104A08")).to_string(), "1");
     }
 }

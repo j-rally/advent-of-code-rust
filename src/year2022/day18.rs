@@ -3,7 +3,14 @@
 //! Dense 3D grid with a one-cell border. Part 1 counts faces next to empty cells;
 //! part 2 flood-fills the outside air and counts faces touching it.
 
-fn read_input(input: &str) -> (Vec<u8>, usize) {
+/// A cube of side `size` with `1` for lava and `0` for air, indexed `(x * size + y) * size + z`.
+#[derive(Clone)]
+pub struct Droplet {
+    grid: Vec<u8>,
+    size: usize,
+}
+
+pub fn parse(input: &str) -> Droplet {
     let cubes: Vec<[usize; 3]> = input
         .lines()
         .map(str::trim)
@@ -18,7 +25,7 @@ fn read_input(input: &str) -> (Vec<u8>, usize) {
     for [x, y, z] in cubes {
         grid[(x * size + y) * size + z] = 1;
     }
-    (grid, size)
+    Droplet { grid, size }
 }
 
 fn neighbours(i: usize, size: usize) -> impl Iterator<Item = usize> {
@@ -43,18 +50,12 @@ fn count(grid: &[u8], size: usize, outside: u8) -> usize {
         .sum()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(input: &Droplet) -> impl std::fmt::Display + use<> {
+    count(&input.grid, input.size, 0)
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    let (grid, size) = read_input(input);
-    count(&grid, size, 0)
-}
-
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    let (mut grid, size) = read_input(input);
+pub fn part2(input: &Droplet) -> impl std::fmt::Display + use<> {
+    let Droplet { mut grid, size } = input.clone();
     let mut stack = vec![0];
     grid[0] = 2;
     while let Some(i) = stack.pop() {
@@ -76,7 +77,7 @@ mod tests {
 
     #[test]
     fn example() {
-        assert_eq!(part1(EXAMPLE).to_string(), "64");
-        assert_eq!(part2(EXAMPLE).to_string(), "58");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "64");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "58");
     }
 }

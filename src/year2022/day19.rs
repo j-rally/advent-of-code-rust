@@ -6,7 +6,7 @@
 
 use rayon::prelude::*;
 
-struct Blueprint {
+pub struct Blueprint {
     id: u32,
     ore: u32,
     clay: u32,
@@ -14,7 +14,7 @@ struct Blueprint {
     geode: (u32, u32),
 }
 
-fn read_input(input: &str) -> Vec<Blueprint> {
+pub fn parse(input: &str) -> Vec<Blueprint> {
     input
         .split("Blueprint")
         .filter(|b| !b.trim().is_empty())
@@ -104,20 +104,15 @@ fn max_geodes(bp: &Blueprint, time: u32) -> u32 {
     best
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
+pub fn part1(input: &[Blueprint]) -> impl std::fmt::Display + use<> {
     input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    read_input(input)
         .par_iter()
         .map(|bp| bp.id * max_geodes(bp, 24))
         .sum::<u32>()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    read_input(input)
+pub fn part2(input: &[Blueprint]) -> impl std::fmt::Display + use<> {
+    input
         .par_iter()
         .take(3)
         .map(|bp| max_geodes(bp, 32))
@@ -134,8 +129,8 @@ Blueprint 2: Each ore robot costs 2 ore. Each clay robot costs 3 ore. Each obsid
 
     #[test]
     fn example() {
-        assert_eq!(part1(EXAMPLE).to_string(), "33");
-        let bps = read_input(EXAMPLE);
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "33");
+        let bps = parse(EXAMPLE);
         assert_eq!(max_geodes(&bps[0], 32), 56);
         assert_eq!(max_geodes(&bps[1], 32), 62);
     }

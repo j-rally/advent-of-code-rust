@@ -3,62 +3,59 @@
 //! BFS backwards from `E` (allowed step: drop of at most one), stopping at `S`
 //! for part 1 or at the first square of height `a` for part 2.
 
+use crate::util::grid::Grid;
+use crate::util::point::Point;
 use std::collections::VecDeque;
 
-fn bfs(input: &str, any_a: bool) -> usize {
-    let grid: Vec<&[u8]> = input
-        .lines()
-        .map(str::trim)
-        .filter(|l| !l.is_empty())
-        .map(str::as_bytes)
-        .collect();
-    let (h, w) = (grid.len(), grid[0].len());
-    let height = |c: u8| match c {
-        b'S' => b'a',
-        b'E' => b'z',
-        c => c,
-    };
-    let mut dist = vec![usize::MAX; h * w];
-    let mut queue = VecDeque::new();
-    for r in 0..h {
-        for c in 0..w {
-            if grid[r][c] == b'E' {
-                dist[r * w + c] = 0;
-                queue.push_back((r, c));
-            }
-        }
+pub struct Hill {
+    /// Elevations `a..=z`, with `S` and `E` replaced by their heights.
+    heights: Grid<u8>,
+    start: Point,
+    end: Point,
+}
+
+pub fn parse(input: &str) -> Hill {
+    let mut heights = Grid::parse(input);
+    let start = heights.find(b'S').unwrap();
+    let end = heights.find(b'E').unwrap();
+    heights[start] = b'a';
+    heights[end] = b'z';
+    Hill {
+        heights,
+        start,
+        end,
     }
-    while let Some((r, c)) = queue.pop_front() {
-        let d = dist[r * w + c];
-        let cur = grid[r][c];
-        if cur == b'S' || (any_a && height(cur) == b'a') {
+}
+
+fn bfs(hill: &Hill, any_a: bool) -> usize {
+    let grid = &hill.heights;
+    let mut seen = grid.same_size_with(false);
+    let mut queue = VecDeque::new();
+    seen[hill.end] = true;
+    queue.push_back((hill.end, 0));
+    while let Some((p, d)) = queue.pop_front() {
+        let cur = grid[p];
+        if p == hill.start || (any_a && cur == b'a') {
             return d;
         }
-        for (dr, dc) in [(0isize, 1isize), (0, -1), (1, 0), (-1, 0)] {
-            let (nr, nc) = (r as isize + dr, c as isize + dc);
-            if nr < 0 || nc < 0 || nr >= h as isize || nc >= w as isize {
-                continue;
-            }
-            let (nr, nc) = (nr as usize, nc as usize);
-            if dist[nr * w + nc] == usize::MAX && height(grid[nr][nc]) + 1 >= height(cur) {
-                dist[nr * w + nc] = d + 1;
-                queue.push_back((nr, nc));
+        for n in p.neighbors() {
+            if let Some(&h) = grid.get(n)
+                && h + 1 >= cur
+                && !seen[n]
+            {
+                seen[n] = true;
+                queue.push_back((n, d + 1));
             }
         }
     }
     unreachable!()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part1(input: &Hill) -> impl std::fmt::Display + use<> {
     bfs(input, false)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part2(input: &Hill) -> impl std::fmt::Display + use<> {
     bfs(input, true)
 }
 
@@ -70,7 +67,7 @@ mod tests {
 
     #[test]
     fn example() {
-        assert_eq!(part1(EXAMPLE).to_string(), "31");
-        assert_eq!(part2(EXAMPLE).to_string(), "29");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "31");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "29");
     }
 }

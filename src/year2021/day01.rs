@@ -3,7 +3,7 @@
 //! Count increases between readings `k` apart. Comparing sliding windows of three reduces to
 //! comparing readings three apart, since the two middle values are shared.
 
-fn read_input(input: &str) -> Vec<u32> {
+pub fn parse(input: &str) -> Vec<u32> {
     input
         .split_ascii_whitespace()
         .map(|s| s.parse().unwrap())
@@ -14,17 +14,12 @@ fn count(depths: &[u32], gap: usize) -> usize {
     depths.windows(gap + 1).filter(|w| w[gap] > w[0]).count()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(input: &[u32]) -> impl std::fmt::Display + use<> {
+    count(input, 1)
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    count(&read_input(input), 1)
-}
-
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    count(&read_input(input), 3)
+pub fn part2(input: &[u32]) -> impl std::fmt::Display + use<> {
+    count(input, 3)
 }
 
 #[cfg(test)]
@@ -35,7 +30,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "7");
-        assert_eq!(part2(EXAMPLE).to_string(), "5");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "7");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "5");
     }
 }

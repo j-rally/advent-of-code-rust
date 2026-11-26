@@ -3,13 +3,17 @@
 //! Keep a vector of original indices and move each one with remove/insert,
 //! taking offsets modulo `n - 1`.
 
-fn mix(input: &str, key: i64, rounds: usize) -> i64 {
-    let nums: Vec<i64> = input
+pub fn parse(input: &str) -> Vec<i64> {
+    input
         .lines()
         .map(str::trim)
         .filter(|l| !l.is_empty())
-        .map(|l| l.parse::<i64>().unwrap() * key)
-        .collect();
+        .map(|l| l.parse().unwrap())
+        .collect()
+}
+
+fn mix(input: &[i64], key: i64, rounds: usize) -> i64 {
+    let nums: Vec<i64> = input.iter().map(|n| n * key).collect();
     let n = nums.len();
     let mut order: Vec<usize> = (0..n).collect();
     for _ in 0..rounds {
@@ -27,16 +31,11 @@ fn mix(input: &str, key: i64, rounds: usize) -> i64 {
         .sum()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part1(input: &[i64]) -> impl std::fmt::Display + use<> {
     mix(input, 1, 1)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part2(input: &[i64]) -> impl std::fmt::Display + use<> {
     mix(input, 811_589_153, 10)
 }
 
@@ -48,7 +47,7 @@ mod tests {
 
     #[test]
     fn example() {
-        assert_eq!(part1(EXAMPLE).to_string(), "3");
-        assert_eq!(part2(EXAMPLE).to_string(), "1623178306");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "3");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "1623178306");
     }
 }

@@ -3,10 +3,16 @@
 //! Dense grid. Sand falls along a path stack so each new grain resumes from the
 //! point where the previous grain's path diverged.
 
-const W: usize = 1000;
+use crate::util::grid::Grid;
+use crate::util::point::{DOWN, LEFT, Point, RIGHT};
 
-fn read_input(input: &str) -> (Vec<bool>, usize) {
-    let paths: Vec<Vec<(usize, usize)>> = input
+pub struct Cave {
+    rock: Grid<bool>,
+    max_y: i64,
+}
+
+pub fn parse(input: &str) -> Cave {
+    let paths: Vec<Vec<Point>> = input
         .lines()
         .map(str::trim)
         .filter(|l| !l.is_empty())
@@ -14,45 +20,46 @@ fn read_input(input: &str) -> (Vec<bool>, usize) {
             l.split(" -> ")
                 .map(|p| {
                     let (x, y) = p.split_once(',').unwrap();
-                    (x.parse().unwrap(), y.parse().unwrap())
+                    Point::new(x.parse().unwrap(), y.parse().unwrap())
                 })
                 .collect()
         })
         .collect();
-    let max_y = paths.iter().flatten().map(|p| p.1).max().unwrap();
-    let mut grid = vec![false; W * (max_y + 3)];
+    let max_y = paths.iter().flatten().map(|p| p.y).max().unwrap();
+    let mut rock = Grid::new(1000, max_y + 3, false);
     for path in &paths {
         for seg in path.windows(2) {
-            let (x0, x1) = (seg[0].0.min(seg[1].0), seg[0].0.max(seg[1].0));
-            let (y0, y1) = (seg[0].1.min(seg[1].1), seg[0].1.max(seg[1].1));
+            let (x0, x1) = (seg[0].x.min(seg[1].x), seg[0].x.max(seg[1].x));
+            let (y0, y1) = (seg[0].y.min(seg[1].y), seg[0].y.max(seg[1].y));
             for x in x0..=x1 {
                 for y in y0..=y1 {
-                    grid[y * W + x] = true;
+                    rock[Point::new(x, y)] = true;
                 }
             }
         }
     }
-    (grid, max_y)
+    Cave { rock, max_y }
 }
 
-fn simulate(input: &str, floor: bool) -> usize {
-    let (mut grid, max_y) = read_input(input);
+fn simulate(cave: &Cave, floor: bool) -> usize {
+    let mut grid = cave.rock.clone();
+    let max_y = cave.max_y;
     let floor_y = max_y + 2;
-    let blocked = |g: &[bool], x: usize, y: usize| (floor && y == floor_y) || g[y * W + x];
+    let blocked = |g: &Grid<bool>, p: Point| (floor && p.y == floor_y) || g[p];
     let mut count = 0;
-    let mut path = vec![(500usize, 0usize)];
-    while let Some(&(x, y)) = path.last() {
-        if !floor && y > max_y {
+    let mut path = vec![Point::new(500, 0)];
+    while let Some(&p) = path.last() {
+        if !floor && p.y > max_y {
             break;
         }
-        if !blocked(&grid, x, y + 1) {
-            path.push((x, y + 1));
-        } else if !blocked(&grid, x - 1, y + 1) {
-            path.push((x - 1, y + 1));
-        } else if !blocked(&grid, x + 1, y + 1) {
-            path.push((x + 1, y + 1));
+        if let Some(next) = [DOWN, DOWN + LEFT, DOWN + RIGHT]
+            .into_iter()
+            .map(|d| p + d)
+            .find(|&n| !blocked(&grid, n))
+        {
+            path.push(next);
         } else {
-            grid[y * W + x] = true;
+            grid[p] = true;
             count += 1;
             path.pop();
         }
@@ -60,16 +67,11 @@ fn simulate(input: &str, floor: bool) -> usize {
     count
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part1(input: &Cave) -> impl std::fmt::Display + use<> {
     simulate(input, false)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part2(input: &Cave) -> impl std::fmt::Display + use<> {
     simulate(input, true)
 }
 
@@ -81,7 +83,7 @@ mod tests {
 
     #[test]
     fn example() {
-        assert_eq!(part1(EXAMPLE).to_string(), "24");
-        assert_eq!(part2(EXAMPLE).to_string(), "93");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "24");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "93");
     }
 }

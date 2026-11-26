@@ -1,13 +1,20 @@
 //! # Day 13: Transparent Origami
 //!
 //! Folding along `f` maps a coordinate `c > f` to `2f - c`. After all folds the dots spell
-//! letters in the 4x6 AoC font, decoded by matching each 5-column cell against known glyphs.
+//! letters in the 6-row AoC font, read with the shared OCR helper.
 
+use crate::util::ocr::recognize_points;
 use rustc_hash::FxHashSet;
 
 type Dots = FxHashSet<(u32, u32)>;
 
-fn read_input(input: &str) -> (Dots, Vec<(bool, u32)>) {
+pub struct Origami {
+    dots: Dots,
+    /// `(along x?, coordinate)` for each fold.
+    folds: Vec<(bool, u32)>,
+}
+
+pub fn parse(input: &str) -> Origami {
     let mut dots = Dots::default();
     let mut folds = Vec::new();
     for line in input.lines().map(str::trim).filter(|l| !l.is_empty()) {
@@ -19,7 +26,7 @@ fn read_input(input: &str) -> (Dots, Vec<(bool, u32)>) {
             dots.insert((x.parse().unwrap(), y.parse().unwrap()));
         }
     }
-    (dots, folds)
+    Origami { dots, folds }
 }
 
 fn fold(dots: &Dots, (along_x, f): (bool, u32)) -> Dots {
@@ -36,64 +43,19 @@ fn fold(dots: &Dots, (along_x, f): (bool, u32)) -> Dots {
         .collect()
 }
 
-const GLYPHS: [(char, &str); 18] = [
-    ('A', ".##.#..##..######..##..#"),
-    ('B', "###.#..####.#..##..####."),
-    ('C', ".##.#..##...#...#..#.##."),
-    ('E', "#####...###.#...#...####"),
-    ('F', "#####...###.#...#...#..."),
-    ('G', ".##.#..##...#.###..#.###"),
-    ('H', "#..##..######..##..##..#"),
-    ('I', ".###..#...#...#...#..###"),
-    ('J', "..##...#...#...##..#.##."),
-    ('K', "#..##.#.##..#.#.#.#.#..#"),
-    ('L', "#...#...#...#...#...####"),
-    ('O', ".##.#..##..##..##..#.##."),
-    ('P', "###.#..##..####.#...#..."),
-    ('R', "###.#..##..####.#.#.#..#"),
-    ('S', ".####...#....##....####."),
-    ('U', "#..##..##..##..##..#.##."),
-    ('Y', "#...#....#.#..#...#...#."),
-    ('Z', "####...#..#..#..#...####"),
-];
-
 fn ocr(dots: &Dots) -> String {
-    let width = dots.iter().map(|d| d.0).max().unwrap_or(0) + 1;
-    (0..width.div_ceil(5))
-        .map(|i| {
-            let mut pattern = String::new();
-            for y in 0..6 {
-                for x in 0..4 {
-                    pattern.push(if dots.contains(&(i * 5 + x, y)) {
-                        '#'
-                    } else {
-                        '.'
-                    });
-                }
-            }
-            GLYPHS
-                .iter()
-                .find(|(_, g)| *g == pattern)
-                .map_or('?', |&(c, _)| c)
-        })
-        .collect()
+    recognize_points(dots.iter().map(|&(x, y)| (x as i64, y as i64)))
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(input: &Origami) -> impl std::fmt::Display + use<> {
+    fold(&input.dots, input.folds[0]).len()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    let (dots, folds) = read_input(input);
-    fold(&dots, folds[0]).len()
-}
-
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    let (mut dots, folds) = read_input(input);
-    for f in folds {
-        dots = fold(&dots, f);
-    }
+pub fn part2(input: &Origami) -> impl std::fmt::Display + use<> {
+    let dots = input
+        .folds
+        .iter()
+        .fold(input.dots.clone(), |dots, &f| fold(&dots, f));
     ocr(&dots)
 }
 
@@ -126,12 +88,10 @@ fold along x=5
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "17");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "17");
         // The example folds into a 5x5 square, which is not a letter.
-        let (mut dots, folds) = read_input(EXAMPLE);
-        for f in folds {
-            dots = fold(&dots, f);
-        }
+        let Origami { dots, folds } = parse(EXAMPLE);
+        let dots = folds.into_iter().fold(dots, |dots, f| fold(&dots, f));
         assert_eq!(dots.len(), 16);
     }
 

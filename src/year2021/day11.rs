@@ -3,40 +3,36 @@
 //! Direct simulation on the 10x10 grid: increment all, then propagate flashes with a stack so
 //! each octopus flashes at most once per step, finally resetting flashed cells to zero.
 
-fn read_input(input: &str) -> Vec<u8> {
-    input
-        .bytes()
-        .filter(u8::is_ascii_digit)
-        .map(|b| b - b'0')
-        .collect()
+use crate::util::grid::Grid;
+
+/// Energy levels as numbers `0..=9`.
+pub fn parse(input: &str) -> Grid<u8> {
+    let mut grid = Grid::parse(input);
+    grid.cells.iter_mut().for_each(|b| *b -= b'0');
+    grid
 }
 
-fn step(grid: &mut [u8]) -> usize {
+fn step(grid: &mut Grid<u8>) -> usize {
     let mut stack = Vec::new();
-    for (i, v) in grid.iter_mut().enumerate() {
-        *v += 1;
-        if *v == 10 {
-            stack.push(i);
+    for p in grid.points() {
+        grid[p] += 1;
+        if grid[p] == 10 {
+            stack.push(p);
         }
     }
     let mut flashes = 0;
-    while let Some(i) = stack.pop() {
+    while let Some(p) = stack.pop() {
         flashes += 1;
-        let (x, y) = ((i % 10) as i32, (i / 10) as i32);
-        for dy in -1..=1 {
-            for dx in -1..=1 {
-                let (nx, ny) = (x + dx, y + dy);
-                if (dx, dy) != (0, 0) && (0..10).contains(&nx) && (0..10).contains(&ny) {
-                    let j = (ny * 10 + nx) as usize;
-                    grid[j] += 1;
-                    if grid[j] == 10 {
-                        stack.push(j);
-                    }
+        for n in p.all_neighbors() {
+            if let Some(v) = grid.get_mut(n) {
+                *v += 1;
+                if *v == 10 {
+                    stack.push(n);
                 }
             }
         }
     }
-    for v in grid.iter_mut() {
+    for v in &mut grid.cells {
         if *v >= 10 {
             *v = 0;
         }
@@ -44,19 +40,15 @@ fn step(grid: &mut [u8]) -> usize {
     flashes
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    let mut grid = read_input(input);
+pub fn part1(input: &Grid<u8>) -> impl std::fmt::Display + use<> {
+    let mut grid = input.clone();
     (0..100).map(|_| step(&mut grid)).sum::<usize>()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    let mut grid = read_input(input);
-    (1..).find(|_| step(&mut grid) == 100).unwrap()
+pub fn part2(input: &Grid<u8>) -> impl std::fmt::Display + use<> {
+    let mut grid = input.clone();
+    let size = grid.cells.len();
+    (1..).find(|_| step(&mut grid) == size).unwrap()
 }
 
 #[cfg(test)]
@@ -77,7 +69,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "1656");
-        assert_eq!(part2(EXAMPLE).to_string(), "195");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "1656");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "195");
     }
 }

@@ -5,14 +5,14 @@
 
 use rustc_hash::FxHashMap;
 
-struct Graph {
+pub struct Graph {
     adj: Vec<Vec<usize>>,
     small: Vec<bool>,
     start: usize,
     end: usize,
 }
 
-fn read_input(input: &str) -> Graph {
+pub fn parse(input: &str) -> Graph {
     let mut ids: FxHashMap<&str, usize> = FxHashMap::default();
     let mut adj: Vec<Vec<usize>> = Vec::new();
     let mut small = Vec::new();
@@ -69,21 +69,15 @@ fn paths(
     total
 }
 
-fn count(input: &str, twice: bool) -> u64 {
-    let g = read_input(input);
-    paths(&g, g.start, 1 << g.start, twice, &mut FxHashMap::default())
+fn count(g: &Graph, twice: bool) -> u64 {
+    paths(g, g.start, 1 << g.start, twice, &mut FxHashMap::default())
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part1(input: &Graph) -> impl std::fmt::Display + use<> {
     count(input, false)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part2(input: &Graph) -> impl std::fmt::Display + use<> {
     count(input, true)
 }
 
@@ -97,9 +91,9 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(SMALL).to_string(), "10");
-        assert_eq!(part2(SMALL).to_string(), "36");
-        assert_eq!(part1(MEDIUM).to_string(), "19");
-        assert_eq!(part2(MEDIUM).to_string(), "103");
+        assert_eq!(part1(&parse(SMALL)).to_string(), "10");
+        assert_eq!(part2(&parse(SMALL)).to_string(), "36");
+        assert_eq!(part1(&parse(MEDIUM)).to_string(), "19");
+        assert_eq!(part2(&parse(MEDIUM)).to_string(), "103");
     }
 }

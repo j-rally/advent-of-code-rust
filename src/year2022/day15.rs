@@ -5,7 +5,7 @@
 
 use rustc_hash::FxHashSet;
 
-struct Sensor {
+pub struct Sensor {
     x: i64,
     y: i64,
     bx: i64,
@@ -13,7 +13,7 @@ struct Sensor {
     r: i64,
 }
 
-fn read_input(input: &str) -> Vec<Sensor> {
+pub fn parse(input: &str) -> Vec<Sensor> {
     input
         .lines()
         .filter(|l| !l.trim().is_empty())
@@ -47,11 +47,10 @@ fn row_ranges(sensors: &[Sensor], row: i64) -> Vec<(i64, i64)> {
     ranges
 }
 
-fn count_row(input: &str, row: i64) -> i64 {
-    let sensors = read_input(input);
+fn count_row(sensors: &[Sensor], row: i64) -> i64 {
     let mut total = 0;
     let mut end = i64::MIN;
-    for (a, b) in row_ranges(&sensors, row) {
+    for (a, b) in row_ranges(sensors, row) {
         let a = a.max(end + 1);
         if b >= a {
             total += b - a + 1;
@@ -66,12 +65,11 @@ fn count_row(input: &str, row: i64) -> i64 {
     total - beacons.len() as i64
 }
 
-fn find(input: &str, limit: i64) -> i64 {
-    let sensors = read_input(input);
+fn find(sensors: &[Sensor], limit: i64) -> i64 {
     // Lines x + y = a and x - y = b just outside each diamond.
     let mut a_lines = Vec::new();
     let mut b_lines = Vec::new();
-    for s in &sensors {
+    for s in sensors {
         a_lines.push(s.x + s.y + s.r + 1);
         a_lines.push(s.x + s.y - s.r - 1);
         b_lines.push(s.x - s.y + s.r + 1);
@@ -98,7 +96,7 @@ fn find(input: &str, limit: i64) -> i64 {
     // Fallback for a gap touching the search area's border: scan rows.
     for y in 0..=limit {
         let mut x = 0;
-        for (a, b) in row_ranges(&sensors, y) {
+        for (a, b) in row_ranges(sensors, y) {
             if a > x {
                 break;
             }
@@ -111,16 +109,11 @@ fn find(input: &str, limit: i64) -> i64 {
     unreachable!()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part1(input: &[Sensor]) -> impl std::fmt::Display + use<> {
     count_row(input, 2_000_000)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part2(input: &[Sensor]) -> impl std::fmt::Display + use<> {
     find(input, 4_000_000)
 }
 
@@ -146,7 +139,7 @@ Sensor at x=20, y=1: closest beacon is at x=15, y=3
 
     #[test]
     fn example() {
-        assert_eq!(count_row(EXAMPLE, 10), 26);
-        assert_eq!(find(EXAMPLE, 20), 56000011);
+        assert_eq!(count_row(&parse(EXAMPLE), 10), 26);
+        assert_eq!(find(&parse(EXAMPLE), 20), 56000011);
     }
 }

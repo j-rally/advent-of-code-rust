@@ -28,23 +28,20 @@ fn to_snafu(mut n: i64) -> String {
     String::from_utf8(digits).unwrap()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
+pub fn parse(input: &str) -> Vec<i64> {
     input
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .map(from_snafu)
+        .collect()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    to_snafu(
-        input
-            .lines()
-            .map(str::trim)
-            .filter(|l| !l.is_empty())
-            .map(from_snafu)
-            .sum(),
-    )
+pub fn part1(input: &[i64]) -> impl std::fmt::Display + use<> {
+    to_snafu(input.iter().sum())
 }
 
-pub fn part2(_input: &str) -> impl std::fmt::Display + use<> {
+pub fn part2(_input: &[i64]) -> impl std::fmt::Display + use<> {
     "Merry Christmas!"
 }
 
@@ -57,7 +54,7 @@ mod tests {
 
     #[test]
     fn example() {
-        assert_eq!(part1(EXAMPLE).to_string(), "2=-1=0");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "2=-1=0");
         assert_eq!(from_snafu("1121-1110-1=0"), 314159265);
         assert_eq!(to_snafu(2022), "1=11-2");
     }

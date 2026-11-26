@@ -10,12 +10,13 @@ fn neg(v: V3) -> V3 {
     [-v[0], -v[1], -v[2]]
 }
 
-struct Map {
+/// The board padded with spaces to a rectangle, and the path to follow.
+pub struct Map {
     grid: Vec<Vec<u8>>,
-    path: String,
+    path: Vec<Step>,
 }
 
-fn read_input(input: &str) -> Map {
+pub fn parse(input: &str) -> Map {
     let lines: Vec<&str> = input.lines().map(|l| l.trim_end_matches('\r')).collect();
     let split = lines.iter().position(|l| l.trim().is_empty()).unwrap();
     let width = lines[..split].iter().map(|l| l.len()).max().unwrap();
@@ -27,8 +28,11 @@ fn read_input(input: &str) -> Map {
             row
         })
         .collect();
-    let path = lines[split + 1..].iter().map(|l| l.trim()).collect();
-    Map { grid, path }
+    let path: String = lines[split + 1..].iter().map(|l| l.trim()).collect();
+    Map {
+        grid,
+        path: steps(&path),
+    }
 }
 
 enum Step {
@@ -77,8 +81,8 @@ fn walk(map: &Map, wrap: impl Fn(i32, i32, usize) -> (i32, i32, usize)) -> i32 {
         g[0].iter().position(|&t| t == b'.').unwrap() as i32,
         0usize,
     );
-    for step in steps(&map.path) {
-        match step {
+    for step in &map.path {
+        match *step {
             Step::Left => d = (d + 3) % 4,
             Step::Right => d = (d + 1) % 4,
             Step::Move(n) => {
@@ -98,13 +102,7 @@ fn walk(map: &Map, wrap: impl Fn(i32, i32, usize) -> (i32, i32, usize)) -> i32 {
     1000 * (r + 1) + 4 * (c + 1) + d as i32
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    let map = read_input(input);
+pub fn part1(map: &Map) -> impl std::fmt::Display + use<> {
     let g = &map.grid;
     let wrap = |r: i32, c: i32, d: usize| {
         let (dr, dc) = DIRS[d];
@@ -121,7 +119,7 @@ pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
         }
         (r, c, d)
     };
-    walk(&map, wrap)
+    walk(map, wrap)
 }
 
 #[derive(Clone, Copy)]
@@ -131,8 +129,7 @@ struct Face {
     normal: V3,
 }
 
-fn cube(input: &str) -> i32 {
-    let map = read_input(input);
+fn cube(map: &Map) -> i32 {
     let g = &map.grid;
     let tiles = g.iter().flatten().filter(|&&t| t != b' ').count();
     let n = ((tiles / 6) as f64).sqrt().round() as i32;
@@ -225,10 +222,10 @@ fn cube(input: &str) -> i32 {
         };
         (gr * n + lr, gc * n + lc, nd)
     };
-    walk(&map, wrap)
+    walk(map, wrap)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part2(input: &Map) -> impl std::fmt::Display + use<> {
     cube(input)
 }
 
@@ -254,7 +251,7 @@ mod tests {
 
     #[test]
     fn example() {
-        assert_eq!(part1(EXAMPLE).to_string(), "6032");
-        assert_eq!(part2(EXAMPLE).to_string(), "5031");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "6032");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "5031");
     }
 }

@@ -7,13 +7,13 @@
 use rustc_hash::FxHashMap;
 use std::collections::VecDeque;
 
-struct Graph {
+pub struct Graph {
     flow: Vec<u32>,
     dist: Vec<Vec<u32>>,
     start: usize,
 }
 
-fn read_input(input: &str) -> Graph {
+pub fn parse(input: &str) -> Graph {
     let mut names: FxHashMap<&str, usize> = FxHashMap::default();
     let mut rows = Vec::new();
     for line in input.lines().map(str::trim).filter(|l| !l.is_empty()) {
@@ -86,19 +86,12 @@ fn best_by_mask(g: &Graph, time: u32) -> Vec<u32> {
     best
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(g: &Graph) -> impl std::fmt::Display + use<> {
+    *best_by_mask(g, 30).iter().max().unwrap()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    let g = read_input(input);
-    *best_by_mask(&g, 30).iter().max().unwrap()
-}
-
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    let g = read_input(input);
-    let mut best = best_by_mask(&g, 26);
+pub fn part2(g: &Graph) -> impl std::fmt::Display + use<> {
+    let mut best = best_by_mask(g, 26);
     let k = g.start;
     // best[mask] becomes the max over all subsets of mask.
     for bit in 0..k {
@@ -133,7 +126,7 @@ Valve JJ has flow rate=21; tunnel leads to valve II
 
     #[test]
     fn example() {
-        assert_eq!(part1(EXAMPLE).to_string(), "1651");
-        assert_eq!(part2(EXAMPLE).to_string(), "1707");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "1651");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "1707");
     }
 }

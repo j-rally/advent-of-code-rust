@@ -3,7 +3,8 @@
 //! Map each drawn number to the turn it was called. A board wins at the earliest turn where some
 //! row or column is complete (the minimum over lines of the line's maximum call time).
 
-fn scores(input: &str) -> Vec<(usize, u32)> {
+/// `(winning turn, score)` for every board.
+pub fn parse(input: &str) -> Vec<(usize, u32)> {
     let input = input.replace('\r', "");
     let mut blocks = input.trim().split("\n\n");
     let draws: Vec<u32> = blocks
@@ -37,17 +38,12 @@ fn scores(input: &str) -> Vec<(usize, u32)> {
         .collect()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(input: &[(usize, u32)]) -> impl std::fmt::Display + use<> {
+    input.iter().min().unwrap().1
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    scores(input).into_iter().min().unwrap().1
-}
-
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    scores(input).into_iter().max().unwrap().1
+pub fn part2(input: &[(usize, u32)]) -> impl std::fmt::Display + use<> {
+    input.iter().max().unwrap().1
 }
 
 #[cfg(test)]
@@ -77,7 +73,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "4512");
-        assert_eq!(part2(EXAMPLE).to_string(), "1924");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "4512");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "1924");
     }
 }

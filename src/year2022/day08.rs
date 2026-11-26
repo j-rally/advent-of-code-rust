@@ -2,62 +2,46 @@
 //!
 //! Brute force each tree by walking outward in four directions (grid is ~100x100).
 
-fn grid(input: &str) -> Vec<Vec<u8>> {
-    input
-        .lines()
-        .map(str::trim)
-        .filter(|l| !l.is_empty())
-        .map(|l| l.bytes().collect())
-        .collect()
+use crate::util::grid::Grid;
+use crate::util::point::{ORTHOGONAL, Point};
+
+pub fn parse(input: &str) -> Grid<u8> {
+    Grid::parse(input)
 }
 
-const DIRS: [(isize, isize); 4] = [(0, 1), (0, -1), (1, 0), (-1, 0)];
-
 /// For a tree, returns (visible from outside in this direction, viewing distance).
-fn look(g: &[Vec<u8>], r: usize, c: usize, (dr, dc): (isize, isize)) -> (bool, usize) {
-    let h = g[r][c];
-    let (mut y, mut x) = (r as isize, c as isize);
+fn look(grid: &Grid<u8>, tree: Point, dir: Point) -> (bool, usize) {
+    let h = grid[tree];
+    let mut p = tree;
     let mut dist = 0;
     loop {
-        y += dr;
-        x += dc;
-        if y < 0 || x < 0 || y >= g.len() as isize || x >= g[0].len() as isize {
+        p += dir;
+        let Some(&other) = grid.get(p) else {
             return (true, dist);
-        }
+        };
         dist += 1;
-        if g[y as usize][x as usize] >= h {
+        if other >= h {
             return (false, dist);
         }
     }
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(grid: &Grid<u8>) -> impl std::fmt::Display + use<> {
+    grid.points()
+        .filter(|&p| ORTHOGONAL.iter().any(|&d| look(grid, p, d).0))
+        .count()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    let g = grid(input);
-    let mut n = 0;
-    for r in 0..g.len() {
-        for c in 0..g[0].len() {
-            if DIRS.iter().any(|&d| look(&g, r, c, d).0) {
-                n += 1;
-            }
-        }
-    }
-    n
-}
-
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    let g = grid(input);
-    let mut best = 0;
-    for r in 0..g.len() {
-        for c in 0..g[0].len() {
-            best = best.max(DIRS.iter().map(|&d| look(&g, r, c, d).1).product::<usize>());
-        }
-    }
-    best
+pub fn part2(grid: &Grid<u8>) -> impl std::fmt::Display + use<> {
+    grid.points()
+        .map(|p| {
+            ORTHOGONAL
+                .iter()
+                .map(|&d| look(grid, p, d).1)
+                .product::<usize>()
+        })
+        .max()
+        .unwrap()
 }
 
 #[cfg(test)]
@@ -68,7 +52,7 @@ mod tests {
 
     #[test]
     fn example() {
-        assert_eq!(part1(EXAMPLE).to_string(), "21");
-        assert_eq!(part2(EXAMPLE).to_string(), "8");
+        assert_eq!(part1(&parse(EXAMPLE)).to_string(), "21");
+        assert_eq!(part2(&parse(EXAMPLE)).to_string(), "8");
     }
 }
