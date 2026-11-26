@@ -60,9 +60,3 @@ fn part1_test() {
 // fn part2_test() {
 //     assert_eq!(part2(EXAMPLE), "co,de,ka,ta");
 // }
-
-#[test]
-fn part_3_test() {
-    part3();
-}
-

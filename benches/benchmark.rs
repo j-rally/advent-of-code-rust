@@ -1,4 +1,6 @@
-#![allow(unstable_features)]
+//! Benchmarks every solution against its real input. Requires a nightly toolchain:
+//! `cargo +nightly bench`, `cargo +nightly bench year2023` or `cargo +nightly bench year2023::day01`.
+#![feature(test)]
 extern crate test;
 
 macro_rules! benchmark {
@@ -19,73 +21,59 @@ macro_rules! benchmark {
                 });
 
                 #[bench]
-                fn parse_bench(b: &mut Bencher) {
-                    let data = &DATA;
-                    b.iter(|| parse(data));
-                }
-
-                #[bench]
                 fn part1_bench(b: &mut Bencher) {
-                    let input = parse(&DATA);
-                    b.iter(|| part1(&input));
+                    b.iter(|| part1(&DATA).to_string());
                 }
 
                 #[bench]
                 fn part2_bench(b: &mut Bencher) {
-                    let input = parse(&DATA);
-                    b.iter(|| part2(&input));
+                    b.iter(|| part2(&DATA).to_string());
                 }
             }
         )*}
     }
 }
 
-// benchmark!(year2015
-//     day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13,
-//     day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
-// );
-//
-// benchmark!(year2016
-//     day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13,
-//     day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
-// );
-//
-// benchmark!(year2017
-//     day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13,
-//     day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
-// );
-//
-// benchmark!(year2018
-//     day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13,
-//     day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
-// );
-//
-benchmark!(year2019
-    day01
-    // day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
+benchmark!(year2015
+    day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
 );
-//
-// benchmark!(year2020
-//     day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13,
-//     day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
-// );
-//
-// benchmark!(year2021
-//     day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13,
-//     day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
-// );
-//
-// benchmark!(year2022
-//     day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13,
-//     day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
-// );
-//
-// benchmark!(year2023
-//     day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13,
-//     day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
-// );
 
-// benchmark!(year2024
-//     day01
-//     // day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20
-// );
+benchmark!(year2016
+    day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
+);
+
+benchmark!(year2017
+    day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
+);
+
+benchmark!(year2018
+    day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
+);
+
+benchmark!(year2019
+    day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
+);
+
+benchmark!(year2020
+    day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
+);
+
+benchmark!(year2021
+    day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
+);
+
+benchmark!(year2022
+    day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
+);
+
+benchmark!(year2023
+    day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
+);
+
+benchmark!(year2024
+    day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
+);
+
+benchmark!(year2025
+    day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12
+);

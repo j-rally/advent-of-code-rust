@@ -96,10 +96,99 @@ fn part1_with_bounds(input: &str, min: f64, max: f64) -> u32 {
     count
 }
 
-pub fn part2(input: &str) -> u32 {
-    let hailstones = parse_input(input);
-    // TODO: implement part 2 logic
-    0
+/// Part 2: find integer rock velocity components first. For any two hailstones with the same
+/// velocity on an axis, the rock's velocity on that axis minus theirs must divide the distance
+/// between them, which narrows each axis to a handful of candidates. For each candidate velocity,
+/// work in the rock's frame of reference where every hailstone must pass through the rock's
+/// starting point, and verify that exactly with integer arithmetic.
+pub fn part2(input: &str) -> i64 {
+    let hail = parse_input(input);
+    let get = |h: &Hailstone, axis: usize| -> (i128, i128) {
+        match axis {
+            0 => (h.px as i128, h.vx as i128),
+            1 => (h.py as i128, h.vy as i128),
+            _ => (h.pz as i128, h.vz as i128),
+        }
+    };
+
+    let candidates = |axis: usize| -> Vec<i128> {
+        (-1000..=1000)
+            .filter(|&v| {
+                hail.iter().enumerate().all(|(i, a)| {
+                    hail[i + 1..].iter().all(|b| {
+                        let ((pa, va), (pb, vb)) = (get(a, axis), get(b, axis));
+                        if va != vb || v == va {
+                            return true;
+                        }
+                        (pb - pa) % (v - va) == 0
+                    })
+                })
+            })
+            .collect()
+    };
+
+    let (cx, cy, cz) = (candidates(0), candidates(1), candidates(2));
+    let (a, b) = (&hail[0], &hail[1]);
+
+    for &vx in &cx {
+        for &vy in &cy {
+            // Relative velocities of hailstones a and b in the rock frame.
+            let (ax, ay) = ((a.vx as i128) - vx, (a.vy as i128) - vy);
+            let (bx, by) = ((b.vx as i128) - vx, (b.vy as i128) - vy);
+            let cross = ax * by - ay * bx;
+            if cross == 0 {
+                continue;
+            }
+            let (dx, dy) = ((b.px - a.px) as i128, (b.py - a.py) as i128);
+            let num = dx * by - dy * bx;
+            if num % cross != 0 {
+                continue;
+            }
+            let t = num / cross;
+            if t < 0 {
+                continue;
+            }
+            let x = a.px as i128 + ax * t;
+            let y = a.py as i128 + ay * t;
+
+            for &vz in &cz {
+                let z = a.pz as i128 + ((a.vz as i128) - vz) * t;
+                let rock = [(x, vx), (y, vy), (z, vz)];
+                if hail.iter().all(|h| hits(h, &rock, &get)) {
+                    return (x + y + z) as i64;
+                }
+            }
+        }
+    }
+    unreachable!("no rock trajectory found")
+}
+
+/// Does the rock (position, velocity per axis) collide with hailstone `h` at a single
+/// non-negative integer time?
+fn hits(
+    h: &Hailstone,
+    rock: &[(i128, i128); 3],
+    get: &impl Fn(&Hailstone, usize) -> (i128, i128),
+) -> bool {
+    let mut time: Option<i128> = None;
+    for (axis, &(rp, rv)) in rock.iter().enumerate() {
+        let (hp, hv) = get(h, axis);
+        let (dp, dv) = (hp - rp, rv - hv);
+        if dv == 0 {
+            if dp != 0 {
+                return false;
+            }
+            continue;
+        }
+        if dp % dv != 0 || dp / dv < 0 {
+            return false;
+        }
+        match time {
+            Some(t) if t != dp / dv => return false,
+            _ => time = Some(dp / dv),
+        }
+    }
+    true
 }
 
 #[cfg(test)]
@@ -119,7 +208,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore]
     fn test_part2() {
         assert_eq!(part2(EXAMPLE), 47);
     }

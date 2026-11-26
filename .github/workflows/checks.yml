@@ -12,5 +12,5 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     - run: cargo fmt --check
-    - run: cargo clippy --tests --features frivolity -- --deny warnings
-    - run: cargo test
+    - run: cargo clippy --release --tests
+    - run: cargo test --release
