@@ -3,6 +3,11 @@ use rustc_hash::FxHashSet;
 use std::time::Instant;
 
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
     let mut sol = Solution::new(input);
     for _ in 0..64 {

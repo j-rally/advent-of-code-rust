@@ -33,6 +33,11 @@ fn run(input: &str, apply: fn(Op, &mut u32)) -> u32 {
     grid.iter().sum()
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u32 {
     run(input, |op, v| match op {
         Op::On => *v = 1,

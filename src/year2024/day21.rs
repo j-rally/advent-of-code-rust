@@ -3,6 +3,11 @@ use cached::proc_macro::cached;
 const NUM_PAD: [&str; 4] = ["789", "456", "123", " 0A"];
 const DIR_PAD: [&str; 2] = [" ^A", "<v>"];
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
     input.lines()
         .map(|line| {

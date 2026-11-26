@@ -18,7 +18,7 @@ fn slot(room: usize, k: usize) -> usize {
     11 + room * 4 + k
 }
 
-fn parse(input: &str, unfold: bool) -> (State, usize) {
+fn read_input(input: &str, unfold: bool) -> (State, usize) {
     let mut rows: Vec<Vec<u8>> = input
         .lines()
         .filter_map(|l| {
@@ -49,7 +49,7 @@ fn hall_clear(s: &State, from: usize, to: usize) -> bool {
 }
 
 fn organise(input: &str, unfold: bool) -> u32 {
-    let (start, depth) = parse(input, unfold);
+    let (start, depth) = read_input(input, unfold);
     let mut goal = [0; 27];
     for r in 0..4 {
         for k in 0..depth {
@@ -129,11 +129,16 @@ fn organise(input: &str, unfold: bool) -> u32 {
     unreachable!()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     organise(input, false)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
     organise(input, true)
 }
 

@@ -32,7 +32,7 @@ impl Group {
     }
 }
 
-fn parse(input: &str) -> Vec<Group> {
+fn read_input(input: &str) -> Vec<Group> {
     let mut kinds: Vec<String> = Vec::new();
     let mut bit = |name: &str| {
         let name = name.trim().trim_end_matches([',', ';', ')']).to_string();
@@ -138,12 +138,17 @@ fn fight(mut groups: Vec<Group>, boost: u32) -> Option<(bool, u32)> {
     }
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u32 {
-    fight(parse(input), 0).unwrap().1
+    fight(read_input(input), 0).unwrap().1
 }
 
 pub fn part2(input: &str) -> u32 {
-    let groups = parse(input);
+    let groups = read_input(input);
     (1..)
         .find_map(|boost| match fight(groups.clone(), boost) {
             Some((false, units)) => Some(units),
@@ -169,7 +174,7 @@ Infection:
     #[test]
     fn examples() {
         assert_eq!(part1(EXAMPLE), 5216);
-        assert_eq!(fight(parse(EXAMPLE), 1570), Some((false, 51)));
+        assert_eq!(fight(read_input(EXAMPLE), 1570), Some((false, 51)));
         assert_eq!(part2(EXAMPLE), 51);
     }
 }

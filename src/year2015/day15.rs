@@ -5,7 +5,7 @@
 
 use crate::util::parse::*;
 
-fn parse(input: &str) -> Vec<[i64; 5]> {
+fn read_input(input: &str) -> Vec<[i64; 5]> {
     input
         .lines()
         .filter_map(|l| {
@@ -42,12 +42,17 @@ fn search(ingredients: &[[i64; 5]], left: i64, totals: [i64; 5], calories: Optio
     }
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> i64 {
-    search(&parse(input), 100, [0; 5], None)
+    search(&read_input(input), 100, [0; 5], None)
 }
 
 pub fn part2(input: &str) -> i64 {
-    search(&parse(input), 100, [0; 5], Some(500))
+    search(&read_input(input), 100, [0; 5], Some(500))
 }
 
 #[cfg(test)]

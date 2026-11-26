@@ -3,7 +3,7 @@
 //! Dense 3D grid with a one-cell border. Part 1 counts faces next to empty cells;
 //! part 2 flood-fills the outside air and counts faces touching it.
 
-fn parse(input: &str) -> (Vec<u8>, usize) {
+fn read_input(input: &str) -> (Vec<u8>, usize) {
     let cubes: Vec<[usize; 3]> = input
         .lines()
         .map(str::trim)
@@ -43,13 +43,18 @@ fn count(grid: &[u8], size: usize, outside: u8) -> usize {
         .sum()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
-    let (grid, size) = parse(input);
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+    let (grid, size) = read_input(input);
     count(&grid, size, 0)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
-    let (mut grid, size) = parse(input);
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+    let (mut grid, size) = read_input(input);
     let mut stack = vec![0];
     grid[0] = 2;
     while let Some(i) = stack.pop() {

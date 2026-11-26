@@ -10,7 +10,7 @@ enum Job<'a> {
     Op(&'a str, u8, &'a str),
 }
 
-fn parse(input: &str) -> FxHashMap<&str, Job<'_>> {
+fn read_input(input: &str) -> FxHashMap<&str, Job<'_>> {
     input
         .lines()
         .map(str::trim)
@@ -80,12 +80,17 @@ fn solve(m: &FxHashMap<&str, Job>, name: &str, target: i64) -> i64 {
     }
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
-    eval(&parse(input), "root")
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
-    let m = parse(input);
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+    eval(&read_input(input), "root")
+}
+
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+    let m = read_input(input);
     let Job::Op(a, _, b) = m["root"] else {
         unreachable!()
     };

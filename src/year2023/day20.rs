@@ -2,6 +2,11 @@ use std::cmp::PartialEq;
 use std::collections::{HashMap, HashSet, VecDeque};
 
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u32 {
     let mut system = System::new(input);
 
@@ -121,7 +126,7 @@ impl System {
             };
             if let Some(curr) = self.get_module_mut(&target) {
                 match &mut curr.module_type {
-                    ModuleType::FlipFlop { ref mut on } => {
+                    ModuleType::FlipFlop { on } => {
                         if wire.pulse == Pulse::Low {
                             if !*on {
                                 *on = true;
@@ -158,7 +163,7 @@ impl System {
                         }
                     }
                     ModuleType::Conjunction {
-                        ref mut last_pulse_by_name,
+                        last_pulse_by_name,
                     } => {
                         last_pulse_by_name.insert(wire.source, wire.pulse.clone());
 

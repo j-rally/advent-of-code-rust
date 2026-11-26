@@ -104,7 +104,7 @@ fn solve(grid: &[Vec<u8>]) -> u32 {
     unreachable!()
 }
 
-fn parse(input: &str) -> Vec<Vec<u8>> {
+fn read_input(input: &str) -> Vec<Vec<u8>> {
     input
         .lines()
         .map(|l| l.trim_end().as_bytes().to_vec())
@@ -112,12 +112,17 @@ fn parse(input: &str) -> Vec<Vec<u8>> {
         .collect()
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u32 {
-    solve(&parse(input))
+    solve(&read_input(input))
 }
 
 pub fn part2(input: &str) -> u32 {
-    let mut grid = parse(input);
+    let mut grid = read_input(input);
     let starts: Vec<(usize, usize)> = grid
         .iter()
         .enumerate()

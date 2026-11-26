@@ -4,7 +4,7 @@
 //! other position, current score, other score), branching over the 7 distinct three-roll sums
 //! weighted by how many of the 27 universes produce them.
 
-fn parse(input: &str) -> (u64, u64) {
+fn read_input(input: &str) -> (u64, u64) {
     let mut it = input
         .lines()
         .filter(|l| !l.trim().is_empty())
@@ -12,8 +12,13 @@ fn parse(input: &str) -> (u64, u64) {
     (it.next().unwrap(), it.next().unwrap())
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
-    let (a, b) = parse(input);
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+    let (a, b) = read_input(input);
     let mut pos = [a - 1, b - 1];
     let mut score = [0u64; 2];
     let mut rolls = 0;
@@ -53,8 +58,8 @@ fn wins(p1: usize, p2: usize, s1: usize, s2: usize, memo: &mut [Option<(u64, u64
     (w1, w2)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
-    let (a, b) = parse(input);
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+    let (a, b) = read_input(input);
     let mut memo = vec![None; 10 * 10 * 21 * 21];
     let (w1, w2) = wins(a as usize - 1, b as usize - 1, 0, 0, &mut memo);
     w1.max(w2)

@@ -29,6 +29,11 @@ fn decode(input: &str, most: bool) -> String {
         .collect()
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> String {
     decode(input, true)
 }

@@ -1,10 +1,15 @@
 use std::collections::HashSet;
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u64 {
     let lines = input.lines();
     let mut total = 0;
     lines.for_each(|l| {
-        let (_, winning_numbers, my_numbers) = parse(l);
+        let (_, winning_numbers, my_numbers) = read_input(l);
         let win_hash = HashSet::<u64>::from_iter(winning_numbers);
         let mut sum = 0;
         my_numbers.iter().for_each(|n| {
@@ -21,7 +26,7 @@ pub fn part1(input: &str) -> u64 {
     total
 }
 
-fn parse(input: &str) -> (u64, Vec<u64>, Vec<u64>) {
+fn read_input(input: &str) -> (u64, Vec<u64>, Vec<u64>) {
     let mut parts = input.split("|");
     let left = parts.next().unwrap();
     let right = parts.next().unwrap();
@@ -52,7 +57,7 @@ pub fn part2(input: &str) -> u64 {
     let lines = input.lines();
     let cards = lines
         .map(|l| {
-            let (id, winning_numbers, my_numbers) = parse(l);
+            let (id, winning_numbers, my_numbers) = read_input(l);
             let win_hash = HashSet::<u64>::from_iter(winning_numbers);
             let my_hash = HashSet::<u64>::from_iter(my_numbers);
             let sum = my_hash.intersection(&win_hash).count();

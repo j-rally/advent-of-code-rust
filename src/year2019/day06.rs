@@ -1,5 +1,10 @@
 use std::collections::HashMap;
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> i64 {
     let tree = Tree::from_input(input);
     // subtract 1 because the root node is not a direct orbit
@@ -95,4 +100,44 @@ impl Tree {
 
         self.depth(&root, start) + self.depth(&root, end)
     }
+}
+
+#[cfg(test)]
+mod example_tests {
+use super::*;
+
+const EXAMPLE: &str = "COM)B
+B)C
+C)D
+D)E
+E)F
+B)G
+G)H
+D)I
+E)J
+J)K
+K)L
+";
+
+#[test]
+fn part1_test() {
+    assert_eq!(part1(EXAMPLE), 42);
+}
+
+#[test]
+fn part2_test() {
+    assert_eq!(part2("COM)B
+B)C
+C)D
+D)E
+E)F
+B)G
+G)H
+D)I
+E)J
+J)K
+K)L
+K)YOU
+I)SAN"), 4);
+}
 }

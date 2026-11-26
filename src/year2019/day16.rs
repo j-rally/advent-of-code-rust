@@ -42,6 +42,11 @@ pub fn fft(input: &str, phases: usize) -> String {
     first8(&signal)
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> String {
     fft(input, 100)
 }

@@ -29,7 +29,7 @@ fn arg(s: &str) -> Arg {
     }
 }
 
-pub(crate) fn parse(input: &str) -> Vec<Ins> {
+pub(crate) fn read_input(input: &str) -> Vec<Ins> {
     input
         .lines()
         .map(str::trim)
@@ -131,10 +131,15 @@ pub(crate) fn run(prog: &mut [Ins], regs: &mut [i64; 4], mut out: impl FnMut(i64
 }
 
 fn execute(input: &str, c: i64) -> i64 {
-    let mut prog = parse(input);
+    let mut prog = read_input(input);
     let mut regs = [0, 0, c, 0];
     run(&mut prog, &mut regs, |_| true);
     regs[0]
+}
+
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
 }
 
 pub fn part1(input: &str) -> i64 {

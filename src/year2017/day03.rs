@@ -5,12 +5,17 @@
 
 use rustc_hash::FxHashMap;
 
-fn parse(input: &str) -> u64 {
+fn read_input(input: &str) -> u64 {
     input.trim().parse().unwrap()
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u64 {
-    let n = parse(input);
+    let n = read_input(input);
     if n <= 1 {
         return 0;
     }
@@ -26,7 +31,7 @@ pub fn part1(input: &str) -> u64 {
 }
 
 pub fn part2(input: &str) -> u64 {
-    let target = parse(input);
+    let target = read_input(input);
     let mut values: FxHashMap<(i32, i32), u64> = FxHashMap::default();
     values.insert((0, 0), 1);
     let (mut x, mut y) = (0i32, 0i32);

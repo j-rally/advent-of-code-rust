@@ -1,5 +1,10 @@
 use std::collections::{HashMap, HashSet};
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u32 {
     let grid = create_grid(input);
     let mut sum = 0;

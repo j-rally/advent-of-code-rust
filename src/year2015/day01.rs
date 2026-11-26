@@ -3,6 +3,11 @@
 //! Treat `(` as +1 and `)` as -1. Part 1 is the final sum, part 2 the first
 //! 1-based position where the running sum drops below zero.
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> i32 {
     input.trim().bytes().map(step).sum()
 }

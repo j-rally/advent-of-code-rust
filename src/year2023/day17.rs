@@ -13,6 +13,11 @@ fn create_grid(input: &str) -> Array2<char> {
     grid
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> i32 {
     min_distance(input, 1, 3).unwrap()
 }

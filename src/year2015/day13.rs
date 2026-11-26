@@ -6,7 +6,7 @@
 use itertools::Itertools;
 use rustc_hash::FxHashMap;
 
-fn parse(input: &str) -> Vec<Vec<i32>> {
+fn read_input(input: &str) -> Vec<Vec<i32>> {
     let mut ids: FxHashMap<&str, usize> = FxHashMap::default();
     let mut pairs = Vec::new();
     for line in input.lines() {
@@ -43,12 +43,17 @@ fn best(m: &[Vec<i32>]) -> i32 {
         .unwrap()
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> i32 {
-    best(&parse(input))
+    best(&read_input(input))
 }
 
 pub fn part2(input: &str) -> i32 {
-    let mut m = parse(input);
+    let mut m = read_input(input);
     for row in &mut m {
         row.push(0);
     }

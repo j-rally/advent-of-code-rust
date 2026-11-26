@@ -7,7 +7,7 @@ use rustc_hash::FxHashSet;
 
 type Dots = FxHashSet<(u32, u32)>;
 
-fn parse(input: &str) -> (Dots, Vec<(bool, u32)>) {
+fn read_input(input: &str) -> (Dots, Vec<(bool, u32)>) {
     let mut dots = Dots::default();
     let mut folds = Vec::new();
     for line in input.lines().map(str::trim).filter(|l| !l.is_empty()) {
@@ -79,13 +79,18 @@ fn ocr(dots: &Dots) -> String {
         .collect()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
-    let (dots, folds) = parse(input);
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+    let (dots, folds) = read_input(input);
     fold(&dots, folds[0]).len()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
-    let (mut dots, folds) = parse(input);
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+    let (mut dots, folds) = read_input(input);
     for f in folds {
         dots = fold(&dots, f);
     }
@@ -123,7 +128,7 @@ fold along x=5
     fn examples() {
         assert_eq!(part1(EXAMPLE).to_string(), "17");
         // The example folds into a 5x5 square, which is not a letter.
-        let (mut dots, folds) = parse(EXAMPLE);
+        let (mut dots, folds) = read_input(EXAMPLE);
         for f in folds {
             dots = fold(&dots, f);
         }

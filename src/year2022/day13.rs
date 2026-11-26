@@ -11,12 +11,12 @@ enum Packet {
     List(Vec<Packet>),
 }
 
-fn parse(s: &[u8], i: &mut usize) -> Packet {
+fn read_input(s: &[u8], i: &mut usize) -> Packet {
     if s[*i] == b'[' {
         *i += 1;
         let mut v = Vec::new();
         while s[*i] != b']' {
-            v.push(parse(s, i));
+            v.push(read_input(s, i));
             if s[*i] == b',' {
                 *i += 1;
             }
@@ -55,11 +55,16 @@ fn packets(input: &str) -> Vec<Packet> {
         .lines()
         .map(str::trim)
         .filter(|l| !l.is_empty())
-        .map(|l| parse(l.as_bytes(), &mut 0))
+        .map(|l| read_input(l.as_bytes(), &mut 0))
         .collect()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     packets(input)
         .chunks(2)
         .enumerate()
@@ -68,10 +73,10 @@ pub fn part1(input: &str) -> impl std::fmt::Display {
         .sum::<usize>()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
     let p = packets(input);
-    let d1 = parse(b"[[2]]", &mut 0);
-    let d2 = parse(b"[[6]]", &mut 0);
+    let d1 = read_input(b"[[2]]", &mut 0);
+    let d2 = read_input(b"[[6]]", &mut 0);
     let a = p.iter().filter(|x| **x < d1).count() + 1;
     let b = p.iter().filter(|x| **x < d2).count() + 2;
     a * b

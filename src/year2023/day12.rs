@@ -1,6 +1,11 @@
 use cached::proc_macro::cached;
 
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
     let lines = input.lines().collect::<Vec<_>>();
     lines

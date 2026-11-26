@@ -14,7 +14,7 @@ struct Blueprint {
     geode: (u32, u32),
 }
 
-fn parse(input: &str) -> Vec<Blueprint> {
+fn read_input(input: &str) -> Vec<Blueprint> {
     input
         .split("Blueprint")
         .filter(|b| !b.trim().is_empty())
@@ -104,15 +104,20 @@ fn max_geodes(bp: &Blueprint, time: u32) -> u32 {
     best
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
-    parse(input)
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+    read_input(input)
         .par_iter()
         .map(|bp| bp.id * max_geodes(bp, 24))
         .sum::<u32>()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
-    parse(input)
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+    read_input(input)
         .par_iter()
         .take(3)
         .map(|bp| max_geodes(bp, 32))
@@ -130,7 +135,7 @@ Blueprint 2: Each ore robot costs 2 ore. Each clay robot costs 3 ore. Each obsid
     #[test]
     fn example() {
         assert_eq!(part1(EXAMPLE).to_string(), "33");
-        let bps = parse(EXAMPLE);
+        let bps = read_input(EXAMPLE);
         assert_eq!(max_geodes(&bps[0], 32), 56);
         assert_eq!(max_geodes(&bps[1], 32), 62);
     }

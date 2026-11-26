@@ -15,14 +15,19 @@ fn groups(input: &str) -> Vec<Vec<u32>> {
         .collect()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     groups(input)
         .iter()
         .map(|g| g.iter().fold(0, |a, b| a | b).count_ones())
         .sum::<u32>()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
     groups(input)
         .iter()
         .map(|g| g.iter().fold(!0, |a, b| a & b).count_ones())

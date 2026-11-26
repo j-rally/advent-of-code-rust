@@ -115,6 +115,11 @@ fn solve(input: &str, hard: bool) -> i32 {
     least_mana(50, 500, n[0], n[1], hard)
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> i32 {
     solve(input, false)
 }

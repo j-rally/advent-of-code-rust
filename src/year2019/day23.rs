@@ -2,11 +2,11 @@
 //!
 //! Runs 50 IntCode NICs round-robin, each until it blocks on input, routing packets between
 //! queues. Part 2 adds the NAT, which resends its last packet to 0 whenever the network idles.
-use crate::year2019::intcode::{parse, IntCode};
+use crate::year2019::intcode::{parse as parse_program, IntCode};
 use std::collections::VecDeque;
 
 fn network(input: &str, nat: bool) -> i64 {
-    let code = parse(input);
+    let code = parse_program(input);
     let mut nics: Vec<IntCode> = (0..50)
         .map(|i| {
             let mut vm = IntCode::from_code(&code);
@@ -54,6 +54,11 @@ fn network(input: &str, nat: bool) -> i64 {
             }
         }
     }
+}
+
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
 }
 
 pub fn part1(input: &str) -> i64 {

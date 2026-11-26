@@ -3,7 +3,7 @@
 //! Simulate the pots with an offset-tracked vector. The pattern eventually becomes a glider
 //! that shifts by a constant amount per generation, so part 2 extrapolates linearly.
 
-fn parse(input: &str) -> (Vec<bool>, [bool; 32]) {
+fn read_input(input: &str) -> (Vec<bool>, [bool; 32]) {
     let mut lines = input.lines().map(str::trim);
     let initial = lines.next().unwrap().trim_start_matches("initial state: ");
     let state = initial.bytes().map(|b| b == b'#').collect();
@@ -39,18 +39,18 @@ fn sum(state: &[bool], offset: i64) -> i64 {
     state
         .iter()
         .enumerate()
-        .filter(|(_, &p)| p)
+        .filter(|&(_, &p)| p)
         .map(|(i, _)| i as i64 + offset)
         .sum()
 }
 
 fn run(input: &str, generations: i64) -> i64 {
-    let (mut state, rules) = parse(input);
+    let (mut state, rules) = read_input(input);
     let mut offset = 0;
-    for gen in 0..generations {
+    for r#gen in 0..generations {
         let (next, next_offset) = step(&state, offset, &rules);
         if next == state {
-            let remaining = generations - gen;
+            let remaining = generations - r#gen;
             let count = state.iter().filter(|&&p| p).count() as i64;
             return sum(&state, offset) + remaining * (next_offset - offset) * count;
         }
@@ -58,6 +58,11 @@ fn run(input: &str, generations: i64) -> i64 {
         offset = next_offset;
     }
     sum(&state, offset)
+}
+
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
 }
 
 pub fn part1(input: &str) -> i64 {
@@ -95,7 +100,7 @@ initial state: #..#.#..##......###...###
     fn examples() {
         assert_eq!(part1(EXAMPLE), 325);
         // Brute force and extrapolation must agree.
-        let (mut state, rules) = parse(EXAMPLE);
+        let (mut state, rules) = read_input(EXAMPLE);
         let mut offset = 0;
         for _ in 0..300 {
             (state, offset) = step(&state, offset, &rules);

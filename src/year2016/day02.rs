@@ -27,6 +27,11 @@ fn solve(input: &str, pad: &[&[u8]], start: (usize, usize)) -> String {
     out
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> String {
     solve(input, &[b"123", b"456", b"789"], (1, 1))
 }

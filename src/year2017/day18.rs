@@ -33,7 +33,7 @@ fn reg(s: &str) -> usize {
     (s.as_bytes()[0] - b'a') as usize
 }
 
-fn parse(input: &str) -> Vec<Ins> {
+fn read_input(input: &str) -> Vec<Ins> {
     input
         .lines()
         .filter(|l| !l.trim().is_empty())
@@ -112,8 +112,13 @@ impl Program {
     }
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> i64 {
-    let prog = parse(input);
+    let prog = read_input(input);
     let mut p = Program::new(0);
     let mut sound = 0;
     while p.pc >= 0 && (p.pc as usize) < prog.len() {
@@ -138,7 +143,7 @@ pub fn part1(input: &str) -> i64 {
 }
 
 pub fn part2(input: &str) -> usize {
-    let prog = parse(input);
+    let prog = read_input(input);
     let mut a = Program::new(0);
     let mut b = Program::new(1);
     loop {

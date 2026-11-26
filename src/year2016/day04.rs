@@ -9,7 +9,7 @@ struct Room<'a> {
     checksum: &'a str,
 }
 
-fn parse(input: &str) -> impl Iterator<Item = Room<'_>> {
+fn read_input(input: &str) -> impl Iterator<Item = Room<'_>> {
     input
         .lines()
         .map(str::trim)
@@ -52,12 +52,17 @@ fn decrypt(room: &Room) -> String {
         .collect()
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u32 {
-    parse(input).filter(is_real).map(|r| r.id).sum()
+    read_input(input).filter(is_real).map(|r| r.id).sum()
 }
 
 pub fn part2(input: &str) -> u32 {
-    parse(input)
+    read_input(input)
         .filter(is_real)
         .find(|r| decrypt(r).contains("northpole"))
         .unwrap()

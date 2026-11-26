@@ -13,6 +13,11 @@ fn extend(board: &mut Vec<u8>, a: &mut usize, b: &mut usize) {
     *b = (*b + 1 + board[*b] as usize) % board.len();
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> String {
     let n: usize = input.trim().parse().unwrap();
     let mut board = vec![3, 7];

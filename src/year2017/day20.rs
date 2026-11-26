@@ -8,7 +8,7 @@ use rustc_hash::FxHashMap;
 
 type Particle = [i64; 9];
 
-fn parse(input: &str) -> Vec<Particle> {
+fn read_input(input: &str) -> Vec<Particle> {
     input
         .lines()
         .filter(|l| !l.trim().is_empty())
@@ -23,9 +23,14 @@ fn parse(input: &str) -> Vec<Particle> {
         .collect()
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
     let t: i64 = 1_000_000;
-    parse(input)
+    read_input(input)
         .iter()
         .enumerate()
         .min_by_key(|(_, p)| {
@@ -38,7 +43,7 @@ pub fn part1(input: &str) -> usize {
 }
 
 pub fn part2(input: &str) -> usize {
-    let mut particles = parse(input);
+    let mut particles = read_input(input);
     let mut quiet = 0;
     while quiet < 200 && particles.len() > 1 {
         let mut counts: FxHashMap<[i64; 3], usize> = FxHashMap::default();

@@ -15,6 +15,11 @@ fn react(polymer: impl Iterator<Item = u8>) -> Vec<u8> {
     stack
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
     react(input.trim().bytes()).len()
 }

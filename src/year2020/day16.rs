@@ -8,7 +8,7 @@ struct Notes {
     nearby: Vec<Vec<u32>>,
 }
 
-fn parse(input: &str) -> Notes {
+fn read_input(input: &str) -> Notes {
     let input = input.replace("\r\n", "\n");
     let mut sections = input.trim().split("\n\n");
     let rules = sections
@@ -77,8 +77,13 @@ fn resolve(notes: &Notes) -> Vec<usize> {
     result
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
-    let notes = parse(input);
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+    let notes = read_input(input);
     notes
         .nearby
         .iter()
@@ -87,8 +92,8 @@ pub fn part1(input: &str) -> impl std::fmt::Display {
         .sum::<u32>()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
-    let notes = parse(input);
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+    let notes = read_input(input);
     resolve(&notes)
         .iter()
         .zip(&notes.mine)
@@ -131,7 +136,7 @@ nearby tickets:
     #[test]
     fn examples() {
         assert_eq!(part1(EXAMPLE1).to_string(), "71");
-        let notes = parse(EXAMPLE2);
+        let notes = read_input(EXAMPLE2);
         let names: Vec<&str> = resolve(&notes)
             .iter()
             .map(|&r| notes.rules[r].0.as_str())

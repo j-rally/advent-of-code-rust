@@ -3,6 +3,11 @@
 //! Part 1 counts letter frequencies per ID. Part 2 compares every pair of IDs looking for
 //! the pair differing in exactly one position.
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
     let (mut twos, mut threes) = (0, 0);
     for line in input.lines().map(str::trim).filter(|l| !l.is_empty()) {

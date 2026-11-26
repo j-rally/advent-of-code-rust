@@ -12,7 +12,7 @@ struct Bot {
     r: i64,
 }
 
-fn parse(input: &str) -> Vec<Bot> {
+fn read_input(input: &str) -> Vec<Bot> {
     let nums: Vec<i64> = input.iter_signed().collect();
     nums.chunks_exact(4)
         .map(|c| Bot {
@@ -22,8 +22,13 @@ fn parse(input: &str) -> Vec<Bot> {
         .collect()
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
-    let bots = parse(input);
+    let bots = read_input(input);
     let strongest = bots.iter().max_by_key(|b| b.r).unwrap();
     bots.iter()
         .filter(|b| {
@@ -43,7 +48,7 @@ fn distance(point: &[i64; 3], lo: &[i64; 3], size: i64) -> i64 {
 }
 
 pub fn part2(input: &str) -> i64 {
-    let bots = parse(input);
+    let bots = read_input(input);
     let extent = bots
         .iter()
         .flat_map(|b| b.pos.iter().map(move |p| p.abs() + b.r))

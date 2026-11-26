@@ -5,7 +5,7 @@
 
 const W: usize = 1000;
 
-fn parse(input: &str) -> (Vec<bool>, usize) {
+fn read_input(input: &str) -> (Vec<bool>, usize) {
     let paths: Vec<Vec<(usize, usize)>> = input
         .lines()
         .map(str::trim)
@@ -36,7 +36,7 @@ fn parse(input: &str) -> (Vec<bool>, usize) {
 }
 
 fn simulate(input: &str, floor: bool) -> usize {
-    let (mut grid, max_y) = parse(input);
+    let (mut grid, max_y) = read_input(input);
     let floor_y = max_y + 2;
     let blocked = |g: &[bool], x: usize, y: usize| (floor && y == floor_y) || g[y * W + x];
     let mut count = 0;
@@ -60,11 +60,16 @@ fn simulate(input: &str, floor: bool) -> usize {
     count
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     simulate(input, false)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
     simulate(input, true)
 }
 

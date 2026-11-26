@@ -4,7 +4,7 @@
 //! best shot is `vy = -y_min - 1` giving height `n(n+1)/2`. Part 2 simulates every candidate
 //! velocity in the bounded range.
 
-fn parse(input: &str) -> [i32; 4] {
+fn read_input(input: &str) -> [i32; 4] {
     let v: Vec<i32> = input
         .split(|c: char| !(c.is_ascii_digit() || c == '-'))
         .filter(|s| !s.is_empty() && *s != "-")
@@ -13,14 +13,19 @@ fn parse(input: &str) -> [i32; 4] {
     [v[0], v[1], v[2], v[3]]
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
-    let [_, _, y1, _] = parse(input);
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+    let [_, _, y1, _] = read_input(input);
     let n = -y1 - 1;
     n * (n + 1) / 2
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
-    let [x1, x2, y1, y2] = parse(input);
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+    let [x1, x2, y1, y2] = read_input(input);
     let mut count = 0;
     for vx0 in 1..=x2 {
         for vy0 in y1..=-y1 {

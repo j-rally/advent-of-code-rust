@@ -1,7 +1,7 @@
 //! # Day 2: Password Philosophy
 //!
 //! Each line is split on `-`, space and `:` into the policy numbers, letter and password.
-fn parse(input: &str) -> impl Iterator<Item = (usize, usize, u8, &[u8])> {
+fn read_input(input: &str) -> impl Iterator<Item = (usize, usize, u8, &[u8])> {
     input
         .lines()
         .map(str::trim)
@@ -16,8 +16,13 @@ fn parse(input: &str) -> impl Iterator<Item = (usize, usize, u8, &[u8])> {
         })
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
-    parse(input)
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+    read_input(input)
         .filter(|&(lo, hi, ch, pw)| {
             let n = pw.iter().filter(|&&c| c == ch).count();
             (lo..=hi).contains(&n)
@@ -25,8 +30,8 @@ pub fn part1(input: &str) -> impl std::fmt::Display {
         .count()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
-    parse(input)
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+    read_input(input)
         .filter(|&(lo, hi, ch, pw)| (pw.get(lo - 1) == Some(&ch)) != (pw.get(hi - 1) == Some(&ch)))
         .count()
 }

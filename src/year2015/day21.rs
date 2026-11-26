@@ -48,12 +48,17 @@ fn loadouts() -> Vec<(u32, u32, u32)> {
     out
 }
 
-fn outcomes(input: &str) -> impl Iterator<Item = (u32, bool)> {
+fn outcomes(input: &str) -> impl Iterator<Item = (u32, bool)> + use<> {
     let n: Vec<u32> = input.iter_unsigned().collect();
     let boss = (n[0], n[1], n[2]);
     loadouts()
         .into_iter()
         .map(move |(cost, dmg, armor)| (cost, wins((100, dmg, armor), boss)))
+}
+
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
 }
 
 pub fn part1(input: &str) -> u32 {

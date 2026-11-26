@@ -13,7 +13,7 @@ struct Sensor {
     r: i64,
 }
 
-fn parse(input: &str) -> Vec<Sensor> {
+fn read_input(input: &str) -> Vec<Sensor> {
     input
         .lines()
         .filter(|l| !l.trim().is_empty())
@@ -48,7 +48,7 @@ fn row_ranges(sensors: &[Sensor], row: i64) -> Vec<(i64, i64)> {
 }
 
 fn count_row(input: &str, row: i64) -> i64 {
-    let sensors = parse(input);
+    let sensors = read_input(input);
     let mut total = 0;
     let mut end = i64::MIN;
     for (a, b) in row_ranges(&sensors, row) {
@@ -67,7 +67,7 @@ fn count_row(input: &str, row: i64) -> i64 {
 }
 
 fn find(input: &str, limit: i64) -> i64 {
-    let sensors = parse(input);
+    let sensors = read_input(input);
     // Lines x + y = a and x - y = b just outside each diamond.
     let mut a_lines = Vec::new();
     let mut b_lines = Vec::new();
@@ -111,11 +111,16 @@ fn find(input: &str, limit: i64) -> i64 {
     unreachable!()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     count_row(input, 2_000_000)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
     find(input, 4_000_000)
 }
 

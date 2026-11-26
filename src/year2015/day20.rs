@@ -17,6 +17,11 @@ fn lowest(target: u32, per_house: u32, limit: Option<u32>) -> u32 {
     houses.iter().position(|&p| p >= target).unwrap() as u32
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u32 {
     lowest(input.trim().unsigned(), 10, None)
 }

@@ -14,7 +14,7 @@ fn gcd(a: i64, b: i64) -> i64 {
     }
 }
 
-fn parse(input: &str) -> Vec<Point> {
+fn read_input(input: &str) -> Vec<Point> {
     input
         .lines()
         .enumerate()
@@ -49,8 +49,13 @@ fn station(points: &[Point]) -> (Point, usize) {
         .unwrap()
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
-    station(&parse(input)).1
+    station(&read_input(input)).1
 }
 
 fn vaporize_order(points: &[Point], from: Point) -> Vec<Point> {
@@ -85,7 +90,7 @@ fn vaporize_order(points: &[Point], from: Point) -> Vec<Point> {
 }
 
 pub fn part2(input: &str) -> i64 {
-    let points = parse(input);
+    let points = read_input(input);
     let (from, _) = station(&points);
     let p = vaporize_order(&points, from)[199];
     p.0 * 100 + p.1
@@ -103,7 +108,7 @@ mod tests {
 ##...#...#.#####.
 ..#.....#...###..
 ..#.#.....#....##";
-        let order = vaporize_order(&parse(map), (8, 3));
+        let order = vaporize_order(&read_input(map), (8, 3));
         assert_eq!(
             &order[..9],
             &[

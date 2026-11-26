@@ -2,6 +2,11 @@ use std::cmp::PartialEq;
 use std::collections::{HashMap, HashSet};
 
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u32 {
     let mut grid = Grid::new(input);
     let (x, y) = grid.get_starting_point();

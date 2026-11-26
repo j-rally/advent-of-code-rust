@@ -3,7 +3,7 @@
 //! Low points are cells lower than all orthogonal neighbours. Basins are the connected regions
 //! of non-9 cells, found with an iterative flood fill.
 
-fn parse(input: &str) -> (Vec<u8>, usize, usize) {
+fn read_input(input: &str) -> (Vec<u8>, usize, usize) {
     let lines: Vec<&[u8]> = input
         .lines()
         .map(|l| l.trim().as_bytes())
@@ -29,16 +29,21 @@ fn neighbours(i: usize, w: usize, h: usize) -> impl Iterator<Item = usize> {
     .flatten()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
-    let (grid, w, h) = parse(input);
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+    let (grid, w, h) = read_input(input);
     (0..grid.len())
         .filter(|&i| neighbours(i, w, h).all(|j| grid[j] > grid[i]))
         .map(|i| grid[i] as u32 + 1)
         .sum::<u32>()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
-    let (mut grid, w, h) = parse(input);
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+    let (mut grid, w, h) = read_input(input);
     let mut sizes = Vec::new();
     let mut stack = Vec::new();
     for start in 0..grid.len() {

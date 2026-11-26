@@ -19,6 +19,11 @@ fn grid(input: &str) -> Vec<[bool; 128]> {
         .collect()
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
     grid(input).iter().flatten().filter(|&&b| b).count()
 }

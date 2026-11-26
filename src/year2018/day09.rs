@@ -32,18 +32,23 @@ fn play(players: usize, last: usize) -> u64 {
     scores.into_iter().max().unwrap()
 }
 
-fn parse(input: &str) -> (usize, usize) {
+fn read_input(input: &str) -> (usize, usize) {
     let v: Vec<usize> = input.iter_unsigned().collect();
     (v[0], v[1])
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u64 {
-    let (players, last) = parse(input);
+    let (players, last) = read_input(input);
     play(players, last)
 }
 
 pub fn part2(input: &str) -> u64 {
-    let (players, last) = parse(input);
+    let (players, last) = read_input(input);
     play(players, last * 100)
 }
 

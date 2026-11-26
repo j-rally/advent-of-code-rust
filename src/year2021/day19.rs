@@ -9,7 +9,7 @@ use std::collections::VecDeque;
 
 type Point = [i32; 3];
 
-fn parse(input: &str) -> Vec<Vec<Point>> {
+fn read_input(input: &str) -> Vec<Vec<Point>> {
     let input = input.replace('\r', "");
     input
         .trim()
@@ -102,7 +102,7 @@ fn align(
 }
 
 fn solve(input: &str) -> (usize, i32) {
-    let scanners = parse(input);
+    let scanners = read_input(input);
     let n = scanners.len();
     let prints: Vec<FxHashSet<i32>> = scanners.iter().map(|s| fingerprint(s)).collect();
     let rots = rotations();
@@ -134,11 +134,16 @@ fn solve(input: &str) -> (usize, i32) {
     (beacons.len(), far)
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     solve(input).0
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
     solve(input).1
 }
 

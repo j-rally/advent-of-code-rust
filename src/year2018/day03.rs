@@ -6,7 +6,7 @@ use crate::util::parse::*;
 
 type Claim = [usize; 5];
 
-fn parse(input: &str) -> (Vec<Claim>, Vec<u16>, usize) {
+fn read_input(input: &str) -> (Vec<Claim>, Vec<u16>, usize) {
     let claims: Vec<Claim> = input
         .lines()
         .filter(|l| !l.trim().is_empty())
@@ -31,13 +31,18 @@ fn parse(input: &str) -> (Vec<Claim>, Vec<u16>, usize) {
     (claims, grid, size)
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
-    let (_, grid, _) = parse(input);
+    let (_, grid, _) = read_input(input);
     grid.iter().filter(|&&c| c > 1).count()
 }
 
 pub fn part2(input: &str) -> usize {
-    let (claims, grid, size) = parse(input);
+    let (claims, grid, size) = read_input(input);
     claims
         .iter()
         .find(|&&[_, x, y, w, h]| {

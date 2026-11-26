@@ -5,7 +5,7 @@
 use crate::util::parse::*;
 use rustc_hash::FxHashMap;
 
-fn parse(input: &str) -> FxHashMap<usize, [u32; 60]> {
+fn read_input(input: &str) -> FxHashMap<usize, [u32; 60]> {
     let mut lines: Vec<&str> = input
         .lines()
         .map(str::trim)
@@ -35,8 +35,13 @@ fn best_minute(hist: &[u32; 60]) -> usize {
     (0..60).max_by_key(|&m| hist[m]).unwrap()
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
-    let guards = parse(input);
+    let guards = read_input(input);
     let (id, hist) = guards
         .iter()
         .max_by_key(|(_, h)| h.iter().sum::<u32>())
@@ -45,7 +50,7 @@ pub fn part1(input: &str) -> usize {
 }
 
 pub fn part2(input: &str) -> usize {
-    let guards = parse(input);
+    let guards = read_input(input);
     let (id, hist) = guards
         .iter()
         .max_by_key(|(_, h)| h.iter().max().copied())

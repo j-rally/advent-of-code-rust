@@ -1,6 +1,11 @@
 use std::cmp::PartialEq;
 use crate::year2024::day25::SchematicType::{Key, Lock};
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u32 {
     let grid:Vec<Schematic> = input
         .split("\n\n")
@@ -64,4 +69,66 @@ impl Schematic {
 enum SchematicType{
     Lock,
     Key
+}
+
+#[cfg(test)]
+mod example_tests {
+use super::*;
+
+const EXAMPLE: &str = "#####
+.####
+.####
+.####
+.#.#.
+.#...
+.....
+
+#####
+##.##
+.#.##
+...##
+...#.
+...#.
+.....
+
+.....
+#....
+#....
+#...#
+#.#.#
+#.###
+#####
+
+.....
+.....
+#.#..
+###..
+###.#
+###.#
+#####
+
+.....
+.....
+.....
+#....
+#.#..
+#.#.#
+#####";
+
+#[test]
+fn part1_test() {
+    assert_eq!(part1(EXAMPLE), 3);
+}
+
+
+
+// #[test]
+// fn part2_test() {
+//     assert_eq!(part2(EXAMPLE), "co,de,ka,ta");
+// }
+
+// #[test]
+// fn part_3_test() {
+//     part3();
+// }
 }

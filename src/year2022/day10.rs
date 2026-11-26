@@ -16,7 +16,12 @@ fn xs(input: &str) -> Vec<i32> {
     v
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     let v = xs(input);
     [20, 60, 100, 140, 180, 220]
         .iter()
@@ -77,7 +82,7 @@ pub fn ocr(screen: &[Vec<bool>]) -> String {
         .collect()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
     ocr(&render(input))
 }
 

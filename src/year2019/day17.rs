@@ -39,6 +39,11 @@ pub fn alignment(grid: &[Vec<u8>]) -> i64 {
     sum
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> i64 {
     alignment(&camera(input))
 }

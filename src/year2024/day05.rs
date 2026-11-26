@@ -1,6 +1,11 @@
 use std::collections::{HashMap, HashSet};
 use std::hash::Hash;
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u32 {
     let printer = Printer::new(input);
     let (ordered_pages, _) = printer.get_ordered_pages();

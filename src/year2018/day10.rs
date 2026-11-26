@@ -7,7 +7,7 @@ use crate::util::parse::*;
 
 type Star = [i64; 4];
 
-fn parse(input: &str) -> Vec<Star> {
+fn read_input(input: &str) -> Vec<Star> {
     let nums: Vec<i64> = input.iter_signed().collect();
     nums.chunks_exact(4)
         .map(|c| [c[0], c[1], c[2], c[3]])
@@ -181,8 +181,13 @@ fn ocr(lit: &[(i64, i64)]) -> String {
         .collect()
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> String {
-    let stars = parse(input);
+    let stars = read_input(input);
     let t = solve(&stars);
     let lit: Vec<(i64, i64)> = stars
         .iter()
@@ -192,7 +197,7 @@ pub fn part1(input: &str) -> String {
 }
 
 pub fn part2(input: &str) -> i64 {
-    solve(&parse(input))
+    solve(&read_input(input))
 }
 
 #[cfg(test)]

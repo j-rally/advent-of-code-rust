@@ -6,7 +6,7 @@
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 
-fn parse(input: &str) -> (Vec<u8>, usize, usize) {
+fn read_input(input: &str) -> (Vec<u8>, usize, usize) {
     let lines: Vec<&[u8]> = input
         .lines()
         .map(|l| l.trim().as_bytes())
@@ -24,7 +24,7 @@ fn parse(input: &str) -> (Vec<u8>, usize, usize) {
 }
 
 fn lowest_risk(input: &str, scale: usize) -> u32 {
-    let (base, bw, bh) = parse(input);
+    let (base, bw, bh) = read_input(input);
     let (w, h) = (bw * scale, bh * scale);
     let risk = |x: usize, y: usize| -> u32 {
         let v = base[(y % bh) * bw + x % bw] as usize + x / bw + y / bh;
@@ -60,11 +60,16 @@ fn lowest_risk(input: &str, scale: usize) -> u32 {
     unreachable!()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     lowest_risk(input, 1)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
     lowest_risk(input, 5)
 }
 

@@ -6,7 +6,7 @@ use crate::util::parse::*;
 
 type Bounds = (i32, i32, i32, i32);
 
-fn parse(input: &str) -> (Vec<(i32, i32)>, Bounds) {
+fn read_input(input: &str) -> (Vec<(i32, i32)>, Bounds) {
     let nums: Vec<i32> = input.iter_signed().collect();
     let points: Vec<(i32, i32)> = nums.chunks_exact(2).map(|c| (c[0], c[1])).collect();
     let x0 = points.iter().map(|p| p.0).min().unwrap();
@@ -16,8 +16,13 @@ fn parse(input: &str) -> (Vec<(i32, i32)>, Bounds) {
     (points, (x0, x1, y0, y1))
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
-    let (points, (x0, x1, y0, y1)) = parse(input);
+    let (points, (x0, x1, y0, y1)) = read_input(input);
     let mut area = vec![0usize; points.len()];
     let mut infinite = vec![false; points.len()];
     for y in y0..=y1 {
@@ -49,7 +54,7 @@ pub fn part1(input: &str) -> usize {
 }
 
 fn region(input: &str, limit: i32) -> usize {
-    let (points, (x0, x1, y0, y1)) = parse(input);
+    let (points, (x0, x1, y0, y1)) = read_input(input);
     let margin = limit / points.len() as i32 + 1;
     let xs: Vec<i32> = (x0 - margin..=x1 + margin)
         .map(|x| points.iter().map(|p| (p.0 - x).abs()).sum())

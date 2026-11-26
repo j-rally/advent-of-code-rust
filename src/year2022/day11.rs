@@ -16,7 +16,7 @@ struct Monkey {
     no: usize,
 }
 
-fn parse(input: &str) -> Vec<Monkey> {
+fn read_input(input: &str) -> Vec<Monkey> {
     let input = input.replace('\r', "");
     input
         .split("\n\n")
@@ -49,7 +49,7 @@ fn parse(input: &str) -> Vec<Monkey> {
 }
 
 fn solve(input: &str, rounds: usize, relief: bool) -> u64 {
-    let mut monkeys = parse(input);
+    let mut monkeys = read_input(input);
     let modulus: u64 = monkeys.iter().map(|m| m.div).product();
     let mut counts = vec![0u64; monkeys.len()];
     for _ in 0..rounds {
@@ -77,11 +77,16 @@ fn solve(input: &str, rounds: usize, relief: bool) -> u64 {
     counts[0] * counts[1]
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     solve(input, 20, true)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
     solve(input, 10_000, false)
 }
 

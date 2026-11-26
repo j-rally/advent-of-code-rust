@@ -36,7 +36,12 @@ fn play(input: &str, total: usize, moves: usize) -> Vec<u32> {
     next
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     let n = input.trim().len();
     let next = play(input, n, 100);
     let mut s = String::new();
@@ -48,7 +53,7 @@ pub fn part1(input: &str) -> impl std::fmt::Display {
     s
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
     let next = play(input, 1_000_000, 10_000_000);
     let a = next[1] as u64;
     a * next[a as usize] as u64

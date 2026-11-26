@@ -3,7 +3,7 @@
 //! Depth-first search over all bridges, with a bitmask of used components. A single search
 //! records both the strongest bridge and the strongest of the longest bridges.
 
-fn parse(input: &str) -> Vec<(u32, u32)> {
+fn read_input(input: &str) -> Vec<(u32, u32)> {
     input
         .lines()
         .filter(|l| !l.trim().is_empty())
@@ -45,7 +45,7 @@ fn dfs(parts: &[(u32, u32)], port: u32, used: u64, strength: u32, length: u32, b
 }
 
 fn solve(input: &str) -> Best {
-    let parts = parse(input);
+    let parts = read_input(input);
     assert!(parts.len() <= 64, "too many components for a u64 mask");
     let mut best = Best {
         strongest: 0,
@@ -53,6 +53,11 @@ fn solve(input: &str) -> Best {
     };
     dfs(&parts, 0, 0, 0, 0, &mut best);
     best
+}
+
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
 }
 
 pub fn part1(input: &str) -> u32 {

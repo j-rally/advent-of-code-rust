@@ -1,79 +1,57 @@
-//! Benchmarks every solution against its real input. Requires a nightly toolchain:
-//! `cargo +nightly bench`, `cargo +nightly bench year2023` or `cargo +nightly bench year2023::day01`.
-#![feature(test)]
-extern crate test;
+//! Benchmarks every solution against its real input, on stable Rust.
+//!
+//! `cargo bench`, `cargo bench -- year2023` or `cargo bench -- year2023::day01`.
+//! Each day runs repeatedly for about half a second and reports median parse and part times.
+use aoc::solutions;
+use aoc::util::parse::*;
+use std::fs::read_to_string;
+use std::time::{Duration, Instant};
 
-macro_rules! benchmark {
-    ($year:tt $($day:tt),*) => {
-        mod $year {$(
-            mod $day {
-                use aoc::$year::$day::*;
-                use std::fs::read_to_string;
-                use std::path::Path;
-                use std::sync::LazyLock;
-                use test::Bencher;
+fn main() {
+    let filter = std::env::args().skip(1).find(|a| !a.starts_with("--"));
+    let (year, day) = match &filter {
+        Some(arg) => {
+            let str = arg.as_str();
+            let mut iter = str.iter_unsigned();
+            (iter.next(), iter.next())
+        }
+        None => (None, None),
+    };
 
-                static DATA: LazyLock<String> = LazyLock::new(|| {
-                    let year = stringify!($year);
-                    let day = stringify!($day);
-                    let path = Path::new("input").join(year).join(day).with_extension("txt");
-                    read_to_string(path).unwrap()
-                });
+    println!("{:<14}{:>12}{:>12}{:>12}", "", "parse", "part 1", "part 2");
+    let mut total = Duration::ZERO;
+    for solution in solutions() {
+        if year.is_some_and(|y: u32| y != solution.year)
+            || day.is_some_and(|d: u32| d != solution.day)
+        {
+            continue;
+        }
+        let Ok(data) = read_to_string(solution.input_path()) else {
+            continue;
+        };
 
-                #[bench]
-                fn part1_bench(b: &mut Bencher) {
-                    b.iter(|| part1(&DATA).to_string());
-                }
-
-                #[bench]
-                fn part2_bench(b: &mut Bencher) {
-                    b.iter(|| part2(&DATA).to_string());
-                }
-            }
-        )*}
+        let mut samples = Vec::new();
+        let start = Instant::now();
+        while samples.len() < 3
+            || (start.elapsed() < Duration::from_millis(500) && samples.len() < 1000)
+        {
+            let a = (solution.run)(&data);
+            samples.push([a.parse_time, a.part1_time, a.part2_time]);
+        }
+        let median = |i: usize| {
+            let mut v: Vec<Duration> = samples.iter().map(|s| s[i]).collect();
+            v.sort();
+            v[v.len() / 2]
+        };
+        let (p, a, b) = (median(0), median(1), median(2));
+        total += p + a + b;
+        println!(
+            "{:<14}{:>12}{:>12}{:>12}",
+            format!("{} day {:02}", solution.year, solution.day),
+            format!("{p:.1?}"),
+            format!("{a:.1?}"),
+            format!("{b:.1?}"),
+        );
     }
+    println!("total {total:.1?}");
 }
-
-benchmark!(year2015
-    day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
-);
-
-benchmark!(year2016
-    day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
-);
-
-benchmark!(year2017
-    day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
-);
-
-benchmark!(year2018
-    day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
-);
-
-benchmark!(year2019
-    day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
-);
-
-benchmark!(year2020
-    day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
-);
-
-benchmark!(year2021
-    day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
-);
-
-benchmark!(year2022
-    day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
-);
-
-benchmark!(year2023
-    day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
-);
-
-benchmark!(year2024
-    day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
-);
-
-benchmark!(year2025
-    day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12
-);

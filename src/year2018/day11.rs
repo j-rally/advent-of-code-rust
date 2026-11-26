@@ -36,6 +36,11 @@ fn best(sat: &[i32], size: usize) -> (i32, usize, usize) {
     result
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> String {
     let sat = table(input.signed());
     let (_, x, y) = best(&sat, 3);

@@ -40,6 +40,11 @@ fn parse_map(s: &str) -> Vec<Map> {
         .collect::<Vec<Map>>();
     return v;
 }
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u64 {
     let mut maps_s = input.split("\n\n");
     let mut init_seeds = maps_s.next().unwrap().split_whitespace();

@@ -9,7 +9,7 @@ struct Rules {
     contains: Vec<Vec<(usize, usize)>>,
 }
 
-fn parse(input: &str) -> Rules {
+fn read_input(input: &str) -> Rules {
     let mut ids: FxHashMap<&str, usize> = FxHashMap::default();
     let mut contains: Vec<Vec<(usize, usize)>> = Vec::new();
     let mut intern = |name, contains: &mut Vec<Vec<(usize, usize)>>| {
@@ -37,8 +37,13 @@ fn parse(input: &str) -> Rules {
     Rules { gold, contains }
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
-    let rules = parse(input);
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+    let rules = read_input(input);
     let n = rules.contains.len();
     let mut parents = vec![Vec::new(); n];
     for (outer, inner) in rules.contains.iter().enumerate() {
@@ -73,8 +78,8 @@ fn total(bag: usize, rules: &Rules, memo: &mut [Option<u64>]) -> u64 {
     v
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
-    let rules = parse(input);
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+    let rules = read_input(input);
     let mut memo = vec![None; rules.contains.len()];
     total(rules.gold, &rules, &mut memo)
 }

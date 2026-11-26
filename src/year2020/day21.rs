@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 type Foods<'a> = Vec<(Vec<&'a str>, Vec<&'a str>)>;
 
-fn parse(input: &str) -> (Foods<'_>, BTreeMap<&str, BTreeSet<&str>>) {
+fn read_input(input: &str) -> (Foods<'_>, BTreeMap<&str, BTreeSet<&str>>) {
     let foods: Foods = input
         .lines()
         .map(str::trim)
@@ -37,8 +37,13 @@ fn parse(input: &str) -> (Foods<'_>, BTreeMap<&str, BTreeSet<&str>>) {
     (foods, candidates)
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
-    let (foods, candidates) = parse(input);
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+    let (foods, candidates) = read_input(input);
     let unsafe_: BTreeSet<&str> = candidates.values().flatten().copied().collect();
     foods
         .iter()
@@ -47,8 +52,8 @@ pub fn part1(input: &str) -> impl std::fmt::Display {
         .count()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
-    let (_, mut candidates) = parse(input);
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+    let (_, mut candidates) = read_input(input);
     let mut resolved: BTreeMap<&str, &str> = BTreeMap::new();
     while let Some((&allergen, set)) = candidates.iter().find(|(_, s)| s.len() == 1) {
         let ingredient = *set.iter().next().unwrap();

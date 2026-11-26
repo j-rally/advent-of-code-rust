@@ -13,7 +13,7 @@ struct Graph {
     start: usize,
 }
 
-fn parse(input: &str) -> Graph {
+fn read_input(input: &str) -> Graph {
     let mut names: FxHashMap<&str, usize> = FxHashMap::default();
     let mut rows = Vec::new();
     for line in input.lines().map(str::trim).filter(|l| !l.is_empty()) {
@@ -86,13 +86,18 @@ fn best_by_mask(g: &Graph, time: u32) -> Vec<u32> {
     best
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
-    let g = parse(input);
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+    let g = read_input(input);
     *best_by_mask(&g, 30).iter().max().unwrap()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
-    let g = parse(input);
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+    let g = read_input(input);
     let mut best = best_by_mask(&g, 26);
     let k = g.start;
     // best[mask] becomes the max over all subsets of mask.

@@ -24,6 +24,11 @@ fn literals(input: &str) -> impl Iterator<Item = &[u8]> {
         .filter(|l| !l.is_empty())
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
     literals(input).map(|s| s.len() - decoded_len(s)).sum()
 }

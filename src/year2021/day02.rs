@@ -21,12 +21,17 @@ fn simulate(input: &str) -> (i64, i64, i64) {
     (pos, aim, depth)
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     let (pos, aim, _) = simulate(input);
     pos * aim
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
     let (pos, _, depth) = simulate(input);
     pos * depth
 }

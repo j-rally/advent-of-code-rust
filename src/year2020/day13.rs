@@ -2,7 +2,7 @@
 //!
 //! Part 1 takes the bus with the smallest wait. Part 2 is the Chinese remainder theorem,
 //! solved by sieving: once a bus lines up, step by the product of the aligned bus IDs.
-fn parse(input: &str) -> (u64, Vec<(u64, u64)>) {
+fn read_input(input: &str) -> (u64, Vec<(u64, u64)>) {
     let mut lines = input.split_ascii_whitespace();
     let earliest = lines.next().unwrap().parse().unwrap();
     let buses = lines
@@ -15,8 +15,13 @@ fn parse(input: &str) -> (u64, Vec<(u64, u64)>) {
     (earliest, buses)
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
-    let (earliest, buses) = parse(input);
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+    let (earliest, buses) = read_input(input);
     let (wait, id) = buses
         .iter()
         .map(|&(_, id)| ((id - earliest % id) % id, id))
@@ -25,8 +30,8 @@ pub fn part1(input: &str) -> impl std::fmt::Display {
     wait * id
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
-    let (_, buses) = parse(input);
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+    let (_, buses) = read_input(input);
     let (mut t, mut step) = (0u64, 1u64);
     for (offset, id) in buses {
         while (t + offset) % id != 0 {

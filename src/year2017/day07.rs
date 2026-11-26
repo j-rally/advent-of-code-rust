@@ -10,7 +10,7 @@ struct Tower<'a> {
     children: FxHashMap<&'a str, Vec<&'a str>>,
 }
 
-fn parse(input: &str) -> Tower<'_> {
+fn read_input(input: &str) -> Tower<'_> {
     let mut weight = FxHashMap::default();
     let mut children = FxHashMap::default();
     for line in input.lines().filter(|l| !l.trim().is_empty()) {
@@ -60,12 +60,17 @@ fn total(tower: &Tower<'_>, node: &str, fix: &mut Option<u32>) -> u32 {
     tower.weight[node] + totals.iter().sum::<u32>()
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> String {
-    bottom(&parse(input)).to_string()
+    bottom(&read_input(input)).to_string()
 }
 
 pub fn part2(input: &str) -> u32 {
-    let tower = parse(input);
+    let tower = read_input(input);
     let mut fix = None;
     total(&tower, bottom(&tower), &mut fix);
     fix.unwrap()

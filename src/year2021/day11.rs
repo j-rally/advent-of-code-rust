@@ -3,7 +3,7 @@
 //! Direct simulation on the 10x10 grid: increment all, then propagate flashes with a stack so
 //! each octopus flashes at most once per step, finally resetting flashed cells to zero.
 
-fn parse(input: &str) -> Vec<u8> {
+fn read_input(input: &str) -> Vec<u8> {
     input
         .bytes()
         .filter(u8::is_ascii_digit)
@@ -44,13 +44,18 @@ fn step(grid: &mut [u8]) -> usize {
     flashes
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
-    let mut grid = parse(input);
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+    let mut grid = read_input(input);
     (0..100).map(|_| step(&mut grid)).sum::<usize>()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
-    let mut grid = parse(input);
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+    let mut grid = read_input(input);
     (1..).find(|_| step(&mut grid) == 100).unwrap()
 }
 

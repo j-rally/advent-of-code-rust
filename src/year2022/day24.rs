@@ -9,7 +9,7 @@ struct Valley {
     w: usize,
 }
 
-fn parse(input: &str) -> Valley {
+fn read_input(input: &str) -> Valley {
     let lines: Vec<&[u8]> = input
         .lines()
         .map(str::trim)
@@ -69,12 +69,17 @@ impl Valley {
     }
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
-    parse(input).cross(0, true)
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
-    let v = parse(input);
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+    read_input(input).cross(0, true)
+}
+
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+    let v = read_input(input);
     let t = v.cross(0, true);
     let t = v.cross(t, false);
     v.cross(t, true)

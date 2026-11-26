@@ -11,7 +11,7 @@ enum Move {
     Partner(u8, u8),
 }
 
-fn parse(input: &str) -> Vec<Move> {
+fn read_input(input: &str) -> Vec<Move> {
     input
         .trim()
         .split(',')
@@ -49,7 +49,7 @@ fn dance(line: &mut [u8], moves: &[Move]) {
 }
 
 fn run(input: &str, programs: u8, times: usize) -> String {
-    let moves = parse(input);
+    let moves = read_input(input);
     let mut line: Vec<u8> = (b'a'..b'a' + programs).collect();
     let mut seen: FxHashMap<Vec<u8>, usize> = FxHashMap::default();
     let mut history: Vec<Vec<u8>> = Vec::new();
@@ -64,6 +64,11 @@ fn run(input: &str, programs: u8, times: usize) -> String {
         dance(&mut line, &moves);
     }
     String::from_utf8(line).unwrap()
+}
+
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
 }
 
 pub fn part1(input: &str) -> String {

@@ -1,6 +1,11 @@
 use std::str::FromStr;
 
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> i32 {
     let lines = input.lines().collect::<Vec<_>>();
     let mut count = 0;

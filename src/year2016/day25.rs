@@ -3,7 +3,7 @@
 //! Try `a = 1, 2, ...` on the day 12 assembunny interpreter and accept the
 //! first value whose first 64 outputs alternate 0, 1, 0, 1, ...
 
-use super::day12::{parse, run};
+use super::day12::{read_input, run};
 
 fn clock(prog: &[super::day12::Ins], a: i64) -> bool {
     let mut prog = prog.to_vec();
@@ -21,8 +21,13 @@ fn clock(prog: &[super::day12::Ins], a: i64) -> bool {
     ok && count == 64
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> i64 {
-    let prog = parse(input);
+    let prog = read_input(input);
     (1..).find(|&a| clock(&prog, a)).unwrap()
 }
 
@@ -37,7 +42,7 @@ mod tests {
     #[test]
     fn examples() {
         // Toy program that alternates 0, 1 only when started with a = 0.
-        let prog = parse("out a\ninc a\nout a\ndec a\njnz 1 -4\n");
+        let prog = read_input("out a\ninc a\nout a\ndec a\njnz 1 -4\n");
         assert!(clock(&prog, 0));
         assert!(!clock(&prog, 1));
         assert_eq!(part2(""), "Merry Christmas!");

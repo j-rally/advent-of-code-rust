@@ -29,7 +29,7 @@ fn reg(s: &str) -> usize {
     (s.as_bytes()[0] - b'a') as usize
 }
 
-fn parse(input: &str) -> Vec<Ins> {
+fn read_input(input: &str) -> Vec<Ins> {
     input
         .lines()
         .filter(|l| !l.trim().is_empty())
@@ -90,13 +90,18 @@ fn is_prime(n: i64) -> bool {
     true
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
-    let prog = parse(input);
+    let prog = read_input(input);
     execute(&prog, 0, prog.len()).1
 }
 
 pub fn part2(input: &str) -> usize {
-    let prog = parse(input);
+    let prog = read_input(input);
     // The setup ends at the first "set f 1", which starts the outer loop.
     let setup = prog
         .iter()

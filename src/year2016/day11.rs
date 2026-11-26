@@ -7,8 +7,8 @@
 use regex::Regex;
 use rustc_hash::FxHashSet;
 
-fn parse(input: &str) -> Vec<(u8, u8)> {
-    let gen = Regex::new(r"(\w+) generator").unwrap();
+fn read_input(input: &str) -> Vec<(u8, u8)> {
+    let r#gen = Regex::new(r"(\w+) generator").unwrap();
     let chip = Regex::new(r"(\w+)-compatible microchip").unwrap();
     let mut names: Vec<String> = Vec::new();
     let mut pairs: Vec<(u8, u8)> = Vec::new();
@@ -20,7 +20,7 @@ fn parse(input: &str) -> Vec<(u8, u8)> {
         })
     };
     for (floor, line) in input.lines().filter(|l| !l.trim().is_empty()).enumerate() {
-        for c in gen.captures_iter(line) {
+        for c in r#gen.captures_iter(line) {
             let i = index(&c[1], &mut pairs);
             pairs[i].0 = floor as u8;
         }
@@ -103,12 +103,17 @@ fn solve(start: Vec<(u8, u8)>) -> usize {
     unreachable!()
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
-    solve(parse(input))
+    solve(read_input(input))
 }
 
 pub fn part2(input: &str) -> usize {
-    let mut pairs = parse(input);
+    let mut pairs = read_input(input);
     pairs.extend([(0, 0), (0, 0)]);
     solve(pairs)
 }

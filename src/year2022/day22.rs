@@ -15,7 +15,7 @@ struct Map {
     path: String,
 }
 
-fn parse(input: &str) -> Map {
+fn read_input(input: &str) -> Map {
     let lines: Vec<&str> = input.lines().map(|l| l.trim_end_matches('\r')).collect();
     let split = lines.iter().position(|l| l.trim().is_empty()).unwrap();
     let width = lines[..split].iter().map(|l| l.len()).max().unwrap();
@@ -98,8 +98,13 @@ fn walk(map: &Map, wrap: impl Fn(i32, i32, usize) -> (i32, i32, usize)) -> i32 {
     1000 * (r + 1) + 4 * (c + 1) + d as i32
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
-    let map = parse(input);
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+    let map = read_input(input);
     let g = &map.grid;
     let wrap = |r: i32, c: i32, d: usize| {
         let (dr, dc) = DIRS[d];
@@ -127,7 +132,7 @@ struct Face {
 }
 
 fn cube(input: &str) -> i32 {
-    let map = parse(input);
+    let map = read_input(input);
     let g = &map.grid;
     let tiles = g.iter().flatten().filter(|&&t| t != b' ').count();
     let n = ((tiles / 6) as f64).sqrt().round() as i32;
@@ -223,7 +228,7 @@ fn cube(input: &str) -> i32 {
     walk(&map, wrap)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
     cube(input)
 }
 

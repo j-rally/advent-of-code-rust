@@ -5,7 +5,7 @@
 
 type Axis = ([i64; 4], [i64; 4]);
 
-fn parse(input: &str) -> [Axis; 3] {
+fn read_input(input: &str) -> [Axis; 3] {
     let mut axes = [([0; 4], [0; 4]); 3];
     for (i, line) in input.lines().filter(|l| !l.trim().is_empty()).enumerate() {
         let nums: Vec<i64> = line
@@ -33,7 +33,7 @@ fn step(axis: &mut Axis) {
 }
 
 pub fn energy(input: &str, steps: usize) -> i64 {
-    let mut axes = parse(input);
+    let mut axes = read_input(input);
     for axis in axes.iter_mut() {
         for _ in 0..steps {
             step(axis);
@@ -46,6 +46,11 @@ pub fn energy(input: &str, steps: usize) -> i64 {
             pot * kin
         })
         .sum()
+}
+
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
 }
 
 pub fn part1(input: &str) -> i64 {
@@ -61,7 +66,7 @@ fn gcd(a: u64, b: u64) -> u64 {
 }
 
 pub fn part2(input: &str) -> u64 {
-    parse(input)
+    read_input(input)
         .iter()
         .map(|&start| {
             // The motion is reversible, so the first repeated state is the initial one.

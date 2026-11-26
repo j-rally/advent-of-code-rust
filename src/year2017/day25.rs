@@ -23,7 +23,7 @@ fn state_index(s: &str) -> usize {
     (s.as_bytes()[0] - b'A') as usize
 }
 
-fn parse(input: &str) -> (usize, usize, Vec<[Action; 2]>) {
+fn read_input(input: &str) -> (usize, usize, Vec<[Action; 2]>) {
     let lines: Vec<&str> = input
         .lines()
         .map(str::trim)
@@ -53,8 +53,13 @@ fn parse(input: &str) -> (usize, usize, Vec<[Action; 2]>) {
     (start, steps, table)
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
-    let (mut state, steps, table) = parse(input);
+    let (mut state, steps, table) = read_input(input);
     let mut tape: VecDeque<u8> = VecDeque::from([0]);
     let mut pos = 0;
     for _ in 0..steps {

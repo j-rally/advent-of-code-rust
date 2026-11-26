@@ -39,6 +39,11 @@ fn values(seed: usize, mult: usize) -> impl Iterator<Item = usize> {
     })
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
     let (seed, mult) = constants(&parse_program(input));
     values(seed, mult).next().unwrap()

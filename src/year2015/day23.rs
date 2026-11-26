@@ -13,7 +13,7 @@ enum Instr {
     Jio(usize, i64),
 }
 
-fn parse(input: &str) -> Vec<Instr> {
+fn read_input(input: &str) -> Vec<Instr> {
     let reg = |s: &str| (s.trim_end_matches(',') != "a") as usize;
     input
         .lines()
@@ -71,12 +71,17 @@ fn run(program: &[Instr], a: u64) -> [u64; 2] {
     r
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u64 {
-    run(&parse(input), 0)[1]
+    run(&read_input(input), 0)[1]
 }
 
 pub fn part2(input: &str) -> u64 {
-    run(&parse(input), 1)[1]
+    run(&read_input(input), 1)[1]
 }
 
 #[cfg(test)]
@@ -85,7 +90,7 @@ mod tests {
 
     #[test]
     fn example() {
-        let program = parse("inc a\njio a, +2\ntpl a\ninc a\n");
+        let program = read_input("inc a\njio a, +2\ntpl a\ninc a\n");
         assert_eq!(run(&program, 0), [2, 0]);
     }
 }

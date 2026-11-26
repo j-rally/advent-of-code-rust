@@ -1,5 +1,10 @@
 use std::collections::HashMap;
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> i64 {
     input.lines().map(|l| l.parse::<i64>().unwrap()).map(|secret| {
         let mut i=0;
@@ -74,4 +79,34 @@ fn prune_secret(new_secret:i64) -> i64 {
 }
 pub fn mix_secret(secret:i64, new_secret:i64) -> i64 {
     secret ^ new_secret
+}
+
+#[cfg(test)]
+mod example_tests {
+use super::*;
+
+const EXAMPLE: &str = "1
+10
+100
+2024";
+
+#[test]
+fn part1_test() {
+    assert_eq!(part1(EXAMPLE), 37327623);
+}
+
+
+
+#[test]
+fn part2_test() {
+    assert_eq!(part2("1
+2
+3
+2024"), 23);
+}
+
+#[test]
+fn gen_sec(){
+    assert_eq!(mix_secret(42,15),37);
+}
 }

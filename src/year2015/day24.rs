@@ -24,7 +24,7 @@ fn can_split(items: &[u64], parts: usize, target: u64) -> bool {
             let rest: Vec<u64> = items
                 .iter()
                 .zip(used.iter())
-                .filter(|(_, &u)| !u)
+                .filter(|&(_, &u)| !u)
                 .map(|(&x, _)| x)
                 .collect();
             return can_split(&rest, parts - 1, target);
@@ -71,6 +71,11 @@ fn balance(input: &str, groups: u64) -> u64 {
         }
     }
     unreachable!("no valid arrangement")
+}
+
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
 }
 
 pub fn part1(input: &str) -> u64 {

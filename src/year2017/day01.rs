@@ -15,6 +15,11 @@ fn captcha(digits: &[u32], offset: usize) -> u32 {
         .sum()
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u32 {
     captcha(&digits(input), 1)
 }

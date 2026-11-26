@@ -3,7 +3,7 @@
 //! Dependencies are stored as bitmasks. Part 1 repeatedly picks the alphabetically first
 //! ready step; part 2 simulates the workers event by event.
 
-fn parse(input: &str) -> (u32, [u32; 26]) {
+fn read_input(input: &str) -> (u32, [u32; 26]) {
     let mut present = 0u32;
     let mut deps = [0u32; 26];
     for line in input.lines().filter(|l| l.len() > 36) {
@@ -19,8 +19,13 @@ fn ready(todo: u32, done: u32, deps: &[u32; 26]) -> Option<usize> {
     (0..26).find(|&i| todo & (1 << i) != 0 && deps[i] & !done == 0)
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> String {
-    let (mut todo, deps) = parse(input);
+    let (mut todo, deps) = read_input(input);
     let mut done = 0u32;
     let mut order = String::new();
     while let Some(next) = ready(todo, done, &deps) {
@@ -32,7 +37,7 @@ pub fn part1(input: &str) -> String {
 }
 
 fn schedule(input: &str, workers: usize, base: u32) -> u32 {
-    let (mut todo, deps) = parse(input);
+    let (mut todo, deps) = read_input(input);
     let mut done = 0u32;
     let mut time = 0;
     // (finish time, step)

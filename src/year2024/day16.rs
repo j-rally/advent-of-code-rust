@@ -99,6 +99,11 @@ fn find_char(grid: &Vec<Vec<char>,>, c: char) -> (usize, usize) {
         .unwrap()
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u32 {
     let grid: Vec<Vec<char>> = input.lines().map(|l| l.chars().collect()).collect();
     let start = find_char(&grid, 'S');

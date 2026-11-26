@@ -3,7 +3,7 @@
 //! Sieve the discs one at a time (Chinese remainder style): once a start time
 //! works for the first k discs, step by the product of their sizes.
 
-fn parse(input: &str) -> Vec<(u64, u64)> {
+fn read_input(input: &str) -> Vec<(u64, u64)> {
     input
         .lines()
         .filter(|l| !l.trim().is_empty())
@@ -30,12 +30,17 @@ fn solve(discs: &[(u64, u64)]) -> u64 {
     t
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u64 {
-    solve(&parse(input))
+    solve(&read_input(input))
 }
 
 pub fn part2(input: &str) -> u64 {
-    let mut discs = parse(input);
+    let mut discs = read_input(input);
     discs.push((11, 0));
     solve(&discs)
 }

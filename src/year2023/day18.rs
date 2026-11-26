@@ -1,6 +1,11 @@
 use Dir::{Down, Left, Right, Up};
 use itertools::Itertools;
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> i64 {
     let mut positions = Vec::<(i64, i64)>::new();
     let mut curr = (0, 0);

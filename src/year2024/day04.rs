@@ -1,4 +1,9 @@
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u32 {
     let plot = Plot::create(input);
     let mut count = 0;

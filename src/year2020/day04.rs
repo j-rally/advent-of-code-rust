@@ -52,11 +52,16 @@ fn valid_field(k: &str, v: &str) -> bool {
     }
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     passports(input).iter().filter(|p| has_fields(p)).count()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
     passports(input)
         .iter()
         .filter(|p| has_fields(p) && p.iter().all(|(k, v)| valid_field(k, v)))

@@ -7,7 +7,7 @@
 
 use rustc_hash::FxHashSet;
 
-fn parse(input: &str) -> (Vec<(&str, &str)>, &str) {
+fn read_input(input: &str) -> (Vec<(&str, &str)>, &str) {
     let mut rules = Vec::new();
     let mut molecule = "";
     for line in input.lines().map(str::trim).filter(|l| !l.is_empty()) {
@@ -19,8 +19,13 @@ fn parse(input: &str) -> (Vec<(&str, &str)>, &str) {
     (rules, molecule)
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
-    let (rules, molecule) = parse(input);
+    let (rules, molecule) = read_input(input);
     let mut seen = FxHashSet::default();
     for (from, to) in rules {
         for (i, _) in molecule.match_indices(from) {
@@ -36,7 +41,7 @@ pub fn part1(input: &str) -> usize {
 }
 
 pub fn part2(input: &str) -> usize {
-    let (_, molecule) = parse(input);
+    let (_, molecule) = read_input(input);
     let elements = molecule.bytes().filter(u8::is_ascii_uppercase).count();
     let rn = molecule.matches("Rn").count();
     let ar = molecule.matches("Ar").count();

@@ -31,7 +31,12 @@ fn look(g: &[Vec<u8>], r: usize, c: usize, (dr, dc): (isize, isize)) -> (bool, u
     }
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     let g = grid(input);
     let mut n = 0;
     for r in 0..g.len() {
@@ -44,7 +49,7 @@ pub fn part1(input: &str) -> impl std::fmt::Display {
     n
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
     let g = grid(input);
     let mut best = 0;
     for r in 0..g.len() {

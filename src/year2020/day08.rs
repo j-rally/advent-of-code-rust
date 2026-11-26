@@ -9,7 +9,7 @@ enum Op {
     Nop(i32),
 }
 
-fn parse(input: &str) -> Vec<Op> {
+fn read_input(input: &str) -> Vec<Op> {
     input
         .lines()
         .map(str::trim)
@@ -49,12 +49,17 @@ fn run(prog: &[Op]) -> (bool, i32) {
     }
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
-    run(&parse(input)).1
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
-    let mut prog = parse(input);
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+    run(&read_input(input)).1
+}
+
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+    let mut prog = read_input(input);
     for i in 0..prog.len() {
         let original = prog[i];
         prog[i] = match original {

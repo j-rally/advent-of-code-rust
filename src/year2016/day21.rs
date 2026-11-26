@@ -17,7 +17,7 @@ enum Op {
     Move(usize, usize),
 }
 
-fn parse(input: &str) -> Vec<Op> {
+fn read_input(input: &str) -> Vec<Op> {
     input
         .lines()
         .map(str::trim)
@@ -67,12 +67,17 @@ fn scramble(ops: &[Op], start: &[u8]) -> Vec<u8> {
     s
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> String {
-    String::from_utf8(scramble(&parse(input), b"abcdefgh")).unwrap()
+    String::from_utf8(scramble(&read_input(input), b"abcdefgh")).unwrap()
 }
 
 pub fn part2(input: &str) -> String {
-    let ops = parse(input);
+    let ops = read_input(input);
     let target = b"fbgdceah";
     b"abcdefgh"
         .iter()
@@ -91,14 +96,14 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(scramble(&parse(EX), b"abcde"), b"decab");
+        assert_eq!(scramble(&read_input(EX), b"abcde"), b"decab");
     }
 
     #[test]
     fn roundtrip() {
         let input = std::fs::read_to_string("input/year2016/day21.txt").unwrap_or_default();
         if !input.is_empty() {
-            let ops = parse(&input);
+            let ops = read_input(&input);
             let un = part2(&input);
             assert_eq!(scramble(&ops, un.as_bytes()), b"fbgdceah");
         }

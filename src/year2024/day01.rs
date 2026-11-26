@@ -3,6 +3,11 @@
 use std::collections::HashMap;
 
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
 
     let lines = input.lines().collect::<Vec<_>>();
@@ -51,4 +56,27 @@ pub fn part2(input: &str) -> u32 {
         diffs += left * num_found.get(left).unwrap_or(&0);
     });
     diffs as u32
+}
+
+#[cfg(test)]
+mod example_tests {
+use super::*;
+
+const EXAMPLE: &str = "\
+3   4
+4   3
+2   5
+1   3
+3   9
+3   3";
+
+#[test]
+fn part1_test() {
+    assert_eq!(part1(EXAMPLE), 11);
+}
+
+#[test]
+fn part2_test() {
+    assert_eq!(part2(EXAMPLE), 31);
+}
 }

@@ -20,7 +20,7 @@ struct Cave {
 
 const NONE: usize = usize::MAX;
 
-fn parse(input: &str) -> Cave {
+fn read_input(input: &str) -> Cave {
     let lines: Vec<&str> = input
         .lines()
         .map(str::trim)
@@ -66,7 +66,7 @@ fn bfs(cave: &Cave, occupied: &[usize], start: usize, dist: &mut [u32]) {
 /// Runs the battle. Returns `None` if `stop_on_elf_death` and an elf died, otherwise the
 /// outcome and whether the elves won.
 fn battle(input: &str, elf_power: i32, stop_on_elf_death: bool) -> Option<(i32, bool)> {
-    let mut cave = parse(input);
+    let mut cave = read_input(input);
     let size = cave.walls.len();
     let w = cave.width;
     let mut occupied = vec![NONE; size];
@@ -141,6 +141,11 @@ fn battle(input: &str, elf_power: i32, stop_on_elf_death: bool) -> Option<(i32, 
     }
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> i32 {
     battle(input, 3, false).unwrap().0
 }
@@ -183,7 +188,7 @@ mod tests {
     fn movement() {
         // The elf picks the in-range square at (4,2) and takes the reading-order first
         // step, which is to the right.
-        let mut cave = parse("#######\n#.E...#\n#.....#\n#...G.#\n#######\n");
+        let mut cave = read_input("#######\n#.E...#\n#.....#\n#...G.#\n#######\n");
         let mut occupied = vec![NONE; cave.walls.len()];
         for (i, u) in cave.units.iter().enumerate() {
             occupied[u.pos] = i;

@@ -2,15 +2,20 @@
 //!
 //! A presence table indexed by value makes pairs a single lookup; triples loop over
 //! pairs and look up the third entry.
-fn parse(input: &str) -> Vec<usize> {
+fn read_input(input: &str) -> Vec<usize> {
     input
         .split_ascii_whitespace()
         .map(|s| s.parse().unwrap())
         .collect()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
-    let nums = parse(input);
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+    let nums = read_input(input);
     let mut seen = [false; 2021];
     for &n in &nums {
         if n <= 2020 {
@@ -23,8 +28,8 @@ pub fn part1(input: &str) -> impl std::fmt::Display {
     unreachable!()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
-    let nums = parse(input);
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+    let nums = read_input(input);
     let mut count = [0u8; 2021];
     for &n in &nums {
         if n <= 2020 {

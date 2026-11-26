@@ -18,6 +18,11 @@ fn nice2(s: &[u8]) -> bool {
     pair && repeat
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
     input.lines().filter(|l| nice1(l.trim().as_bytes())).count()
 }

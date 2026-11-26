@@ -37,6 +37,11 @@ fn distances(input: &str) -> FxHashMap<(i32, i32), u32> {
     dist
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u32 {
     *distances(input).values().max().unwrap()
 }

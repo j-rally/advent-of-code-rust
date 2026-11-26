@@ -47,6 +47,11 @@ fn hex(n: u8) -> char {
     char::from_digit(n as u32, 16).unwrap()
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> String {
     let mut out = String::new();
     search(input, |a, _| {

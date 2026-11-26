@@ -5,7 +5,7 @@
 //! side, and the nodes still reachable from the source in the residual graph form one half.
 use std::collections::{HashMap, VecDeque};
 
-fn parse(input: &str) -> Vec<Vec<usize>> {
+fn read_input(input: &str) -> Vec<Vec<usize>> {
     let mut ids: HashMap<&str, usize> = HashMap::new();
     let mut adj: Vec<Vec<usize>> = Vec::new();
     let mut id = |name, adj: &mut Vec<Vec<usize>>| {
@@ -66,8 +66,13 @@ fn cut_side(adj: &[Vec<usize>], s: usize, t: usize) -> Option<usize> {
     unreachable!()
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
-    let adj = parse(input);
+    let adj = read_input(input);
     let n = adj.len();
     (1..n)
         .find_map(|t| cut_side(&adj, 0, t))

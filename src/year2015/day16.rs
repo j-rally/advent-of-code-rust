@@ -34,6 +34,11 @@ fn find(input: &str, matches: fn(&str, u32, u32) -> bool) -> u32 {
     unreachable!("no matching Sue")
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u32 {
     find(input, |_, v, e| v == e)
 }

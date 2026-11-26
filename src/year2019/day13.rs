@@ -4,6 +4,11 @@
 //! plays automatically by always moving the paddle towards the ball's x coordinate.
 use crate::year2019::intcode::{IntCode, State};
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
     let out = IntCode::new(input).run_all();
     out.chunks(3).filter(|c| c[2] == 2).count()

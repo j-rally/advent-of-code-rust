@@ -23,6 +23,11 @@ fn mine(input: &str, check: fn(&[u8]) -> bool) -> u32 {
     }
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u32 {
     mine(input, |d| d[0] == 0 && d[1] == 0 && d[2] & 0xf0 == 0)
 }

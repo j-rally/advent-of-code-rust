@@ -31,6 +31,11 @@ fn count_min(input: &str, target: usize) -> u64 {
         .unwrap_or(0)
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u64 {
     count_all(input, 150)
 }

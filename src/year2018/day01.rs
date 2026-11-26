@@ -5,16 +5,21 @@
 use crate::util::parse::*;
 use rustc_hash::FxHashSet;
 
-fn parse(input: &str) -> Vec<i64> {
+fn read_input(input: &str) -> Vec<i64> {
     input.iter_signed().collect()
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> i64 {
-    parse(input).iter().sum()
+    read_input(input).iter().sum()
 }
 
 pub fn part2(input: &str) -> i64 {
-    let changes = parse(input);
+    let changes = read_input(input);
     let mut seen = FxHashSet::default();
     let mut freq = 0;
     seen.insert(freq);

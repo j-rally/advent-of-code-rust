@@ -15,7 +15,7 @@ struct Maze {
     end: Point,
 }
 
-fn parse(input: &str) -> Maze {
+fn read_input(input: &str) -> Maze {
     let lines: Vec<&[u8]> = input
         .lines()
         .map(|l| l.trim_end_matches('\r').as_bytes())
@@ -92,12 +92,17 @@ fn bfs(maze: &Maze, recursive: bool) -> usize {
     unreachable!()
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
-    bfs(&parse(input), false)
+    bfs(&read_input(input), false)
 }
 
 pub fn part2(input: &str) -> usize {
-    bfs(&parse(input), true)
+    bfs(&read_input(input), true)
 }
 
 #[cfg(test)]

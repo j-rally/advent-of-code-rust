@@ -3,7 +3,7 @@
 //! A scanner of range `r` is at the top every `2(r-1)` picoseconds. Part 2 tries delays in
 //! order, checking the shortest periods first so most delays are rejected immediately.
 
-fn parse(input: &str) -> Vec<(u32, u32)> {
+fn read_input(input: &str) -> Vec<(u32, u32)> {
     let mut layers: Vec<(u32, u32)> = input
         .lines()
         .filter(|l| !l.trim().is_empty())
@@ -17,8 +17,13 @@ fn parse(input: &str) -> Vec<(u32, u32)> {
     layers
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u32 {
-    parse(input)
+    read_input(input)
         .iter()
         .filter(|&&(d, p)| d % p == 0)
         .map(|&(d, p)| d * (p / 2 + 1))
@@ -26,7 +31,7 @@ pub fn part1(input: &str) -> u32 {
 }
 
 pub fn part2(input: &str) -> u32 {
-    let layers = parse(input);
+    let layers = read_input(input);
     (0..)
         .find(|delay| layers.iter().all(|&(d, p)| (d + delay) % p != 0))
         .unwrap()

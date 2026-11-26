@@ -26,6 +26,11 @@ fn paint(input: &str, start: i64) -> FxHashMap<(i64, i64), i64> {
     }
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
     paint(input, 0).len()
 }

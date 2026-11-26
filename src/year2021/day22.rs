@@ -8,7 +8,7 @@ use rustc_hash::FxHashMap;
 
 type Cuboid = [i64; 6];
 
-fn parse(input: &str) -> Vec<(bool, Cuboid)> {
+fn read_input(input: &str) -> Vec<(bool, Cuboid)> {
     input
         .lines()
         .map(str::trim)
@@ -62,17 +62,22 @@ fn reboot(steps: impl Iterator<Item = (bool, Cuboid)>) -> i64 {
     signed.iter().map(|(c, s)| volume(c) * s).sum()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     let region = [-50, 50, -50, 50, -50, 50];
     reboot(
-        parse(input)
+        read_input(input)
             .into_iter()
             .filter_map(|(on, c)| intersect(&c, &region).map(|c| (on, c))),
     )
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
-    reboot(parse(input).into_iter())
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+    reboot(read_input(input).into_iter())
 }
 
 #[cfg(test)]

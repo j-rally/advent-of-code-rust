@@ -16,7 +16,7 @@ struct Factory {
     fuel: usize,
 }
 
-fn parse(input: &str) -> Factory {
+fn read_input(input: &str) -> Factory {
     fn id(name: &str, ids: &mut FxHashMap<String, usize>) -> usize {
         let n = ids.len();
         *ids.entry(name.to_owned()).or_insert(n)
@@ -88,12 +88,17 @@ fn ore_for(f: &Factory, fuel: u64) -> u64 {
     need[f.ore]
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u64 {
-    ore_for(&parse(input), 1)
+    ore_for(&read_input(input), 1)
 }
 
 pub fn part2(input: &str) -> u64 {
-    let f = parse(input);
+    let f = read_input(input);
     let budget = 1_000_000_000_000u64;
     let (mut lo, mut hi) = (1u64, 2 * budget / ore_for(&f, 1) + 1);
     while lo < hi {

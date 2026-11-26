@@ -3,7 +3,7 @@
 //! Count ones per bit column for gamma/epsilon. For the ratings, repeatedly filter the list by
 //! the most (or least) common bit at each position until one number remains.
 
-fn parse(input: &str) -> (Vec<u32>, usize) {
+fn read_input(input: &str) -> (Vec<u32>, usize) {
     let lines: Vec<&str> = input.split_ascii_whitespace().collect();
     let width = lines[0].len();
     let nums = lines
@@ -17,8 +17,13 @@ fn ones(nums: &[u32], bit: usize) -> usize {
     nums.iter().filter(|&&n| n >> bit & 1 == 1).count()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
-    let (nums, width) = parse(input);
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+    let (nums, width) = read_input(input);
     let mut gamma = 0;
     for bit in 0..width {
         if 2 * ones(&nums, bit) > nums.len() {
@@ -41,8 +46,8 @@ fn rating(mut nums: Vec<u32>, width: usize, most: bool) -> u32 {
     nums[0]
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
-    let (nums, width) = parse(input);
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+    let (nums, width) = read_input(input);
     rating(nums.clone(), width, true) * rating(nums, width, false)
 }
 

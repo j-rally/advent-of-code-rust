@@ -28,6 +28,11 @@ fn code(row: u64, col: u64) -> u64 {
     FIRST * pow_mod(MUL, index - 1) % MOD
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u64 {
     let n: Vec<u64> = input.iter_unsigned().collect();
     code(n[0], n[1])

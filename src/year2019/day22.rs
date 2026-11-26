@@ -94,6 +94,11 @@ pub fn deck(input: &str, n: i128) -> Vec<i128> {
     out
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> i128 {
     shuffle(input, 10007).apply(2019)
 }

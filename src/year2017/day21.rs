@@ -86,6 +86,11 @@ fn run(input: &str, iterations: usize) -> usize {
     grid.iter().filter(|&&b| b).count()
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
     run(input, 5)
 }

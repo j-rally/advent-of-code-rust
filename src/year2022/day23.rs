@@ -6,7 +6,7 @@
 const SIZE: usize = 512;
 const OFFSET: usize = 200;
 
-fn parse(input: &str) -> Vec<usize> {
+fn read_input(input: &str) -> Vec<usize> {
     input
         .lines()
         .map(str::trim)
@@ -23,7 +23,7 @@ fn parse(input: &str) -> Vec<usize> {
 
 /// Runs rounds until none moves or `limit` is reached; returns (rounds run, elves).
 fn run(input: &str, limit: usize) -> (usize, Vec<usize>) {
-    let mut elves = parse(input);
+    let mut elves = read_input(input);
     let mut grid = vec![false; SIZE * SIZE];
     let mut proposals = vec![0u8; SIZE * SIZE];
     for &e in &elves {
@@ -81,7 +81,12 @@ fn run(input: &str, limit: usize) -> (usize, Vec<usize>) {
     (limit, elves)
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     let (_, elves) = run(input, 10);
     let rows = elves.iter().map(|p| p / SIZE);
     let cols = elves.iter().map(|p| p % SIZE);
@@ -90,7 +95,7 @@ pub fn part1(input: &str) -> impl std::fmt::Display {
     h * w - elves.len()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
     run(input, usize::MAX).0
 }
 

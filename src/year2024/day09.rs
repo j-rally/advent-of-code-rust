@@ -1,4 +1,9 @@
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> i128 {
     let mut output = parse_input(input);
     process_output_part1(&mut output);
@@ -87,7 +92,7 @@ fn calculate_sum(output: &Vec<i128>) -> i128 {
     output
         .iter()
         .enumerate()
-        .filter(|(_, &x)| x != -1)
+        .filter(|&(_, &x)| x != -1)
         .map(|(i, &c)| i as i128 * c)
         .sum()
 }

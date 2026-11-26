@@ -3,7 +3,12 @@
 //! Simulate the two herds in turn on a wrapping grid, computing each herd's moves from a snapshot
 //! so they move simultaneously, until a step moves nothing.
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     let mut grid: Vec<Vec<u8>> = input
         .lines()
         .map(|l| l.trim().as_bytes().to_vec())
@@ -42,7 +47,7 @@ pub fn part1(input: &str) -> impl std::fmt::Display {
     }
 }
 
-pub fn part2(_input: &str) -> impl std::fmt::Display {
+pub fn part2(_input: &str) -> impl std::fmt::Display + use<> {
     "Merry Christmas!"
 }
 

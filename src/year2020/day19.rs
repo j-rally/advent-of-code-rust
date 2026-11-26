@@ -7,7 +7,7 @@ enum Rule {
     Alt(Vec<Vec<usize>>),
 }
 
-fn parse(input: &str) -> (Vec<Rule>, Vec<&str>) {
+fn read_input(input: &str) -> (Vec<Rule>, Vec<&str>) {
     let mut rules = Vec::new();
     let mut messages = Vec::new();
     for line in input.lines().map(str::trim).filter(|l| !l.is_empty()) {
@@ -77,13 +77,18 @@ fn count(rules: &[Rule], messages: &[&str]) -> usize {
         .count()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
-    let (rules, messages) = parse(input);
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+    let (rules, messages) = read_input(input);
     count(&rules, &messages)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
-    let (mut rules, messages) = parse(input);
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+    let (mut rules, messages) = read_input(input);
     if rules.len() < 12 {
         rules.resize_with(12, || Rule::Alt(Vec::new()));
     }

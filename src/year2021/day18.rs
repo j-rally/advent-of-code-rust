@@ -6,7 +6,7 @@
 
 type Number = Vec<(u32, u32)>;
 
-fn parse(line: &str) -> Number {
+fn read_input(line: &str) -> Number {
     let mut depth = 0;
     let mut out = Vec::new();
     for b in line.bytes() {
@@ -72,11 +72,16 @@ fn numbers(input: &str) -> Vec<Number> {
         .lines()
         .map(str::trim)
         .filter(|l| !l.is_empty())
-        .map(parse)
+        .map(read_input)
         .collect()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     let nums = numbers(input);
     let sum = nums[1..]
         .iter()
@@ -84,7 +89,7 @@ pub fn part1(input: &str) -> impl std::fmt::Display {
     magnitude(&sum)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
     let nums = numbers(input);
     let mut best = 0;
     for (i, a) in nums.iter().enumerate() {
@@ -116,7 +121,7 @@ mod tests {
     #[test]
     fn examples() {
         assert_eq!(
-            magnitude(&parse(
+            magnitude(&read_input(
                 "[[[[8,7],[7,7]],[[8,6],[7,7]]],[[[0,7],[6,6]],[8,7]]]"
             )),
             3488

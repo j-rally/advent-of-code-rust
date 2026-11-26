@@ -5,7 +5,7 @@
 //! neighbours across levels through the centre tile and the outer edges.
 use rustc_hash::FxHashSet;
 
-fn parse(input: &str) -> u32 {
+fn read_input(input: &str) -> u32 {
     input
         .bytes()
         .filter(|b| matches!(b, b'#' | b'.' | b'?'))
@@ -26,8 +26,13 @@ fn rule(alive: bool, n: u32) -> bool {
     n == 1 || (!alive && n == 2)
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u32 {
-    let mut mask = parse(input);
+    let mut mask = read_input(input);
     let mut seen = FxHashSet::default();
     while seen.insert(mask) {
         let mut next = 0;
@@ -75,7 +80,7 @@ fn neighbours(outer: u32, this: u32, inner: u32, x: i32, y: i32) -> u32 {
 pub fn recursive(input: &str, minutes: usize) -> u32 {
     let size = 2 * minutes + 3;
     let mut levels = vec![0u32; size];
-    levels[size / 2] = parse(input) & !(1 << 12);
+    levels[size / 2] = read_input(input) & !(1 << 12);
     for _ in 0..minutes {
         let mut next = vec![0u32; size];
         for l in 1..size - 1 {

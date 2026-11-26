@@ -18,7 +18,7 @@ struct Track {
     carts: Vec<Cart>,
 }
 
-fn parse(input: &str) -> Track {
+fn read_input(input: &str) -> Track {
     let lines: Vec<&str> = input
         .lines()
         .map(|l| l.trim_end_matches('\r'))
@@ -58,7 +58,7 @@ fn simulate(input: &str, stop_at_first: bool) -> String {
         grid,
         width,
         mut carts,
-    } = parse(input);
+    } = read_input(input);
     let mut occupied = vec![usize::MAX; grid.len()];
     for (i, c) in carts.iter().enumerate() {
         occupied[c.pos] = i;
@@ -105,6 +105,11 @@ fn simulate(input: &str, stop_at_first: bool) -> String {
             }
         }
     }
+}
+
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
 }
 
 pub fn part1(input: &str) -> String {

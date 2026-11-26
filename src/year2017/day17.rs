@@ -3,12 +3,17 @@
 //! Part 1 builds the buffer directly. For part 2, value 0 always stays at index 0, so only
 //! the current position is tracked, skipping runs of inserts that cannot wrap to index 1.
 
-fn parse(input: &str) -> usize {
+fn read_input(input: &str) -> usize {
     input.trim().parse().unwrap()
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u32 {
-    let step = parse(input);
+    let step = read_input(input);
     let mut buffer = vec![0u32];
     let mut pos = 0;
     for value in 1..=2017 {
@@ -37,7 +42,7 @@ fn after_zero(step: usize, limit: usize) -> usize {
 }
 
 pub fn part2(input: &str) -> usize {
-    after_zero(parse(input), 50_000_000)
+    after_zero(read_input(input), 50_000_000)
 }
 
 #[cfg(test)]

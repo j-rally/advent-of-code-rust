@@ -41,11 +41,16 @@ fn enhance(input: &str, steps: usize) -> usize {
     image.iter().flatten().filter(|&&b| b).count()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     enhance(input, 2)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
     enhance(input, 50)
 }
 

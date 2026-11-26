@@ -2,7 +2,7 @@
 //!
 //! Tries every phase permutation. Part 2 keeps five paused IntCode VMs and passes
 //! signals around the feedback loop until the last amplifier halts.
-use crate::year2019::intcode::{parse, IntCode, State};
+use crate::year2019::intcode::{parse as parse_program, IntCode, State};
 use itertools::Itertools;
 
 fn chain(code: &[i64], phases: &[i64]) -> i64 {
@@ -27,12 +27,17 @@ fn chain(code: &[i64], phases: &[i64]) -> i64 {
 }
 
 fn best(input: &str, range: std::ops::Range<i64>) -> i64 {
-    let code = parse(input);
+    let code = parse_program(input);
     range
         .permutations(5)
         .map(|p| chain(&code, &p))
         .max()
         .unwrap()
+}
+
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
 }
 
 pub fn part1(input: &str) -> i64 {

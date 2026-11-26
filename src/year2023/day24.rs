@@ -76,6 +76,11 @@ fn check_intersection(h1: &Hailstone, h2: &Hailstone, min: f64, max: f64) -> boo
     x >= min && x <= max && y >= min && y <= max
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u32 {
     part1_with_bounds(input, 200000000000000.0, 400000000000000.0)
 }

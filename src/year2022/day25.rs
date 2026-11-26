@@ -28,7 +28,12 @@ fn to_snafu(mut n: i64) -> String {
     String::from_utf8(digits).unwrap()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     to_snafu(
         input
             .lines()
@@ -39,7 +44,7 @@ pub fn part1(input: &str) -> impl std::fmt::Display {
     )
 }
 
-pub fn part2(_input: &str) -> impl std::fmt::Display {
+pub fn part2(_input: &str) -> impl std::fmt::Display + use<> {
     "Merry Christmas!"
 }
 

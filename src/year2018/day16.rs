@@ -57,7 +57,7 @@ pub(crate) fn parse_program(input: &str) -> Program {
 
 type Sample = ([usize; 4], [usize; 4], [usize; 4]);
 
-fn parse(input: &str) -> (Vec<Sample>, Vec<[usize; 4]>) {
+fn read_input(input: &str) -> (Vec<Sample>, Vec<[usize; 4]>) {
     let mut samples = Vec::new();
     let mut program = Vec::new();
     let lines: Vec<&str> = input
@@ -100,8 +100,13 @@ fn candidates((before, [_, a, b, c], after): &Sample) -> u16 {
         .fold(0, |mask, op| mask | (1 << op))
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
-    let (samples, _) = parse(input);
+    let (samples, _) = read_input(input);
     samples
         .iter()
         .filter(|s| candidates(s).count_ones() >= 3)
@@ -109,7 +114,7 @@ pub fn part1(input: &str) -> usize {
 }
 
 pub fn part2(input: &str) -> usize {
-    let (samples, program) = parse(input);
+    let (samples, program) = read_input(input);
     let mut possible = [0xffffu16; 16];
     for s in &samples {
         possible[s.1[0]] &= candidates(s);

@@ -9,7 +9,7 @@ enum Line {
     Mem { addr: u64, value: u64 },
 }
 
-fn parse(input: &str) -> Vec<Line> {
+fn read_input(input: &str) -> Vec<Line> {
     input
         .lines()
         .map(str::trim)
@@ -38,10 +38,15 @@ fn parse(input: &str) -> Vec<Line> {
         .collect()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     let mut mem = FxHashMap::default();
     let (mut ones, mut floating) = (0, 0);
-    for line in parse(input) {
+    for line in read_input(input) {
         match line {
             Line::Mask {
                 ones: o,
@@ -55,10 +60,10 @@ pub fn part1(input: &str) -> impl std::fmt::Display {
     mem.values().sum::<u64>()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
     let mut mem = FxHashMap::default();
     let (mut ones, mut floating) = (0, 0);
-    for line in parse(input) {
+    for line in read_input(input) {
         match line {
             Line::Mask {
                 ones: o,

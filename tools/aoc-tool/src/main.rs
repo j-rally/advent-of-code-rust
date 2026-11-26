@@ -2,8 +2,8 @@
 //! solutions so it keeps working while the current day does not compile. Used through the cargo
 //! aliases in `.cargo/config.toml`:
 //!
-//! * `cargo start [YEAR DAY]` — waits for the puzzle to unlock if needed, creates and registers
-//!   `src/yearYYYY/dayDD.rs` from a template (with the first example pre-filled), downloads the
+//! * `cargo start [YEAR DAY]` — waits for the puzzle to unlock if needed, creates `src/yearYYYY/dayDD.rs` from
+//!   a template and adds it to the `solutions!` list in `src/lib.rs` (with the first example pre-filled), downloads the
 //!   input and puzzle text, then opens the editor and browser.
 //! * `cargo today` — runs the current day's solution and checks it against known answers.
 //! * `cargo submit PART [ANSWER] [-y]` — submits an answer (computed by running the solution when
@@ -82,16 +82,10 @@ fn start(args: &[String]) -> Result<()> {
         fs::write(&path, template(day, &title, &example)).map_err(|e| e.to_string())?;
         println!("created {}", path.display());
     }
-    for (file, name) in [
-        ("src/lib.rs", "library"),
-        ("src/main.rs", "run"),
-        ("benches/benchmark.rs", "benchmark"),
-    ] {
-        let text = fs::read_to_string(file).map_err(|e| format!("{file}: {e}"))?;
-        let updated = register(&text, name, year, day);
-        if updated != text {
-            fs::write(file, updated).map_err(|e| e.to_string())?;
-        }
+    let lib = fs::read_to_string("src/lib.rs").map_err(|e| format!("src/lib.rs: {e}"))?;
+    let updated = register(&lib, year, day)?;
+    if updated != lib {
+        fs::write("src/lib.rs", updated).map_err(|e| e.to_string())?;
     }
 
     let input_dir = PathBuf::from(format!("input/year{year}"));
@@ -227,11 +221,7 @@ fn parse_num(s: &str) -> Result<u32> {
 }
 
 fn days_in_year(year: u32) -> u32 {
-    if year >= 2025 {
-        12
-    } else {
-        25
-    }
+    if year >= 2025 { 12 } else { 25 }
 }
 
 fn day_path(year: u32, day: u32) -> PathBuf {
@@ -471,14 +461,17 @@ fn template(day: u32, title: &str, example: &str) -> String {
     format!(
         r#"//! # Day {day}: {title}
 
-pub fn part1(input: &str) -> u64 {{
-    let _ = input;
-    0
+/// Parsed once, then shared by both parts.
+pub fn parse(input: &str) -> Vec<&str> {{
+    input.lines().collect()
 }}
 
-pub fn part2(input: &str) -> u64 {{
-    let _ = input;
-    0
+pub fn part1(input: &[&str]) -> usize {{
+    input.len()
+}}
+
+pub fn part2(input: &[&str]) -> usize {{
+    input.len()
 }}
 
 #[cfg(test)]
@@ -490,74 +483,59 @@ mod tests {{
     #[test]
     #[ignore = "fill in the expected example answer"]
     fn part1_example() {{
-        assert_eq!(part1(EXAMPLE), 0);
+        assert_eq!(part1(&parse(EXAMPLE)), 0);
     }}
 
     #[test]
     #[ignore = "fill in the expected example answer"]
     fn part2_example() {{
-        assert_eq!(part2(EXAMPLE), 0);
+        assert_eq!(part2(&parse(EXAMPLE)), 0);
     }}
 }}
 "#
     )
 }
 
-/// Adds `dayDD` to the `name!(yearYYYY …);` invocation in `text`, creating the invocation (and the
-/// `.chain(yearYYYY())` entry in `main.rs`) when the year is new. Idempotent.
-fn register(text: &str, name: &str, year: u32, day: u32) -> String {
+/// Adds `dayDD` to the year's line in the `solutions! {{ … }}` list in `src/lib.rs`, adding a line
+/// for the year when it is new. Idempotent.
+fn register(lib: &str, year: u32, day: u32) -> Result<String> {
     let day_ident = format!("day{day:02}");
-    let header = format!("{name}!(year{year}");
-    if let Some(start) = text.find(&header) {
-        let end = start
-            + text[start..]
-                .find(");")
-                .expect("unterminated macro invocation");
-        let block = &text[start..end];
-        let listed = block
-            .split(|c: char| !c.is_ascii_alphanumeric())
-            .any(|w| w == day_ident);
-        if listed {
-            return text.to_string();
+    let start = lib
+        .find("solutions! {")
+        .ok_or("no `solutions! {` list in src/lib.rs")?;
+    let end = start
+        + lib[start..]
+            .find("\n}")
+            .ok_or("unterminated `solutions!` list")?;
+
+    let year_ident = format!("year{year}");
+    let mut offset = start;
+    for line in lib[start..end].split_inclusive('\n') {
+        let trimmed = line.trim_start();
+        let is_year = trimmed
+            .strip_prefix(&year_ident)
+            .is_some_and(|rest| rest.starts_with([' ', '(', ':']));
+        if is_year {
+            if trimmed
+                .split(|c: char| !c.is_ascii_alphanumeric())
+                .any(|w| w == day_ident)
+            {
+                return Ok(lib.to_string());
+            }
+            let semi = offset + line.rfind(';').ok_or("year line has no `;`")?;
+            let mut out = lib.to_string();
+            out.insert_str(semi, &format!(", {day_ident}"));
+            return Ok(out);
         }
-        let trimmed = block.trim_end();
-        let sep = if trimmed.ends_with(',') {
-            " "
-        } else if trimmed.ends_with('"') || trimmed == header {
-            "\n    "
-        } else {
-            ", "
-        };
-        let mut out = text.to_string();
-        out.replace_range(start + trimmed.len()..end, &format!("{sep}{day_ident}\n"));
-        return out;
+        offset += line.len();
     }
 
-    let mut out = text.trim_end().to_string();
-    match name {
-        "library" => out.push_str(&format!(
-            "\n\nlibrary!(year{year} \"Advent of Code {year}\"\n    {day_ident}\n);\n"
-        )),
-        _ => out.push_str(&format!("\n\n{name}!(year{year}\n    {day_ident}\n);\n")),
-    }
-    if name == "run" {
-        let chain = format!(".chain(year{year}())");
-        if !out.contains(&chain) {
-            let last = out
-                .rfind(".chain(year")
-                .expect("no .chain(...) list in main.rs");
-            let line_end = last + out[last..].find('\n').unwrap();
-            let indent: String = out[..last]
-                .rsplit('\n')
-                .next()
-                .unwrap_or("")
-                .chars()
-                .take_while(|c| c.is_whitespace())
-                .collect();
-            out.insert_str(line_end + 1, &format!("{indent}{chain}\n"));
-        }
-    }
-    out
+    let mut out = lib.to_string();
+    out.insert_str(
+        end + 1,
+        &format!("    /// Advent of Code {year}.\n    {year_ident}: {day_ident};\n"),
+    );
+    Ok(out)
 }
 
 fn open_in_editor(files: &[&Path]) {
@@ -636,23 +614,43 @@ mod tests {
 
     #[test]
     fn registers_days() {
-        let lib = "library!(year2025 \"x\"\n    day01, day02\n);\n";
-        let out = register(lib, "library", 2025, 3);
-        assert!(out.contains("day01, day02, day03\n);"), "{out}");
-        assert_eq!(register(&out, "library", 2025, 3), out);
+        let lib = "macro_rules! solutions {}
 
-        let main = "    let s = empty()\n        .chain(year2025())\n        .filter(x);\n\nrun!(year2025\n    day01\n);\n";
-        let out = register(main, "run", 2026, 1);
+solutions! {
+    /// x
+    year2019 (intcode): day01, day02;
+    year2025: day01;
+}
+";
+        let out = register(lib, 2019, 3).unwrap();
         assert!(
-            out.contains("        .chain(year2025())\n        .chain(year2026())\n"),
+            out.contains(
+                "year2019 (intcode): day01, day02, day03;
+"
+            ),
             "{out}"
         );
-        assert!(out.ends_with("run!(year2026\n    day01\n);\n"), "{out}");
-        let out2 = register(&out, "run", 2026, 2);
+        assert_eq!(register(&out, 2019, 3).unwrap(), out);
+        let out = register(&out, 2026, 1).unwrap();
         assert!(
-            out2.ends_with("run!(year2026\n    day01, day02\n);\n"),
-            "{out2}"
+            out.ends_with(
+                "    year2025: day01;
+    /// Advent of Code 2026.
+    year2026: day01;
+}
+"
+            ),
+            "{out}"
         );
+        let out = register(&out, 2026, 2).unwrap();
+        assert!(
+            out.contains(
+                "    year2026: day01, day02;
+}"
+            ),
+            "{out}"
+        );
+        assert!(register("no list", 2026, 1).is_err());
     }
 
     #[test]

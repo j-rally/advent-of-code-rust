@@ -46,6 +46,11 @@ fn product(input: &str, size: usize) -> u32 {
     list[0] as u32 * list[1] as u32
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u32 {
     product(input, 256)
 }

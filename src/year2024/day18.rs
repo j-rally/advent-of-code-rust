@@ -1,5 +1,10 @@
 use std::collections::VecDeque;
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u32 {
     let res = solve(input, true, 71, 71, 1024);
     res as u32

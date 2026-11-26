@@ -54,7 +54,7 @@ fn right(g: &Grid) -> u16 {
     bits(g.iter().map(|row| row[row.len() - 1]))
 }
 
-fn parse(input: &str) -> Vec<Tile> {
+fn read_input(input: &str) -> Vec<Tile> {
     input
         .replace("\r\n", "\n")
         .trim()
@@ -97,8 +97,13 @@ fn unmatched(tile: &Tile, counts: &FxHashMap<u16, usize>) -> usize {
         .count()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
-    let tiles = parse(input);
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+    let tiles = read_input(input);
     let counts = edge_counts(&tiles);
     tiles
         .iter()
@@ -162,8 +167,8 @@ const MONSTER: [&str; 3] = [
     " #  #  #  #  #  #   ",
 ];
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
-    let tiles = parse(input);
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+    let tiles = read_input(input);
     let image = assemble(&tiles);
     let monster: Vec<(usize, usize)> = MONSTER
         .iter()

@@ -13,7 +13,12 @@ fn chain(input: &str) -> Vec<u64> {
     v
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     let v = chain(input);
     let mut diffs = [0u64; 4];
     for w in v.windows(2) {
@@ -22,7 +27,7 @@ pub fn part1(input: &str) -> impl std::fmt::Display {
     diffs[1] * diffs[3]
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
     let v = chain(input);
     let mut ways = vec![0u64; v.len()];
     ways[0] = 1;

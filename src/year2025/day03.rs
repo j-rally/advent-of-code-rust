@@ -1,5 +1,10 @@
 //! # Day 3: [Title]
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
     let mut sum = 0;
 

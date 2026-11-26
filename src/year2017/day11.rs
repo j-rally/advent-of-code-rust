@@ -24,6 +24,11 @@ fn solve(input: &str) -> (i32, i32) {
     (dist(q, r), furthest)
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> i32 {
     solve(input).0
 }

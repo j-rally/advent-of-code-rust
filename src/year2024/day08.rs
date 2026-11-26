@@ -1,6 +1,11 @@
 use std::collections::{HashMap, HashSet};
 
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u32 {
     // hashmap with key char and value x,y
     let mut positions_by_char: HashMap<char, HashSet<(i32, i32)>> = HashMap::new();

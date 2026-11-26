@@ -13,6 +13,11 @@ fn boxes(input: &str) -> impl Iterator<Item = [u32; 3]> + '_ {
     })
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u32 {
     boxes(input)
         .map(|[l, w, h]| 2 * (l * w + w * h + h * l) + l * w)

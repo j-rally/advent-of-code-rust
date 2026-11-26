@@ -12,6 +12,11 @@ fn steps(input: &str) -> impl Iterator<Item = (u8, i32)> + '_ {
     })
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> i32 {
     let (mut x, mut y, mut dx, mut dy) = (0i32, 0i32, 0i32, 1i32);
     for (turn, n) in steps(input) {

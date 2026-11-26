@@ -1,7 +1,12 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> i64 {
-    let graph = parse(input);
+    let graph = read_input(input);
     let mut cycles = HashSet::new();
 
     for node in graph.nodes.values() {
@@ -41,7 +46,7 @@ pub fn part1(input: &str) -> i64 {
 }
 
 pub fn part2(input: &str) -> String {
-    let graph = parse(input);
+    let graph = read_input(input);
     let mut maximal_clique = Vec::new();
     let mut current_clique = HashSet::new();
     let mut potential_clique: HashSet<String> = graph.nodes.keys().cloned().collect();
@@ -76,7 +81,7 @@ fn bron_kerbosch(graph: &Graph, current_clique: &mut HashSet<String>, potential_
         excluded_nodes.insert(node);
     }
 }
-fn parse(input: &str) -> Graph {
+fn read_input(input: &str) -> Graph {
     let mut graph = Graph { nodes: HashMap::new() };
     for line in input.lines() {
         if let Some((left, right)) = line.split_once("-") {
@@ -107,4 +112,54 @@ impl Graph {
 struct Node {
     edges: HashSet<String>,
     id: String,
+}
+
+#[cfg(test)]
+mod example_tests {
+use super::*;
+
+const EXAMPLE: &str = "kh-tc
+qp-kh
+de-cg
+ka-co
+yn-aq
+qp-ub
+cg-tb
+vc-aq
+tb-ka
+wh-tc
+yn-cg
+kh-ub
+ta-co
+de-co
+tc-td
+tb-wq
+wh-td
+ta-ka
+td-qp
+aq-cg
+wq-ub
+ub-vc
+de-ta
+wq-aq
+wq-vc
+wh-yn
+ka-de
+kh-ta
+co-tc
+wh-qp
+tb-vc
+td-yn";
+
+#[test]
+fn part1_test() {
+    assert_eq!(part1(EXAMPLE), 7);
+}
+
+
+
+#[test]
+fn part2_test() {
+    assert_eq!(part2(EXAMPLE), "co,de,ka,ta");
+}
 }

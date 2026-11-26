@@ -7,7 +7,7 @@ use crate::util::parse::*;
 
 const RACE: u32 = 2503;
 
-fn parse(input: &str) -> Vec<[u32; 3]> {
+fn read_input(input: &str) -> Vec<[u32; 3]> {
     input
         .lines()
         .filter_map(|l| {
@@ -23,7 +23,7 @@ fn distance([speed, fly, rest]: [u32; 3], t: u32) -> u32 {
 }
 
 fn furthest(input: &str, t: u32) -> u32 {
-    parse(input)
+    read_input(input)
         .into_iter()
         .map(|r| distance(r, t))
         .max()
@@ -31,7 +31,7 @@ fn furthest(input: &str, t: u32) -> u32 {
 }
 
 fn points(input: &str, t: u32) -> u32 {
-    let deer = parse(input);
+    let deer = read_input(input);
     let mut score = vec![0; deer.len()];
     for s in 1..=t {
         let d: Vec<u32> = deer.iter().map(|&r| distance(r, s)).collect();
@@ -43,6 +43,11 @@ fn points(input: &str, t: u32) -> u32 {
         }
     }
     score.into_iter().max().unwrap()
+}
+
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
 }
 
 pub fn part1(input: &str) -> u32 {

@@ -7,7 +7,7 @@ const MOD: u64 = 0x7fff_ffff;
 const FACTOR_A: u64 = 16807;
 const FACTOR_B: u64 = 48271;
 
-fn parse(input: &str) -> (u64, u64) {
+fn read_input(input: &str) -> (u64, u64) {
     let mut nums = input
         .split_whitespace()
         .filter_map(|w| w.parse::<u64>().ok());
@@ -35,8 +35,13 @@ fn next_multiple(mut x: u64, factor: u64, mask: u64) -> u64 {
     }
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
-    let (mut a, mut b) = parse(input);
+    let (mut a, mut b) = read_input(input);
     let mut count = 0;
     for _ in 0..40_000_000 {
         a = next(a, FACTOR_A);
@@ -47,7 +52,7 @@ pub fn part1(input: &str) -> usize {
 }
 
 pub fn part2(input: &str) -> usize {
-    let (mut a, mut b) = parse(input);
+    let (mut a, mut b) = read_input(input);
     let mut count = 0;
     for _ in 0..5_000_000 {
         a = next_multiple(a, FACTOR_A, 3);

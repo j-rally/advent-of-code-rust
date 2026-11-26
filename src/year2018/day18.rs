@@ -9,7 +9,7 @@ struct Area {
     width: usize,
 }
 
-fn parse(input: &str) -> Area {
+fn read_input(input: &str) -> Area {
     let lines: Vec<&str> = input
         .lines()
         .map(str::trim)
@@ -65,8 +65,13 @@ fn value(cells: &[u8]) -> usize {
     trees * yards
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
-    let mut area = parse(input);
+    let mut area = read_input(input);
     for _ in 0..10 {
         area.cells = step(&area);
     }
@@ -75,7 +80,7 @@ pub fn part1(input: &str) -> usize {
 
 pub fn part2(input: &str) -> usize {
     const TARGET: usize = 1_000_000_000;
-    let mut area = parse(input);
+    let mut area = read_input(input);
     let mut seen: FxHashMap<Vec<u8>, usize> = FxHashMap::default();
     let mut history: Vec<Vec<u8>> = Vec::new();
     for minute in 0.. {

@@ -2,7 +2,7 @@
 //!
 //! Each probe runs a fresh copy of the drone program. Part 2 walks down the beam's left
 //! edge row by row and checks whether the top-right corner of a 100x100 square also fits.
-use crate::year2019::intcode::{parse, IntCode, State};
+use crate::year2019::intcode::{parse as parse_program, IntCode, State};
 
 struct Beam {
     code: Vec<i64>,
@@ -17,8 +17,13 @@ impl Beam {
     }
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
-    let beam = Beam { code: parse(input) };
+    let beam = Beam { code: parse_program(input) };
     (0..50)
         .flat_map(|y| (0..50).map(move |x| (x, y)))
         .filter(|&(x, y)| beam.pulled(x, y))
@@ -26,7 +31,7 @@ pub fn part1(input: &str) -> usize {
 }
 
 pub fn part2(input: &str) -> i64 {
-    let beam = Beam { code: parse(input) };
+    let beam = Beam { code: parse_program(input) };
     let size = 100;
     let mut x = 0;
     let mut y = size - 1;

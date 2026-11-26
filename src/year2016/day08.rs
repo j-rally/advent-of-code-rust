@@ -78,6 +78,11 @@ fn render(g: &[Vec<bool>]) -> Vec<String> {
         .collect()
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
     screen(input, W, H).iter().flatten().filter(|&&b| b).count()
 }

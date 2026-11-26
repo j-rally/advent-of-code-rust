@@ -12,7 +12,7 @@ struct Graph {
     end: usize,
 }
 
-fn parse(input: &str) -> Graph {
+fn read_input(input: &str) -> Graph {
     let mut ids: FxHashMap<&str, usize> = FxHashMap::default();
     let mut adj: Vec<Vec<usize>> = Vec::new();
     let mut small = Vec::new();
@@ -70,15 +70,20 @@ fn paths(
 }
 
 fn count(input: &str, twice: bool) -> u64 {
-    let g = parse(input);
+    let g = read_input(input);
     paths(&g, g.start, 1 << g.start, twice, &mut FxHashMap::default())
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     count(input, false)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
     count(input, true)
 }
 

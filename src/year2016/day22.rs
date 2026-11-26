@@ -13,7 +13,7 @@ struct Node {
     used: u32,
 }
 
-fn parse(input: &str) -> Vec<Node> {
+fn read_input(input: &str) -> Vec<Node> {
     input
         .lines()
         .filter(|l| l.starts_with("/dev/grid"))
@@ -33,8 +33,13 @@ fn parse(input: &str) -> Vec<Node> {
         .collect()
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
-    let nodes = parse(input);
+    let nodes = read_input(input);
     nodes
         .iter()
         .filter(|a| a.used > 0)
@@ -48,7 +53,7 @@ pub fn part1(input: &str) -> usize {
 }
 
 pub fn part2(input: &str) -> usize {
-    let nodes = parse(input);
+    let nodes = read_input(input);
     let w = nodes.iter().map(|n| n.x).max().unwrap() + 1;
     let h = nodes.iter().map(|n| n.y).max().unwrap() + 1;
     let empty = nodes.iter().find(|n| n.used == 0).unwrap();

@@ -17,14 +17,19 @@ fn entries(input: &str) -> impl Iterator<Item = (Vec<u8>, Vec<u8>)> + '_ {
     })
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     entries(input)
         .flat_map(|(_, out)| out)
         .filter(|m| matches!(m.count_ones(), 2 | 3 | 4 | 7))
         .count()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
     entries(input)
         .map(|(patterns, out)| {
             let one = *patterns.iter().find(|m| m.count_ones() == 2).unwrap();

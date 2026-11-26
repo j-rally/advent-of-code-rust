@@ -28,6 +28,11 @@ fn sweep(input: &str, max: u64) -> (u64, u64) {
     (first.unwrap(), allowed)
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u64 {
     sweep(input, u32::MAX as u64).0
 }

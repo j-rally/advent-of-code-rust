@@ -12,11 +12,16 @@ fn ids(input: &str) -> Vec<u32> {
         .collect()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     ids(input).into_iter().max().unwrap()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
     let ids = ids(input);
     let (min, max) = (*ids.iter().min().unwrap(), *ids.iter().max().unwrap());
     let full = (min..=max).fold(0, |a, b| a ^ b);

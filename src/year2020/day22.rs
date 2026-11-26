@@ -7,7 +7,7 @@ use std::collections::VecDeque;
 
 type Deck = VecDeque<u8>;
 
-fn parse(input: &str) -> (Deck, Deck) {
+fn read_input(input: &str) -> (Deck, Deck) {
     let input = input.replace("\r\n", "\n");
     let mut decks = input.trim().split("\n\n").map(|block| {
         block
@@ -27,8 +27,13 @@ fn score(deck: &Deck) -> usize {
         .sum()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
-    let (mut a, mut b) = parse(input);
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+    let (mut a, mut b) = read_input(input);
     while !a.is_empty() && !b.is_empty() {
         let (x, y) = (a.pop_front().unwrap(), b.pop_front().unwrap());
         if x > y {
@@ -71,8 +76,8 @@ fn recursive(a: &mut Deck, b: &mut Deck, sub: bool) -> bool {
     b.is_empty()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
-    let (mut a, mut b) = parse(input);
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+    let (mut a, mut b) = read_input(input);
     let p1 = recursive(&mut a, &mut b, false);
     score(if p1 { &a } else { &b })
 }

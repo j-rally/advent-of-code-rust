@@ -1,12 +1,17 @@
 use regex::Regex;
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> u32 {
     let lines = input.lines();
     let mut sum = 0;
     let re: Regex = Regex::new(r"\d+").unwrap();
     let cubed: Regex = Regex::new(r"\d+ \w+").unwrap();
     lines.for_each(|l| {
-        let (cubes, game_id) = parse(l, &re, &cubed);
+        let (cubes, game_id) = read_input(l, &re, &cubed);
         if is_valid_(&cubes) {
             sum += game_id;
         }
@@ -15,7 +20,7 @@ pub fn part1(input: &str) -> u32 {
     sum
 }
 
-fn parse(l: &str, re: &Regex, cubed: &Regex) -> (Vec<Vec<CubeSet>>, u32) {
+fn read_input(l: &str, re: &Regex, cubed: &Regex) -> (Vec<Vec<CubeSet>>, u32) {
     let games = l.split(";");
     let id_str = games.clone().next().unwrap();
     let game_id = re.find(id_str).unwrap().as_str().parse::<u32>().unwrap();
@@ -65,7 +70,7 @@ pub fn part2(input: &str) -> u32 {
     let cubed = Regex::new(r"\d+ \w+").unwrap();
     let mut sum = 0;
     lines.for_each(|l| {
-        let (cubes, _) = parse(l, &re, &cubed);
+        let (cubes, _) = read_input(l, &re, &cubed);
         sum += min_power(&cubes);
     });
 

@@ -25,6 +25,11 @@ fn run(input: &str, times: usize) -> usize {
     s.len()
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
     run(input, 40)
 }

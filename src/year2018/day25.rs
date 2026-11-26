@@ -12,6 +12,11 @@ fn find(parent: &mut [usize], mut x: usize) -> usize {
     x
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
     let nums: Vec<i32> = input.iter_signed().collect();
     let points: Vec<&[i32]> = nums.chunks_exact(4).collect();

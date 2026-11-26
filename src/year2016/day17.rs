@@ -41,6 +41,11 @@ fn explore(passcode: &str) -> (String, usize) {
     (shortest.unwrap_or_default(), longest)
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> String {
     explore(input).0
 }

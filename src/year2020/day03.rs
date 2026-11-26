@@ -9,7 +9,7 @@ fn trees(grid: &[&[u8]], right: usize, down: usize) -> usize {
         .count()
 }
 
-fn parse(input: &str) -> Vec<&[u8]> {
+fn read_input(input: &str) -> Vec<&[u8]> {
     input
         .lines()
         .map(str::trim)
@@ -18,12 +18,17 @@ fn parse(input: &str) -> Vec<&[u8]> {
         .collect()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
-    trees(&parse(input), 3, 1)
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display {
-    let grid = parse(input);
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+    trees(&read_input(input), 3, 1)
+}
+
+pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+    let grid = read_input(input);
     [(1, 1), (3, 1), (5, 1), (7, 1), (1, 2)]
         .iter()
         .map(|&(r, d)| trees(&grid, r, d))

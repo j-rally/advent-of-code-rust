@@ -40,7 +40,12 @@ fn discrete_log(target: u64) -> u64 {
     unreachable!()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display {
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
+pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     let mut keys = input
         .split_ascii_whitespace()
         .map(|s| s.parse::<u64>().unwrap());
@@ -48,7 +53,7 @@ pub fn part1(input: &str) -> impl std::fmt::Display {
     pow(door, discrete_log(card))
 }
 
-pub fn part2(_input: &str) -> impl std::fmt::Display {
+pub fn part2(_input: &str) -> impl std::fmt::Display + use<> {
     "Merry Christmas!"
 }
 

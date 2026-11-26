@@ -2,7 +2,7 @@
 //!
 //! Direct simulation of the jump list; part 2 decrements offsets of three or more.
 
-fn parse(input: &str) -> Vec<i32> {
+fn read_input(input: &str) -> Vec<i32> {
     input
         .split_whitespace()
         .map(|n| n.parse().unwrap())
@@ -10,7 +10,7 @@ fn parse(input: &str) -> Vec<i32> {
 }
 
 fn run(input: &str, strange: bool) -> usize {
-    let mut jumps = parse(input);
+    let mut jumps = read_input(input);
     let mut pc: i32 = 0;
     let mut steps = 0;
     while pc >= 0 && (pc as usize) < jumps.len() {
@@ -25,6 +25,11 @@ fn run(input: &str, strange: bool) -> usize {
         steps += 1;
     }
     steps
+}
+
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
 }
 
 pub fn part1(input: &str) -> usize {

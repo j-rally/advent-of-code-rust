@@ -16,6 +16,11 @@ fn valid(t: [u32; 3]) -> bool {
     t[0] + t[1] > t[2]
 }
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> usize {
     nums(input)
         .chunks_exact(3)

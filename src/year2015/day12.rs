@@ -5,17 +5,22 @@
 
 use crate::util::parse::*;
 
+/// Passes the raw input through; each part parses what it needs.
+pub fn parse(input: &str) -> &str {
+    input
+}
+
 pub fn part1(input: &str) -> i64 {
     input.iter_signed::<i64>().sum()
 }
 
 pub fn part2(input: &str) -> i64 {
     let mut i = 0;
-    parse(input.trim().as_bytes(), &mut i).0
+    read_input(input.trim().as_bytes(), &mut i).0
 }
 
 /// Returns the sum of numbers in the value at `i` and whether it is the string `"red"`.
-fn parse(b: &[u8], i: &mut usize) -> (i64, bool) {
+fn read_input(b: &[u8], i: &mut usize) -> (i64, bool) {
     match b[*i] {
         b'{' | b'[' => {
             let object = b[*i] == b'{';
@@ -23,10 +28,10 @@ fn parse(b: &[u8], i: &mut usize) -> (i64, bool) {
             *i += 1;
             while b[*i] != b'}' && b[*i] != b']' {
                 if object {
-                    parse(b, i); // key
+                    read_input(b, i); // key
                     *i += 1; // ':'
                 }
-                let (s, r) = parse(b, i);
+                let (s, r) = read_input(b, i);
                 sum += s;
                 red |= object && r;
                 if b[*i] == b',' {
