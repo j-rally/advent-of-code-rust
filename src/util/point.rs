@@ -57,7 +57,11 @@ impl Point {
         DIAGONAL.into_iter().map(move |d| self + d)
     }
 
-    /// Direction for `^ v < >` or `U D L R` / `N S W E`.
+    /// Direction for any of `^ v < >`, `U D L R` or `N S W E`.
+    ///
+    /// Accepts all three alphabets, so only use it on bytes known to be directions: for example a
+    /// regex's leading `^` would be read as [`UP`]. Prefer [`Point::from_arrow`],
+    /// [`Point::from_letter`] or [`Point::from_compass`] when the input uses one alphabet.
     pub fn from_direction(c: u8) -> Option<Self> {
         match c {
             b'^' | b'U' | b'N' => Some(UP),
@@ -66,6 +70,36 @@ impl Point {
             b'>' | b'R' | b'E' => Some(RIGHT),
             _ => None,
         }
+    }
+
+    /// Direction for an arrow: `^ v < >`.
+    pub fn from_arrow(c: u8) -> Option<Self> {
+        b"^v<>"
+            .contains(&c)
+            .then(|| Self::from_direction(c))
+            .flatten()
+    }
+
+    /// Direction for a letter: `U D L R`.
+    pub fn from_letter(c: u8) -> Option<Self> {
+        b"UDLR"
+            .contains(&c)
+            .then(|| Self::from_direction(c))
+            .flatten()
+    }
+
+    /// Direction for a compass point: `N S W E`.
+    pub fn from_compass(c: u8) -> Option<Self> {
+        b"NSWE"
+            .contains(&c)
+            .then(|| Self::from_direction(c))
+            .flatten()
+    }
+
+    /// Index of this direction in [`ORTHOGONAL`] (up 0, right 1, down 2, left 3), handy for
+    /// per-direction tables and bitmasks.
+    pub fn direction_index(self) -> Option<usize> {
+        ORTHOGONAL.iter().position(|&d| d == self)
     }
 }
 
@@ -120,5 +154,9 @@ mod tests {
         assert_eq!(Point::new(2, 3) + LEFT * 2, Point::new(0, 3));
         assert_eq!(ORIGIN.neighbors().count(), 4);
         assert_eq!(Point::new(1, 1).manhattan_distance(&Point::new(-2, 5)), 7);
+        assert_eq!(Point::from_compass(b'^'), None);
+        assert_eq!(Point::from_arrow(b'^'), Some(UP));
+        assert_eq!(Point::from_letter(b'L'), Some(LEFT));
+        assert_eq!(LEFT.direction_index(), Some(3));
     }
 }

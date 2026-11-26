@@ -2,12 +2,9 @@
 //!
 //! Counts distinct reduced direction vectors from each asteroid. Part 2 groups the other
 //! asteroids by direction, sorts by clockwise angle then distance, and sweeps round-robin.
+use crate::util::integer::gcd;
 use crate::util::point::Point;
 use rustc_hash::FxHashMap;
-
-fn gcd(a: i64, b: i64) -> i64 {
-    if b == 0 { a.abs() } else { gcd(b, a % b) }
-}
 
 /// Positions of every asteroid.
 pub fn parse(input: &str) -> Vec<Point> {
@@ -32,7 +29,7 @@ fn groups(points: &[Point], from: Point) -> FxHashMap<Point, Vec<Point>> {
             continue;
         }
         let d = p - from;
-        let g = gcd(d.x, d.y);
+        let g = gcd(d.x.abs(), d.y.abs());
         map.entry(Point::new(d.x / g, d.y / g)).or_default().push(p);
     }
     map

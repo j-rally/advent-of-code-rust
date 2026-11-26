@@ -2,6 +2,7 @@
 //!
 //! Simulates the moons directly. The axes are independent, so part 2 finds each axis's
 //! cycle length separately and returns their least common multiple.
+use crate::util::integer::lcm;
 
 /// Positions and velocities of the four moons along one axis.
 type Axis = ([i64; 4], [i64; 4]);
@@ -53,10 +54,6 @@ pub fn part1(axes: &[Axis; 3]) -> i64 {
     energy(axes, 1000)
 }
 
-fn gcd(a: u64, b: u64) -> u64 {
-    if b == 0 { a } else { gcd(b, a % b) }
-}
-
 pub fn part2(axes: &[Axis; 3]) -> u64 {
     axes.iter()
         .map(|&start| {
@@ -71,7 +68,7 @@ pub fn part2(axes: &[Axis; 3]) -> u64 {
                 }
             }
         })
-        .fold(1, |acc, n| acc / gcd(acc, n) * n)
+        .fold(1, lcm)
 }
 
 #[cfg(test)]

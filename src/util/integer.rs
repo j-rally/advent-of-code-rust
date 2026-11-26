@@ -61,3 +61,29 @@ macro_rules! empty_trait {
 integer!(u8 u16 u32 u64 u128 usize i16 i32 i64 i128);
 empty_trait!(Unsigned for u8 u16 u32 u64 u128 usize);
 empty_trait!(Signed for i16 i32 i64 i128);
+
+/// Greatest common divisor (Euclid). Intended for non-negative values.
+pub fn gcd<T: Integer<T>>(mut a: T, mut b: T) -> T {
+    while b != T::ZERO {
+        (a, b) = (b, a % b);
+    }
+    a
+}
+
+/// Least common multiple. Intended for positive values.
+pub fn lcm<T: Integer<T>>(a: T, b: T) -> T {
+    a / gcd(a, b) * b
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn gcd_and_lcm() {
+        assert_eq!(gcd(12u64, 18), 6);
+        assert_eq!(gcd(7i64, 0), 7);
+        assert_eq!(lcm(4usize, 6), 12);
+        assert_eq!([3u64, 4, 5].into_iter().fold(1, lcm), 60);
+    }
+}

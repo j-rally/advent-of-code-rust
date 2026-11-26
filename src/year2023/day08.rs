@@ -2,6 +2,7 @@
 //!
 //! Follow the left/right instructions through the node map. Part 2 walks each `..A` start to its
 //! first `..Z` node and takes the least common multiple of those cycle lengths.
+use crate::util::integer::lcm;
 use regex::Regex;
 use std::collections::HashMap;
 
@@ -49,7 +50,7 @@ pub fn part2(network: &Network) -> u128 {
         .filter(|key| key.ends_with('A'))
         .map(|key| steps_until(network, key, |k| k.ends_with('Z')).into())
         .collect();
-    lcm(&counts)
+    counts.into_iter().fold(1, lcm)
 }
 
 fn steps_until(network: &Network, start: &str, done: impl Fn(&str) -> bool) -> u32 {
@@ -67,22 +68,6 @@ fn steps_until(network: &Network, start: &str, done: impl Fn(&str) -> bool) -> u
         count += 1;
     }
     count
-}
-
-fn lcm(nums: &[u128]) -> u128 {
-    if nums.len() == 1 {
-        return nums[0];
-    }
-    let a = nums[0];
-    let b = lcm(&nums[1..]);
-    a * b / gcd_of_two_numbers(a, b)
-}
-
-fn gcd_of_two_numbers(a: u128, b: u128) -> u128 {
-    if b == 0 {
-        return a;
-    }
-    gcd_of_two_numbers(b, a % b)
 }
 
 #[cfg(test)]

@@ -31,6 +31,31 @@ impl Grid<u8> {
         }
     }
 
+    /// Like [`Grid::parse`], but rows may have different lengths: short rows are padded with
+    /// `fill` to the longest row. Blank lines inside the map are kept as rows; split off any data
+    /// that follows the map before calling this.
+    pub fn parse_padded(input: &str, fill: u8) -> Self {
+        let lines: Vec<&[u8]> = input
+            .lines()
+            .map(|l| l.trim_end_matches('\r').as_bytes())
+            .collect();
+        let lines = &lines[..lines
+            .iter()
+            .rposition(|l| !l.is_empty())
+            .map_or(0, |i| i + 1)];
+        let width = lines.iter().map(|l| l.len()).max().unwrap_or(0);
+        let mut cells = Vec::with_capacity(width * lines.len());
+        for line in lines {
+            cells.extend_from_slice(line);
+            cells.resize(cells.len() + width - line.len(), fill);
+        }
+        Grid {
+            width: width as i64,
+            height: lines.len() as i64,
+            cells,
+        }
+    }
+
     /// Position of the first cell equal to `c`, scanning row by row.
     pub fn find(&self, c: u8) -> Option<Point> {
         self.cells
@@ -46,6 +71,15 @@ impl<T: Clone> Grid<T> {
             width,
             height,
             cells: vec![value; (width * height) as usize],
+        }
+    }
+
+    /// A grid of the same size built by applying `f` to every cell, e.g. bytes to digits.
+    pub fn map<U>(&self, f: impl FnMut(&T) -> U) -> Grid<U> {
+        Grid {
+            width: self.width,
+            height: self.height,
+            cells: self.cells.iter().map(f).collect(),
         }
     }
 
@@ -77,6 +111,17 @@ impl<T> Grid<T> {
     pub fn points(&self) -> impl Iterator<Item = Point> + use<T> {
         let (w, h) = (self.width, self.height);
         (0..h).flat_map(move |y| (0..w).map(move |x| Point::new(x, y)))
+    }
+
+    /// Offset of `p` in [`Grid::cells`], for dense side tables and hot loops. `p` must be inside
+    /// the grid.
+    pub fn index_of(&self, p: Point) -> usize {
+        self.index(p)
+    }
+
+    /// The point at offset `i` in [`Grid::cells`].
+    pub fn point_of(&self, i: usize) -> Point {
+        self.point(i)
     }
 
     fn index(&self, p: Point) -> usize {
@@ -135,5 +180,28 @@ mod tests {
         assert_eq!(g.to_string(), "#.S\n.X#\n");
         assert_eq!(g.points().count(), 6);
         assert_eq!(g.same_size_with(false).cells.len(), 6);
+        assert_eq!(
+            g.map(|&b| b == b'#').cells,
+            [true, false, false, false, false, true]
+        );
+        assert_eq!(g.point_of(g.index_of(Point::new(1, 1))), Point::new(1, 1));
+        let ragged = Grid::parse_padded(
+            "ab
+a
+
+abc
+
+",
+            b' ',
+        );
+        assert_eq!((ragged.width, ragged.height), (3, 4));
+        assert_eq!(
+            ragged.to_string(),
+            "ab 
+a  
+   
+abc
+"
+        );
     }
 }
