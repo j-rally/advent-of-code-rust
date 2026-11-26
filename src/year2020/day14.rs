@@ -4,12 +4,13 @@
 //! subset of the floating bits with the `(sub - 1) & mask` trick.
 use rustc_hash::FxHashMap;
 
-enum Line {
+#[derive(Clone, Copy)]
+pub enum Line {
     Mask { ones: u64, floating: u64 },
     Mem { addr: u64, value: u64 },
 }
 
-fn read_input(input: &str) -> Vec<Line> {
+pub fn parse(input: &str) -> Vec<Line> {
     input
         .lines()
         .map(str::trim)
@@ -38,15 +39,10 @@ fn read_input(input: &str) -> Vec<Line> {
         .collect()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part1(program: &[Line]) -> u64 {
     let mut mem = FxHashMap::default();
     let (mut ones, mut floating) = (0, 0);
-    for line in read_input(input) {
+    for &line in program {
         match line {
             Line::Mask {
                 ones: o,
@@ -57,13 +53,13 @@ pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
             }
         }
     }
-    mem.values().sum::<u64>()
+    mem.values().sum()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
+pub fn part2(program: &[Line]) -> u64 {
     let mut mem = FxHashMap::default();
     let (mut ones, mut floating) = (0, 0);
-    for line in read_input(input) {
+    for &line in program {
         match line {
             Line::Mask {
                 ones: o,
@@ -82,7 +78,7 @@ pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
             }
         }
     }
-    mem.values().sum::<u64>()
+    mem.values().sum()
 }
 
 #[cfg(test)]
@@ -103,7 +99,7 @@ mem[26] = 1
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE1).to_string(), "165");
-        assert_eq!(part2(EXAMPLE2).to_string(), "208");
+        assert_eq!(part1(&parse(EXAMPLE1)), 165);
+        assert_eq!(part2(&parse(EXAMPLE2)), 208);
     }
 }

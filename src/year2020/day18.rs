@@ -78,26 +78,25 @@ fn eval(line: &str, add_first: bool) -> u64 {
     .expr()
 }
 
-fn total(input: &str, add_first: bool) -> u64 {
+/// The non-empty expression lines; each part evaluates them with its own precedence rules.
+pub fn parse(input: &str) -> Vec<&str> {
     input
         .lines()
         .map(str::trim)
         .filter(|l| !l.is_empty())
-        .map(|l| eval(l, add_first))
-        .sum()
+        .collect()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+fn total(lines: &[&str], add_first: bool) -> u64 {
+    lines.iter().map(|l| eval(l, add_first)).sum()
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    total(input, false)
+pub fn part1(lines: &[&str]) -> u64 {
+    total(lines, false)
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    total(input, true)
+pub fn part2(lines: &[&str]) -> u64 {
+    total(lines, true)
 }
 
 #[cfg(test)]

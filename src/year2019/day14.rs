@@ -9,14 +9,15 @@ struct Recipe {
     inputs: Vec<(usize, u64)>,
 }
 
-struct Factory {
+/// Recipes indexed by chemical id, plus a topological order with consumers first.
+pub struct Factory {
     recipes: Vec<Option<Recipe>>,
     order: Vec<usize>,
     ore: usize,
     fuel: usize,
 }
 
-fn read_input(input: &str) -> Factory {
+pub fn parse(input: &str) -> Factory {
     fn id(name: &str, ids: &mut FxHashMap<String, usize>) -> usize {
         let n = ids.len();
         *ids.entry(name.to_owned()).or_insert(n)
@@ -88,22 +89,16 @@ fn ore_for(f: &Factory, fuel: u64) -> u64 {
     need[f.ore]
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(factory: &Factory) -> u64 {
+    ore_for(factory, 1)
 }
 
-pub fn part1(input: &str) -> u64 {
-    ore_for(&read_input(input), 1)
-}
-
-pub fn part2(input: &str) -> u64 {
-    let f = read_input(input);
+pub fn part2(factory: &Factory) -> u64 {
     let budget = 1_000_000_000_000u64;
-    let (mut lo, mut hi) = (1u64, 2 * budget / ore_for(&f, 1) + 1);
+    let (mut lo, mut hi) = (1u64, 2 * budget / ore_for(factory, 1) + 1);
     while lo < hi {
         let mid = (lo + hi).div_ceil(2);
-        if ore_for(&f, mid) <= budget {
+        if ore_for(factory, mid) <= budget {
             lo = mid;
         } else {
             hi = mid - 1;
@@ -135,8 +130,8 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(SMALL), 31);
-        assert_eq!(part1(BIG), 13312);
-        assert_eq!(part2(BIG), 82892753);
+        assert_eq!(part1(&parse(SMALL)), 31);
+        assert_eq!(part1(&parse(BIG)), 13312);
+        assert_eq!(part2(&parse(BIG)), 82892753);
     }
 }

@@ -2,13 +2,13 @@
 //!
 //! Part 1 sums values that fit no rule. Part 2 keeps valid tickets, builds a bitmask of
 //! candidate rules per column, then repeatedly fixes columns with a single candidate.
-struct Notes {
+pub struct Notes {
     rules: Vec<(String, [(u32, u32); 2])>,
     mine: Vec<u32>,
     nearby: Vec<Vec<u32>>,
 }
 
-fn read_input(input: &str) -> Notes {
+pub fn parse(input: &str) -> Notes {
     let input = input.replace("\r\n", "\n");
     let mut sections = input.trim().split("\n\n");
     let rules = sections
@@ -77,29 +77,22 @@ fn resolve(notes: &Notes) -> Vec<usize> {
     result
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    let notes = read_input(input);
+pub fn part1(notes: &Notes) -> u32 {
     notes
         .nearby
         .iter()
         .flatten()
-        .filter(|&&v| !valid_any(&notes, v))
-        .sum::<u32>()
+        .filter(|&&v| !valid_any(notes, v))
+        .sum()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    let notes = read_input(input);
-    resolve(&notes)
+pub fn part2(notes: &Notes) -> u64 {
+    resolve(notes)
         .iter()
         .zip(&notes.mine)
         .filter(|&(&r, _)| notes.rules[r].0.starts_with("departure"))
         .map(|(_, &v)| v as u64)
-        .product::<u64>()
+        .product()
 }
 
 #[cfg(test)]
@@ -135,8 +128,8 @@ nearby tickets:
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE1).to_string(), "71");
-        let notes = read_input(EXAMPLE2);
+        assert_eq!(part1(&parse(EXAMPLE1)), 71);
+        let notes = parse(EXAMPLE2);
         let names: Vec<&str> = resolve(&notes)
             .iter()
             .map(|&r| notes.rules[r].0.as_str())

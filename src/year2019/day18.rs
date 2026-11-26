@@ -3,6 +3,8 @@
 //! BFS from every robot and key builds a compact graph of key-to-key edges annotated with
 //! the doors that block them and the keys passed on the way. Dijkstra then searches over
 //! (robot positions, collected keys) states; part 2 simply has four robots.
+use crate::util::grid::Grid;
+use crate::util::point::Point;
 use rustc_hash::FxHashMap;
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, VecDeque};
@@ -15,35 +17,37 @@ struct Edge {
     passed: u32,
 }
 
+pub fn parse(input: &str) -> Grid<u8> {
+    Grid::parse(input)
+}
+
 /// Nodes 0..26 are keys a..z, nodes 26.. are robots.
-fn graph(grid: &[Vec<u8>]) -> (Vec<Vec<Edge>>, Vec<usize>, u32) {
+fn graph(grid: &Grid<u8>) -> (Vec<Vec<Edge>>, Vec<usize>, u32) {
     let mut nodes = vec![None; 26];
     let mut all = 0u32;
-    for (y, row) in grid.iter().enumerate() {
-        for (x, &c) in row.iter().enumerate() {
-            if c.is_ascii_lowercase() {
-                nodes[(c - b'a') as usize] = Some((x, y));
-                all |= 1 << (c - b'a');
-            } else if c == b'@' {
-                nodes.push(Some((x, y)));
-            }
+    for p in grid.points() {
+        let c = grid[p];
+        if c.is_ascii_lowercase() {
+            nodes[(c - b'a') as usize] = Some(p);
+            all |= 1 << (c - b'a');
+        } else if c == b'@' {
+            nodes.push(Some(p));
         }
     }
     let robots: Vec<usize> = (26..nodes.len()).collect();
-    let width = grid[0].len();
     let mut edges = vec![Vec::new(); nodes.len()];
     for (from, start) in nodes.iter().enumerate() {
         let Some(start) = *start else { continue };
-        let mut seen = vec![false; width * grid.len()];
-        seen[start.1 * width + start.0] = true;
+        let mut seen = grid.same_size_with(false);
+        seen[start] = true;
         let mut queue = VecDeque::from([(start, 0u32, 0u32, 0u32)]);
-        while let Some(((x, y), dist, doors, passed)) = queue.pop_front() {
-            for (nx, ny) in [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)] {
-                let c = grid[ny][nx];
-                if c == b'#' || seen[ny * width + nx] {
+        while let Some((p, dist, doors, passed)) = queue.pop_front() {
+            for next in p.neighbors() {
+                let c = grid[next];
+                if c == b'#' || seen[next] {
                     continue;
                 }
-                seen[ny * width + nx] = true;
+                seen[next] = true;
                 let mut doors = doors;
                 let mut passed = passed;
                 if c.is_ascii_uppercase() {
@@ -59,14 +63,14 @@ fn graph(grid: &[Vec<u8>]) -> (Vec<Vec<Edge>>, Vec<usize>, u32) {
                     });
                     passed |= 1 << k;
                 }
-                queue.push_back(((nx, ny), dist + 1, doors, passed));
+                queue.push_back((next, dist + 1, doors, passed));
             }
         }
     }
     (edges, robots, all)
 }
 
-fn solve(grid: &[Vec<u8>]) -> u32 {
+fn solve(grid: &Grid<u8>) -> u32 {
     let (edges, robots, all) = graph(grid);
     let mut start = [0u8; 4];
     for (i, &r) in robots.iter().enumerate() {
@@ -104,41 +108,18 @@ fn solve(grid: &[Vec<u8>]) -> u32 {
     unreachable!()
 }
 
-fn read_input(input: &str) -> Vec<Vec<u8>> {
-    input
-        .lines()
-        .map(|l| l.trim_end().as_bytes().to_vec())
-        .filter(|l| !l.is_empty())
-        .collect()
+pub fn part1(grid: &Grid<u8>) -> u32 {
+    solve(grid)
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> u32 {
-    solve(&read_input(input))
-}
-
-pub fn part2(input: &str) -> u32 {
-    let mut grid = read_input(input);
-    let starts: Vec<(usize, usize)> = grid
-        .iter()
-        .enumerate()
-        .flat_map(|(y, r)| {
-            r.iter()
-                .enumerate()
-                .filter(|&(_, &c)| c == b'@')
-                .map(move |(x, _)| (x, y))
-        })
-        .collect();
-    if starts.len() == 1 {
-        let (x, y) = starts[0];
+pub fn part2(grid: &Grid<u8>) -> u32 {
+    let mut grid = grid.clone();
+    let starts: Vec<Point> = grid.points().filter(|&p| grid[p] == b'@').collect();
+    if let [center] = starts[..] {
         let patch = [b"@#@", b"###", b"@#@"];
-        for dy in 0..3 {
-            for dx in 0..3 {
-                grid[y + dy - 1][x + dx - 1] = patch[dy][dx];
+        for (dy, row) in patch.iter().enumerate() {
+            for (dx, &c) in row.iter().enumerate() {
+                grid[center + Point::new(dx as i64 - 1, dy as i64 - 1)] = c;
             }
         }
     }
@@ -151,13 +132,13 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1("#########\n#b.A.@.a#\n#########"), 8);
+        assert_eq!(part1(&parse("#########\n#b.A.@.a#\n#########")), 8);
         let b = "########################
 #f.D.E.e.C.b.A.@.a.B.c.#
 ######################.#
 #d.....................#
 ########################";
-        assert_eq!(part1(b), 86);
+        assert_eq!(part1(&parse(b)), 86);
         let c = "#################
 #i.G..c...e..H.p#
 ########.########
@@ -167,9 +148,9 @@ mod tests {
 ########.########
 #l.F..d...h..C.m#
 #################";
-        assert_eq!(part1(c), 136);
+        assert_eq!(part1(&parse(c)), 136);
         let d = "#######\n#a.#Cd#\n##...##\n##.@.##\n##...##\n#cB#Ab#\n#######";
-        assert_eq!(part2(d), 8);
+        assert_eq!(part2(&parse(d)), 8);
         let e = "#############
 #g#f.D#..h#l#
 #F###e#E###.#
@@ -179,6 +160,6 @@ mod tests {
 #M###N#H###.#
 #o#m..#i#jk.#
 #############";
-        assert_eq!(part2(e), 72);
+        assert_eq!(part2(&parse(e)), 72);
     }
 }

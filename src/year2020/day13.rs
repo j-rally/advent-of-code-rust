@@ -2,7 +2,8 @@
 //!
 //! Part 1 takes the bus with the smallest wait. Part 2 is the Chinese remainder theorem,
 //! solved by sieving: once a bus lines up, step by the product of the aligned bus IDs.
-fn read_input(input: &str) -> (u64, Vec<(u64, u64)>) {
+/// The earliest departure time, and each bus as `(offset, id)`.
+pub fn parse(input: &str) -> (u64, Vec<(u64, u64)>) {
     let mut lines = input.split_ascii_whitespace();
     let earliest = lines.next().unwrap().parse().unwrap();
     let buses = lines
@@ -15,13 +16,7 @@ fn read_input(input: &str) -> (u64, Vec<(u64, u64)>) {
     (earliest, buses)
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    let (earliest, buses) = read_input(input);
+pub fn part1((earliest, buses): &(u64, Vec<(u64, u64)>)) -> u64 {
     let (wait, id) = buses
         .iter()
         .map(|&(_, id)| ((id - earliest % id) % id, id))
@@ -30,10 +25,9 @@ pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     wait * id
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    let (_, buses) = read_input(input);
+pub fn part2((_, buses): &(u64, Vec<(u64, u64)>)) -> u64 {
     let (mut t, mut step) = (0u64, 1u64);
-    for (offset, id) in buses {
+    for &(offset, id) in buses {
         while (t + offset) % id != 0 {
             t += step;
         }
@@ -50,8 +44,8 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "295");
-        assert_eq!(part2(EXAMPLE).to_string(), "1068781");
-        assert_eq!(part2("0\n1789,37,47,1889").to_string(), "1202161486");
+        assert_eq!(part1(&parse(EXAMPLE)), 295);
+        assert_eq!(part2(&parse(EXAMPLE)), 1068781);
+        assert_eq!(part2(&parse("0\n1789,37,47,1889")), 1202161486);
     }
 }

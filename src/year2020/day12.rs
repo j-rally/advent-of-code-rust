@@ -2,19 +2,25 @@
 //!
 //! Both parts track a position and a direction vector; part 1 moves the ship with N/S/E/W,
 //! part 2 moves the waypoint (the direction vector) instead. Turns rotate the vector.
-fn navigate(input: &str, waypoint: bool) -> i32 {
+/// Each instruction's action letter and value.
+pub fn parse(input: &str) -> Vec<(u8, i32)> {
+    input
+        .split_ascii_whitespace()
+        .map(|line| (line.as_bytes()[0], line[1..].parse().unwrap()))
+        .collect()
+}
+
+fn navigate(instructions: &[(u8, i32)], waypoint: bool) -> i32 {
     let (mut x, mut y) = (0i32, 0i32);
     let (mut dx, mut dy) = if waypoint { (10, 1) } else { (1, 0) };
-    for line in input.split_ascii_whitespace() {
-        let (action, n) = line.split_at(1);
-        let n: i32 = n.parse().unwrap();
+    for &(action, n) in instructions {
         let (mx, my) = match action {
-            "N" => (0, n),
-            "S" => (0, -n),
-            "E" => (n, 0),
-            "W" => (-n, 0),
-            "L" | "R" => {
-                let turns = (if action == "L" { n / 90 } else { 4 - n / 90 }) % 4;
+            b'N' => (0, n),
+            b'S' => (0, -n),
+            b'E' => (n, 0),
+            b'W' => (-n, 0),
+            b'L' | b'R' => {
+                let turns = (if action == b'L' { n / 90 } else { 4 - n / 90 }) % 4;
                 for _ in 0..turns {
                     (dx, dy) = (-dy, dx);
                 }
@@ -37,17 +43,12 @@ fn navigate(input: &str, waypoint: bool) -> i32 {
     x.abs() + y.abs()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(instructions: &[(u8, i32)]) -> i32 {
+    navigate(instructions, false)
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    navigate(input, false)
-}
-
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    navigate(input, true)
+pub fn part2(instructions: &[(u8, i32)]) -> i32 {
+    navigate(instructions, true)
 }
 
 #[cfg(test)]
@@ -58,7 +59,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "25");
-        assert_eq!(part2(EXAMPLE).to_string(), "286");
+        assert_eq!(part1(&parse(EXAMPLE)), 25);
+        assert_eq!(part2(&parse(EXAMPLE)), 286);
     }
 }

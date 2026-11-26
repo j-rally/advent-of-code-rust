@@ -4,12 +4,13 @@
 //! graph; part 2 is a memoised DFS counting nested bags.
 use rustc_hash::FxHashMap;
 
-struct Rules {
+/// Bag colours interned to indices, with what each bag directly contains.
+pub struct Rules {
     gold: usize,
     contains: Vec<Vec<(usize, usize)>>,
 }
 
-fn read_input(input: &str) -> Rules {
+pub fn parse(input: &str) -> Rules {
     let mut ids: FxHashMap<&str, usize> = FxHashMap::default();
     let mut contains: Vec<Vec<(usize, usize)>> = Vec::new();
     let mut intern = |name, contains: &mut Vec<Vec<(usize, usize)>>| {
@@ -37,13 +38,7 @@ fn read_input(input: &str) -> Rules {
     Rules { gold, contains }
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    let rules = read_input(input);
+pub fn part1(rules: &Rules) -> usize {
     let n = rules.contains.len();
     let mut parents = vec![Vec::new(); n];
     for (outer, inner) in rules.contains.iter().enumerate() {
@@ -78,10 +73,9 @@ fn total(bag: usize, rules: &Rules, memo: &mut [Option<u64>]) -> u64 {
     v
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    let rules = read_input(input);
+pub fn part2(rules: &Rules) -> u64 {
     let mut memo = vec![None; rules.contains.len()];
-    total(rules.gold, &rules, &mut memo)
+    total(rules.gold, rules, &mut memo)
 }
 
 #[cfg(test)]
@@ -110,8 +104,8 @@ dark violet bags contain no other bags.
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "4");
-        assert_eq!(part2(EXAMPLE).to_string(), "32");
-        assert_eq!(part2(EXAMPLE2).to_string(), "126");
+        assert_eq!(part1(&parse(EXAMPLE)), 4);
+        assert_eq!(part2(&parse(EXAMPLE)), 32);
+        assert_eq!(part2(&parse(EXAMPLE2)), 126);
     }
 }

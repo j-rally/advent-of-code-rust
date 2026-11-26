@@ -1,65 +1,49 @@
 //! # Day 11: Space Police
 //!
 //! Drives the IntCode painting robot over a hash map of panels. Part 2 starts on a white
-//! panel and decodes the painted registration identifier with day 8's OCR.
-use crate::year2019::day08::ocr;
-use crate::year2019::intcode::{IntCode, State};
+//! panel and reads the painted registration identifier with the shared OCR.
+use crate::util::ocr::recognize_points;
+use crate::util::point::{ORIGIN, Point, UP};
+use crate::year2019::intcode::{self, IntCode, State};
 use rustc_hash::FxHashMap;
 
-fn paint(input: &str, start: i64) -> FxHashMap<(i64, i64), i64> {
-    let mut vm = IntCode::new(input);
+pub fn parse(input: &str) -> Vec<i64> {
+    intcode::parse(input)
+}
+
+fn paint(code: &[i64], start: i64) -> FxHashMap<Point, i64> {
+    let mut vm = IntCode::from_code(code);
     let mut panels = FxHashMap::default();
-    panels.insert((0, 0), start);
-    let (mut x, mut y, mut dx, mut dy) = (0i64, 0i64, 0i64, -1i64);
+    panels.insert(ORIGIN, start);
+    let (mut position, mut direction) = (ORIGIN, UP);
     loop {
-        vm.input(*panels.get(&(x, y)).unwrap_or(&0));
+        vm.input(*panels.get(&position).unwrap_or(&0));
         let State::Output(color) = vm.run() else {
             return panels;
         };
         let State::Output(turn) = vm.run() else {
             return panels;
         };
-        panels.insert((x, y), color);
-        (dx, dy) = if turn == 0 { (dy, -dx) } else { (-dy, dx) };
-        x += dx;
-        y += dy;
+        panels.insert(position, color);
+        direction = if turn == 0 {
+            direction.counter_clockwise()
+        } else {
+            direction.clockwise()
+        };
+        position += direction;
     }
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(code: &[i64]) -> usize {
+    paint(code, 0).len()
 }
 
-pub fn part1(input: &str) -> usize {
-    paint(input, 0).len()
-}
-
-pub fn part2(input: &str) -> String {
-    let panels = paint(input, 1);
-    let white: Vec<_> = panels
-        .iter()
-        .filter(|&(_, &c)| c == 1)
-        .map(|(&p, _)| p)
-        .collect();
-    let min_x = white.iter().map(|p| p.0).min().unwrap();
-    let min_y = white.iter().map(|p| p.1).min().unwrap();
-    let max_x = white.iter().map(|p| p.0).max().unwrap();
-    // The first glyph may have an empty left column (e.g. 'I'), so try a one pixel shift too.
-    let decode = |shift: i64| {
-        let grid: Vec<Vec<bool>> = (0..6)
-            .map(|dy| {
-                (min_x - shift..=max_x)
-                    .map(|x| panels.get(&(x, min_y + dy)) == Some(&1))
-                    .collect()
-            })
-            .collect();
-        ocr(&grid)
-    };
-    let text = decode(0);
-    if text.contains('?') {
-        decode(1)
-    } else {
-        text
-    }
+pub fn part2(code: &[i64]) -> String {
+    let panels = paint(code, 1);
+    recognize_points(
+        panels
+            .into_iter()
+            .filter(|&(_, c)| c == 1)
+            .map(|(p, _)| (p.x, p.y)),
+    )
 }

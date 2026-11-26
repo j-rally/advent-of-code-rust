@@ -7,7 +7,13 @@ use std::collections::{BTreeMap, BTreeSet};
 
 type Foods<'a> = Vec<(Vec<&'a str>, Vec<&'a str>)>;
 
-fn read_input(input: &str) -> (Foods<'_>, BTreeMap<&str, BTreeSet<&str>>) {
+/// The foods, and each allergen's candidate ingredients.
+pub struct Menu<'a> {
+    foods: Foods<'a>,
+    candidates: BTreeMap<&'a str, BTreeSet<&'a str>>,
+}
+
+pub fn parse(input: &str) -> Menu<'_> {
     let foods: Foods = input
         .lines()
         .map(str::trim)
@@ -34,26 +40,20 @@ fn read_input(input: &str) -> (Foods<'_>, BTreeMap<&str, BTreeSet<&str>>) {
                 .or_insert_with(|| set.clone());
         }
     }
-    (foods, candidates)
+    Menu { foods, candidates }
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    let (foods, candidates) = read_input(input);
-    let unsafe_: BTreeSet<&str> = candidates.values().flatten().copied().collect();
-    foods
+pub fn part1(menu: &Menu<'_>) -> usize {
+    let unsafe_: BTreeSet<&str> = menu.candidates.values().flatten().copied().collect();
+    menu.foods
         .iter()
         .flat_map(|(i, _)| i)
         .filter(|i| !unsafe_.contains(*i))
         .count()
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    let (_, mut candidates) = read_input(input);
+pub fn part2(menu: &Menu<'_>) -> String {
+    let mut candidates = menu.candidates.clone();
     let mut resolved: BTreeMap<&str, &str> = BTreeMap::new();
     while let Some((&allergen, set)) = candidates.iter().find(|(_, s)| s.len() == 1) {
         let ingredient = *set.iter().next().unwrap();
@@ -78,7 +78,7 @@ sqjhc mxmxvkd sbzzf (contains fish)
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "5");
-        assert_eq!(part2(EXAMPLE).to_string(), "mxmxvkd,sqjhc,fvjkl");
+        assert_eq!(part1(&parse(EXAMPLE)), 5);
+        assert_eq!(part2(&parse(EXAMPLE)), "mxmxvkd,sqjhc,fvjkl");
     }
 }

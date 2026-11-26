@@ -2,7 +2,7 @@
 //!
 //! Part 1 checks each number against all pairs in the preceding window. Part 2 uses a
 //! sliding window (all numbers are positive) to find the contiguous range.
-fn read_input(input: &str) -> Vec<u64> {
+pub fn parse(input: &str) -> Vec<u64> {
     input
         .split_ascii_whitespace()
         .map(|s| s.parse().unwrap())
@@ -41,17 +41,12 @@ fn weakness(nums: &[u64], preamble: usize) -> u64 {
     unreachable!()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(nums: &[u64]) -> u64 {
+    invalid(nums, 25)
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    invalid(&read_input(input), 25)
-}
-
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    weakness(&read_input(input), 25)
+pub fn part2(nums: &[u64]) -> u64 {
+    weakness(nums, 25)
 }
 
 #[cfg(test)]
@@ -62,7 +57,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        let nums = read_input(EXAMPLE);
+        let nums = parse(EXAMPLE);
         assert_eq!(invalid(&nums, 5), 127);
         assert_eq!(weakness(&nums, 5), 62);
     }

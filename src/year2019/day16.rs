@@ -3,7 +3,7 @@
 //! Part 1 applies the pattern using prefix sums over runs of equal coefficients.
 //! Part 2's offset lies in the second half, where each digit is just the suffix sum mod 10.
 
-fn digits(input: &str) -> Vec<i32> {
+pub fn parse(input: &str) -> Vec<i32> {
     input.trim().bytes().map(|b| (b - b'0') as i32).collect()
 }
 
@@ -34,25 +34,19 @@ fn first8(signal: &[i32]) -> String {
     signal[..8].iter().map(|d| d.to_string()).collect()
 }
 
-pub fn fft(input: &str, phases: usize) -> String {
-    let mut signal = digits(input);
+fn fft(digits: &[i32], phases: usize) -> String {
+    let mut signal = digits.to_vec();
     for _ in 0..phases {
         signal = phase(&signal);
     }
     first8(&signal)
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(digits: &[i32]) -> String {
+    fft(digits, 100)
 }
 
-pub fn part1(input: &str) -> String {
-    fft(input, 100)
-}
-
-pub fn part2(input: &str) -> String {
-    let base = digits(input);
+pub fn part2(base: &[i32]) -> String {
     let offset = base[..7]
         .iter()
         .fold(0usize, |acc, &d| acc * 10 + d as usize);
@@ -78,10 +72,10 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(fft("12345678", 4), "01029498");
-        assert_eq!(part1("80871224585914546619083218645595"), "24176176");
-        assert_eq!(part1("19617804207202209144916044189917"), "73745418");
-        assert_eq!(part2("03036732577212944063491565474664"), "84462026");
-        assert_eq!(part2("02935109699940807407585447034323"), "78725270");
+        assert_eq!(fft(&parse("12345678"), 4), "01029498");
+        assert_eq!(part1(&parse("80871224585914546619083218645595")), "24176176");
+        assert_eq!(part1(&parse("19617804207202209144916044189917")), "73745418");
+        assert_eq!(part2(&parse("03036732577212944063491565474664")), "84462026");
+        assert_eq!(part2(&parse("02935109699940807407585447034323")), "78725270");
     }
 }

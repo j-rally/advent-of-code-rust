@@ -2,7 +2,8 @@
 //!
 //! Sort the adapters (plus the outlet and device). Part 1 counts the gaps; part 2 is a DP
 //! where each adapter's arrangement count is the sum over predecessors within 3 jolts.
-fn chain(input: &str) -> Vec<u64> {
+/// The sorted joltage chain, including the outlet (0) and the device (max + 3).
+pub fn parse(input: &str) -> Vec<u64> {
     let mut v: Vec<u64> = input
         .split_ascii_whitespace()
         .map(|s| s.parse().unwrap())
@@ -13,13 +14,7 @@ fn chain(input: &str) -> Vec<u64> {
     v
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    let v = chain(input);
+pub fn part1(v: &[u64]) -> u64 {
     let mut diffs = [0u64; 4];
     for w in v.windows(2) {
         diffs[(w[1] - w[0]) as usize] += 1;
@@ -27,8 +22,7 @@ pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
     diffs[1] * diffs[3]
 }
 
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    let v = chain(input);
+pub fn part2(v: &[u64]) -> u64 {
     let mut ways = vec![0u64; v.len()];
     ways[0] = 1;
     for i in 1..v.len() {
@@ -50,9 +44,9 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(SMALL).to_string(), "35");
-        assert_eq!(part1(LARGE).to_string(), "220");
-        assert_eq!(part2(SMALL).to_string(), "8");
-        assert_eq!(part2(LARGE).to_string(), "19208");
+        assert_eq!(part1(&parse(SMALL)), 35);
+        assert_eq!(part1(&parse(LARGE)), 220);
+        assert_eq!(part2(&parse(SMALL)), 8);
+        assert_eq!(part2(&parse(LARGE)), 19208);
     }
 }

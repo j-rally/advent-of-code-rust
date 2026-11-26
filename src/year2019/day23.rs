@@ -2,14 +2,17 @@
 //!
 //! Runs 50 IntCode NICs round-robin, each until it blocks on input, routing packets between
 //! queues. Part 2 adds the NAT, which resends its last packet to 0 whenever the network idles.
-use crate::year2019::intcode::{parse as parse_program, IntCode};
+use crate::year2019::intcode::{self, IntCode};
 use std::collections::VecDeque;
 
-fn network(input: &str, nat: bool) -> i64 {
-    let code = parse_program(input);
+pub fn parse(input: &str) -> Vec<i64> {
+    intcode::parse(input)
+}
+
+fn network(code: &[i64], nat: bool) -> i64 {
     let mut nics: Vec<IntCode> = (0..50)
         .map(|i| {
-            let mut vm = IntCode::from_code(&code);
+            let mut vm = IntCode::from_code(code);
             vm.input(i);
             vm
         })
@@ -44,27 +47,23 @@ fn network(input: &str, nat: bool) -> i64 {
                 }
             }
         }
-        if !active && queues.iter().all(|q| q.is_empty()) {
-            if let Some((x, y)) = nat_packet {
-                if last_sent_y == Some(y) {
-                    return y;
-                }
-                last_sent_y = Some(y);
-                queues[0].push_back((x, y));
+        if !active
+            && queues.iter().all(|q| q.is_empty())
+            && let Some((x, y)) = nat_packet
+        {
+            if last_sent_y == Some(y) {
+                return y;
             }
+            last_sent_y = Some(y);
+            queues[0].push_back((x, y));
         }
     }
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(code: &[i64]) -> i64 {
+    network(code, false)
 }
 
-pub fn part1(input: &str) -> i64 {
-    network(input, false)
-}
-
-pub fn part2(input: &str) -> i64 {
-    network(input, true)
+pub fn part2(code: &[i64]) -> i64 {
+    network(code, true)
 }

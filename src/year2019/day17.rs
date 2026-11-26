@@ -3,79 +3,59 @@
 //! Part 1 finds scaffold intersections in the camera image. Part 2 traces the full path
 //! greedily (turn, then go straight as far as possible) and searches for a split into
 //! three movement functions A/B/C of at most 20 characters each.
-use crate::year2019::intcode::IntCode;
+use crate::util::grid::Grid;
+use crate::util::point::Point;
+use crate::year2019::intcode::{self, IntCode};
 
-fn camera(input: &str) -> Vec<Vec<u8>> {
-    let out = IntCode::new(input).run_all();
+/// The ASCII program and the camera image it draws on start-up.
+pub struct Scaffold {
+    code: Vec<i64>,
+    view: Grid<u8>,
+}
+
+pub fn parse(input: &str) -> Scaffold {
+    let code = intcode::parse(input);
+    let out = IntCode::from_code(&code).run_all();
     let text: String = out.iter().map(|&c| c as u8 as char).collect();
-    text.lines()
-        .filter(|l| !l.is_empty())
-        .map(|l| l.as_bytes().to_vec())
-        .collect()
-}
-
-fn at(grid: &[Vec<u8>], x: i64, y: i64) -> u8 {
-    if x < 0 || y < 0 {
-        return b'.';
+    Scaffold {
+        code,
+        view: Grid::parse(&text),
     }
-    grid.get(y as usize)
-        .and_then(|r| r.get(x as usize))
-        .copied()
-        .unwrap_or(b'.')
 }
 
-pub fn alignment(grid: &[Vec<u8>]) -> i64 {
-    let mut sum = 0;
-    for y in 0..grid.len() as i64 {
-        for x in 0..grid[y as usize].len() as i64 {
-            let all = [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)]
-                .iter()
-                .all(|&(dx, dy)| at(grid, x + dx, y + dy) == b'#');
-            if all {
-                sum += x * y;
-            }
-        }
-    }
-    sum
+fn is_scaffold(grid: &Grid<u8>, p: Point) -> bool {
+    grid.get(p) == Some(&b'#')
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+fn alignment(grid: &Grid<u8>) -> i64 {
+    grid.points()
+        .filter(|&p| is_scaffold(grid, p) && p.neighbors().all(|n| is_scaffold(grid, n)))
+        .map(|p| p.x * p.y)
+        .sum()
 }
 
-pub fn part1(input: &str) -> i64 {
-    alignment(&camera(input))
+pub fn part1(scaffold: &Scaffold) -> i64 {
+    alignment(&scaffold.view)
 }
 
-fn path(grid: &[Vec<u8>]) -> Vec<String> {
-    let (mut x, mut y, mut dx, mut dy) = (0i64, 0i64, 0i64, 0i64);
-    for (j, row) in grid.iter().enumerate() {
-        for (i, &c) in row.iter().enumerate() {
-            let d = match c {
-                b'^' => (0, -1),
-                b'v' => (0, 1),
-                b'<' => (-1, 0),
-                b'>' => (1, 0),
-                _ => continue,
-            };
-            (x, y, dx, dy) = (i as i64, j as i64, d.0, d.1);
-        }
-    }
+fn path(grid: &Grid<u8>) -> Vec<String> {
+    let (mut position, mut direction) = grid
+        .points()
+        .find_map(|p| Point::from_direction(grid[p]).map(|d| (p, d)))
+        .unwrap();
     let mut tokens = Vec::new();
     loop {
-        let (turn, ndx, ndy) = if at(grid, x + dy, y - dx) == b'#' {
-            ('L', dy, -dx)
-        } else if at(grid, x - dy, y + dx) == b'#' {
-            ('R', -dy, dx)
+        let (turn, next) = if is_scaffold(grid, position + direction.counter_clockwise()) {
+            ('L', direction.counter_clockwise())
+        } else if is_scaffold(grid, position + direction.clockwise()) {
+            ('R', direction.clockwise())
         } else {
             return tokens;
         };
-        (dx, dy) = (ndx, ndy);
+        direction = next;
         let mut n = 0;
-        while at(grid, x + dx, y + dy) == b'#' {
-            x += dx;
-            y += dy;
+        while is_scaffold(grid, position + direction) {
+            position += direction;
             n += 1;
         }
         tokens.push(format!("{turn},{n}"));
@@ -122,13 +102,13 @@ fn compress(
     false
 }
 
-pub fn part2(input: &str) -> i64 {
-    let tokens = path(&camera(input));
+pub fn part2(scaffold: &Scaffold) -> i64 {
+    let tokens = path(&scaffold.view);
     let mut funcs = Vec::new();
     let mut main = Vec::new();
     assert!(compress(&tokens, 0, &mut funcs, &mut main));
     funcs.resize(3, vec!["L,0".to_owned()]);
-    let mut vm = IntCode::new(input);
+    let mut vm = IntCode::from_code(&scaffold.code);
     vm.write(0, 2);
     let routine: Vec<String> = main
         .iter()
@@ -148,16 +128,15 @@ mod tests {
 
     #[test]
     fn example() {
-        let grid: Vec<Vec<u8>> = "..#..........
+        let grid = Grid::parse(
+            "..#..........
 ..#..........
 #######...###
 #.#...#...#.#
 #############
 ..#...#...#..
-..#####...^.."
-            .lines()
-            .map(|l| l.as_bytes().to_vec())
-            .collect();
+..#####...^..",
+        );
         assert_eq!(alignment(&grid), 76);
     }
 }

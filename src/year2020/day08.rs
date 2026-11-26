@@ -3,13 +3,13 @@
 //! Run the program until an instruction repeats. Part 2 tries flipping each `jmp`/`nop`
 //! in turn until the program runs off the end.
 #[derive(Clone, Copy)]
-enum Op {
+pub enum Op {
     Acc(i32),
     Jmp(i32),
     Nop(i32),
 }
 
-fn read_input(input: &str) -> Vec<Op> {
+pub fn parse(input: &str) -> Vec<Op> {
     input
         .lines()
         .map(str::trim)
@@ -49,17 +49,12 @@ fn run(prog: &[Op]) -> (bool, i32) {
     }
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(prog: &[Op]) -> i32 {
+    run(prog).1
 }
 
-pub fn part1(input: &str) -> impl std::fmt::Display + use<> {
-    run(&read_input(input)).1
-}
-
-pub fn part2(input: &str) -> impl std::fmt::Display + use<> {
-    let mut prog = read_input(input);
+pub fn part2(prog: &[Op]) -> i32 {
+    let mut prog = prog.to_vec();
     for i in 0..prog.len() {
         let original = prog[i];
         prog[i] = match original {
@@ -85,7 +80,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE).to_string(), "5");
-        assert_eq!(part2(EXAMPLE).to_string(), "8");
+        assert_eq!(part1(&parse(EXAMPLE)), 5);
+        assert_eq!(part2(&parse(EXAMPLE)), 8);
     }
 }

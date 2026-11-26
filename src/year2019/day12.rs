@@ -3,9 +3,10 @@
 //! Simulates the moons directly. The axes are independent, so part 2 finds each axis's
 //! cycle length separately and returns their least common multiple.
 
+/// Positions and velocities of the four moons along one axis.
 type Axis = ([i64; 4], [i64; 4]);
 
-fn read_input(input: &str) -> [Axis; 3] {
+pub fn parse(input: &str) -> [Axis; 3] {
     let mut axes = [([0; 4], [0; 4]); 3];
     for (i, line) in input.lines().filter(|l| !l.trim().is_empty()).enumerate() {
         let nums: Vec<i64> = line
@@ -32,8 +33,8 @@ fn step(axis: &mut Axis) {
     }
 }
 
-pub fn energy(input: &str, steps: usize) -> i64 {
-    let mut axes = read_input(input);
+fn energy(axes: &[Axis; 3], steps: usize) -> i64 {
+    let mut axes = *axes;
     for axis in axes.iter_mut() {
         for _ in 0..steps {
             step(axis);
@@ -48,26 +49,16 @@ pub fn energy(input: &str, steps: usize) -> i64 {
         .sum()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> i64 {
-    energy(input, 1000)
+pub fn part1(axes: &[Axis; 3]) -> i64 {
+    energy(axes, 1000)
 }
 
 fn gcd(a: u64, b: u64) -> u64 {
-    if b == 0 {
-        a
-    } else {
-        gcd(b, a % b)
-    }
+    if b == 0 { a } else { gcd(b, a % b) }
 }
 
-pub fn part2(input: &str) -> u64 {
-    read_input(input)
-        .iter()
+pub fn part2(axes: &[Axis; 3]) -> u64 {
+    axes.iter()
         .map(|&start| {
             // The motion is reversible, so the first repeated state is the initial one.
             let mut axis = start;
@@ -92,9 +83,9 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(energy(A, 10), 179);
-        assert_eq!(energy(B, 100), 1940);
-        assert_eq!(part2(A), 2772);
-        assert_eq!(part2(B), 4686774924);
+        assert_eq!(energy(&parse(A), 10), 179);
+        assert_eq!(energy(&parse(B), 100), 1940);
+        assert_eq!(part2(&parse(A)), 2772);
+        assert_eq!(part2(&parse(B)), 4686774924);
     }
 }
