@@ -10,7 +10,6 @@ pub fn part2(input: &str) -> u32 {
     let tree = Tree::from_input(input);
     let path = tree.distance("YOU", "SAN");
     // subtract 2 because the path includes the start and end node
-    println!("{:?}", path);
     path - 2
 }
 
@@ -77,7 +76,6 @@ impl Tree {
                 stack.push((child, new_path));
             }
         }
-        println!("{:?} {:?}", path_start, path_end);
         // get the last common node
         let root = path_start
             .iter()

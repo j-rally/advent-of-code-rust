@@ -50,7 +50,7 @@ fn get_positions(lines:Vec<Line>)-> (HashSet<Point>, HashMap<Point,u32>){
             let x = x + i * dx / steps;
             let y = y + i * dy / steps;
             positions.insert(Point::new(x, y));
-            costs.insert(Point::new(x, y), cost);
+            costs.entry(Point::new(x, y)).or_insert(cost);
             cost += 1;
         }
     }
