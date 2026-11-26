@@ -107,10 +107,32 @@ impl<T> Grid<T> {
         }
     }
 
+    /// Builds a grid from cells in row order. `cells.len()` must equal `width * height`.
+    pub fn from_cells(width: i64, height: i64, cells: Vec<T>) -> Self {
+        assert_eq!(
+            cells.len() as i64,
+            width * height,
+            "cell count doesn't match size"
+        );
+        Grid {
+            width,
+            height,
+            cells,
+        }
+    }
+
     /// Every position, row by row.
-    pub fn points(&self) -> impl Iterator<Item = Point> + use<T> {
-        let (w, h) = (self.width, self.height);
-        (0..h).flat_map(move |y| (0..w).map(move |x| Point::new(x, y)))
+    pub fn points(&self) -> Points {
+        Points {
+            width: self.width,
+            next: ORIGIN_POINT,
+            end: self.height,
+        }
+    }
+
+    /// Every position with its cell, row by row.
+    pub fn enumerate(&self) -> impl Iterator<Item = (Point, &T)> {
+        self.points().zip(&self.cells)
     }
 
     /// Offset of `p` in [`Grid::cells`], for dense side tables and hot loops. `p` must be inside
@@ -132,6 +154,45 @@ impl<T> Grid<T> {
         Point::new(i as i64 % self.width, i as i64 / self.width)
     }
 }
+
+const ORIGIN_POINT: Point = Point::new(0, 0);
+
+/// Iterator over a grid's positions in row order (see [`Grid::points`]). A plain counter rather
+/// than nested ranges, so it stays fast in hot loops.
+#[derive(Clone, Debug)]
+pub struct Points {
+    width: i64,
+    next: Point,
+    end: i64,
+}
+
+impl Iterator for Points {
+    type Item = Point;
+
+    #[inline]
+    fn next(&mut self) -> Option<Point> {
+        if self.next.y >= self.end || self.width <= 0 {
+            return None;
+        }
+        let p = self.next;
+        self.next.x += 1;
+        if self.next.x == self.width {
+            self.next = Point::new(0, self.next.y + 1);
+        }
+        Some(p)
+    }
+
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        let left = if self.width <= 0 {
+            0
+        } else {
+            ((self.end - self.next.y) * self.width - self.next.x).max(0) as usize
+        };
+        (left, Some(left))
+    }
+}
+
+impl ExactSizeIterator for Points {}
 
 impl<T> Index<Point> for Grid<T> {
     type Output = T;
@@ -179,6 +240,10 @@ mod tests {
         g[RIGHT + DOWN] = b'X';
         assert_eq!(g.to_string(), "#.S\n.X#\n");
         assert_eq!(g.points().count(), 6);
+        assert_eq!(g.points().len(), 6);
+        assert_eq!(g.points().last(), Some(Point::new(2, 1)));
+        assert_eq!(g.enumerate().nth(2), Some((Point::new(2, 0), &b'S')));
+        assert_eq!(Grid::from_cells(2, 1, vec![1, 2])[Point::new(1, 0)], 2);
         assert_eq!(g.same_size_with(false).cells.len(), 6);
         assert_eq!(
             g.map(|&b| b == b'#').cells,
