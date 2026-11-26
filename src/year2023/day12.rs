@@ -1,98 +1,85 @@
+//! # Day 12: Hot Springs
+//!
+//! Memoised recursion over the springs: a `?` branches into `.` and `#`, and a `#` must start a
+//! whole damaged group. Part 2 unfolds each row five times first.
 use cached::proc_macro::cached;
 
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
+/// Each row's springs and damaged group sizes.
+pub fn parse(input: &str) -> Vec<(&str, Vec<usize>)> {
     input
-}
-
-pub fn part1(input: &str) -> usize {
-    let lines = input.lines().collect::<Vec<_>>();
-    lines
-        .iter()
+        .lines()
         .map(|line| {
-            let (row, pattern) = line.split_once(" ").unwrap();
-            let r = row.to_string() + ".";
-            let x = arrangements(
-                r.chars().collect(),
-                pattern
-                    .split(",")
-                    .map(|s| s.parse::<usize>().unwrap())
-                    .collect(),
-            );
-            x
+            let (row, pattern) = line.split_once(' ').unwrap();
+            (row, pattern.split(',').map(|s| s.parse().unwrap()).collect())
         })
-        .sum::<usize>()
+        .collect()
 }
 
+pub fn part1(rows: &[(&str, Vec<usize>)]) -> usize {
+    rows.iter()
+        .map(|(row, groups)| arrangements(format!("{row}.").chars().collect(), groups.clone()))
+        .sum()
+}
+
+pub fn part2(rows: &[(&str, Vec<usize>)]) -> usize {
+    rows.iter()
+        .map(|(row, groups)| {
+            let unfolded = format!("{}.", [*row; 5].join("?"));
+            arrangements(unfolded.chars().collect(), groups.repeat(5))
+        })
+        .sum()
+}
+
+/// `chars` always ends in `.`, so a group can be checked for a following operational spring.
 #[cached]
 fn arrangements(chars: Vec<char>, groups: Vec<usize>) -> usize {
-    let cs = chars.clone();
-    if cs.len() == 0 {
-        return if groups.len() > 0 { 0 } else { 1 };
+    if chars.is_empty() {
+        return if groups.is_empty() { 1 } else { 0 };
     }
-    if cs[0] == '.' {
-        return arrangements(cs[1..].to_vec(), groups);
-    }
-    if cs[0] == '?' {
-        let mut one = cs.clone();
-        one[0] = '.';
-        let mut two = cs.clone();
-        two[0] = '#';
-        return arrangements(one, groups.clone()) + arrangements(two, groups.clone());
-    }
-
-    if cs[0] == '#' {
-        if groups.len() == 0 {
-            return 0;
+    match chars[0] {
+        '.' => arrangements(chars[1..].to_vec(), groups),
+        '?' => {
+            let mut one = chars.clone();
+            one[0] = '.';
+            let mut two = chars;
+            two[0] = '#';
+            arrangements(one, groups.clone()) + arrangements(two, groups)
         }
-        if cs.len() < groups[0] {
-            return 0;
-        }
-        for c in 0..groups[0] {
-            if cs[c] == '.' {
+        '#' => {
+            if groups.is_empty() || chars.len() < groups[0] {
                 return 0;
             }
+            if chars[..groups[0]].contains(&'.') {
+                return 0;
+            }
+            // Group doesn't end in #
+            if chars[groups[0]] == '#' {
+                return 0;
+            }
+            arrangements(chars[(groups[0] + 1)..].to_vec(), groups[1..].to_vec())
         }
-        // Group doesn't end in #
-        if cs[groups[0]] == '#' {
-            return 0;
-        }
-        // are there more groups to process
-        if groups.len() >= 1 {
-            // Move Forward
-            return arrangements(cs[(groups[0] + 1)..].to_vec(), groups[1..].to_vec());
-        }
-        // Match found!
-        return 1;
+        c => panic!("unexpected spring {c:?}"),
     }
-
-    panic!("Parsing issue");
-}
-pub fn part2(input: &str) -> usize {
-    let lines = input.lines();
-    let mut sum = 0;
-    lines.for_each(|line| {
-        let (row, pattern) = line.split_once(" ").unwrap();
-        let mut r = (row.to_string() + "?").repeat(5);
-        let mut p = (pattern.to_string() + ",").repeat(5);
-        r = r[0..r.len() - 1].to_string();
-        r = r + ".";
-        p = p[0..p.len() - 1].to_string();
-        let x = arrangements(
-            r.chars().collect(),
-            p.split(",").map(|s| s.parse::<usize>().unwrap()).collect(),
-        );
-        sum += x;
-    });
-    sum
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    // Test removed - needs example data
+    const EXAMPLE: &str = "???.### 1,1,3
+.??..??...?##. 1,1,3
+?#?#?#?#?#?#?#? 1,3,1,6
+????.#...#... 4,1,1
+????.######..#####. 1,6,5
+?###???????? 3,2,1";
 
-    // Test removed - needs example data
+    #[test]
+    fn test_part1() {
+        assert_eq!(part1(&parse(EXAMPLE)), 21);
+    }
+
+    #[test]
+    fn test_part2() {
+        assert_eq!(part2(&parse(EXAMPLE)), 525152);
+    }
 }

@@ -1,96 +1,90 @@
-use Dir::{Down, Left, Right, Up};
-use itertools::Itertools;
+//! # Day 18: Lavaduct Lagoon
+//!
+//! Trace the trench corners and use the shoelace formula with Pick's theorem: the lagoon holds the
+//! interior points plus the trench itself. Part 2 decodes the plan from the hex colours.
+use crate::util::point::{DOWN, LEFT, Point, RIGHT, UP};
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
+/// Each dig instruction as read for part 1, and as decoded from the colour for part 2.
+pub fn parse(input: &str) -> Vec<[(Point, i64); 2]> {
     input
+        .lines()
+        .map(|l| {
+            let mut parts = l.split_whitespace();
+            let dir = Point::from_direction(parts.next().unwrap().as_bytes()[0]).unwrap();
+            let amount = parts.next().unwrap().parse().unwrap();
+
+            let hex = parts.next().unwrap().trim_matches(['(', ')', '#']);
+            let hex_amount = i64::from_str_radix(&hex[..5], 16).unwrap();
+            let hex_dir = match hex.as_bytes()[5] {
+                b'0' => RIGHT,
+                b'1' => DOWN,
+                b'2' => LEFT,
+                b'3' => UP,
+                _ => panic!("unmapped"),
+            };
+            [(dir, amount), (hex_dir, hex_amount)]
+        })
+        .collect()
 }
 
-pub fn part1(input: &str) -> i64 {
-    let mut positions = Vec::<(i64, i64)>::new();
-    let mut curr = (0, 0);
-    input.lines().for_each(|l| {
-        let pogs = l.split_whitespace().collect::<Vec<_>>();
-        let amount = pogs.get(1).unwrap().parse::<usize>().unwrap();
-        let dir = match pogs.get(0).unwrap() {
-            &"U" => Up,
-            &"D" => Down,
-            &"L" => Left,
-            &"R" => Right,
-            _ => panic!("unmapped"),
-        };
-        for _ in 0..amount {
-            match dir {
-                Left => curr.0 -= 1,
-                Up => curr.1 -= 1,
-                Down => curr.1 += 1,
-                Right => curr.0 += 1,
-            }
-            positions.push(curr.clone())
-        }
-    });
-    positions.reverse();
-    shoelace(&positions) + positions.len() as i64
+pub fn part1(plan: &[[(Point, i64); 2]]) -> i64 {
+    lagoon_size(plan.iter().map(|p| p[0]))
 }
 
-fn shoelace(positions: &Vec<(i64, i64)>) -> i64 {
-    let mut a = 0i64;
-    let mut b = 0i64;
-    for x in 0..positions.len() {
-        a += (positions[x].0 * positions[(x + 1) % positions.len()].1) as i64;
-        b += (positions[x].1 * positions[(x + 1) % positions.len()].0) as i64;
+pub fn part2(plan: &[[(Point, i64); 2]]) -> i64 {
+    lagoon_size(plan.iter().map(|p| p[1]))
+}
+
+fn lagoon_size(steps: impl Iterator<Item = (Point, i64)>) -> i64 {
+    let mut corners = vec![];
+    let mut perimeter = 0;
+    let mut curr = Point::new(0, 0);
+    for (dir, amount) in steps {
+        curr += dir * amount;
+        perimeter += amount;
+        corners.push(curr);
     }
-    return (a - b).abs() / 2 - positions.len() as i64 / 2 + 1;
+    shoelace(&corners, perimeter) + perimeter
 }
 
-#[derive(Debug)]
-enum Dir {
-    Left,
-    Up,
-    Down,
-    Right,
-}
-
-pub fn part2(input: &str) -> i64 {
-    let mut positions = Vec::<(i64, i64)>::new();
-    let mut curr = (0, 0);
-    input.lines().for_each(|l| {
-        let pogs = l.split_whitespace().collect::<Vec<_>>();
-        let hex_chars = pogs.get(2).unwrap().chars();
-        let d_string = hex_chars.clone().rev().nth(1).unwrap();
-        let mut amount = hex_chars.collect::<Vec<_>>();
-        amount.pop();
-        amount.pop();
-        amount.remove(0);
-        amount.remove(0);
-        let amt = amount.iter().map(|s| s.to_string()).join("");
-        let amt_2 = i64::from_str_radix(amt.to_string().as_str(), 16).unwrap();
-
-        let dir = match d_string {
-            '0' => Right,
-            '1' => Down,
-            '2' => Left,
-            '3' => Up,
-            _ => panic!("unmapped"),
-        };
-        for _ in 0..amt_2 {
-            match dir {
-                Left => curr.0 -= 1,
-                Up => curr.1 -= 1,
-                Down => curr.1 += 1,
-                Right => curr.0 += 1,
-            }
-            positions.push(curr.clone())
-        }
-    });
-    shoelace(&positions) + positions.len() as i64
+/// Interior points of the polygon, by Pick's theorem.
+fn shoelace(corners: &[Point], perimeter: i64) -> i64 {
+    let n = corners.len();
+    let twice_area: i64 = (0..n)
+        .map(|i| {
+            let (a, b) = (corners[i], corners[(i + 1) % n]);
+            a.x * b.y - a.y * b.x
+        })
+        .sum();
+    twice_area.abs() / 2 - perimeter / 2 + 1
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    // Test removed - needs example data
+    const EXAMPLE: &str = "R 6 (#70c710)
+D 5 (#0dc571)
+L 2 (#5713f0)
+D 2 (#d2c081)
+R 2 (#59c680)
+D 2 (#411b91)
+L 5 (#8ceee2)
+U 2 (#caa173)
+L 1 (#1b58a2)
+U 2 (#caa171)
+R 2 (#7807d2)
+U 3 (#a77fa3)
+L 2 (#015232)
+U 2 (#7a21e3)";
 
-    // Test removed - needs example data
+    #[test]
+    fn test_part1() {
+        assert_eq!(part1(&parse(EXAMPLE)), 62);
+    }
+
+    #[test]
+    fn test_part2() {
+        assert_eq!(part2(&parse(EXAMPLE)), 952408144115);
+    }
 }

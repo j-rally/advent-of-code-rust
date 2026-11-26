@@ -1,9 +1,13 @@
+//! # Day 22: Sand Slabs
+//!
+//! Drop the bricks lowest first into a map of occupied cubes. Part 1 counts bricks whose every
+//! supported brick has another support; part 2 removes each brick and follows the chain reaction.
 use rustc_hash::{FxHashMap, FxHashSet};
 use std::collections::VecDeque;
 
 type Point3D = (i32, i32, i32);
 
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 struct Brick {
     id: usize,
     start: Point3D,
@@ -17,10 +21,14 @@ impl Brick {
             let nums: Vec<i32> = s.split(',').map(|n| n.parse().unwrap()).collect();
             (nums[0], nums[1], nums[2])
         };
-        Self { id, start: parse(start), end: parse(end) }
+        Self {
+            id,
+            start: parse(start),
+            end: parse(end),
+        }
     }
 
-    // Get all points this brick occupies
+    /// All points this brick occupies.
     fn points(&self) -> Vec<Point3D> {
         let mut pts = Vec::new();
         for x in self.start.0..=self.end.0 {
@@ -33,21 +41,24 @@ impl Brick {
         pts
     }
 
-    // Move brick down by dz units
     fn drop(&mut self, dz: i32) {
         self.start.2 -= dz;
         self.end.2 -= dz;
     }
 }
 
-struct Space {
-    grid: FxHashMap<Point3D, usize>, // Maps point -> brick ID
+/// The bricks after they have all settled.
+pub struct Space {
+    /// Maps each occupied point to its brick ID.
+    grid: FxHashMap<Point3D, usize>,
     bricks: Vec<Brick>,
 }
 
 impl Space {
     fn new(input: &str) -> Self {
-        let bricks: Vec<Brick> = input.lines()
+        let bricks: Vec<Brick> = input
+            .lines()
+            .filter(|l| !l.trim().is_empty())
             .enumerate()
             .map(|(i, line)| Brick::parse(i, line))
             .collect();
@@ -61,22 +72,12 @@ impl Space {
         space
     }
 
-    // Fill grid with brick positions
     fn fill_brick(&mut self, brick: &Brick) {
         for pt in brick.points() {
             self.grid.insert(pt, brick.id);
         }
     }
 
-    // Remove brick from grid
-    fn remove_brick(&mut self, brick_id: usize) {
-        let brick = &self.bricks[brick_id];
-        for pt in brick.points() {
-            self.grid.remove(&pt);
-        }
-    }
-
-    // Settle all bricks by dropping them
     fn settle_all_bricks(&mut self) {
         // Sort by z coordinate (lowest first)
         let mut indices: Vec<usize> = (0..self.bricks.len()).collect();
@@ -94,7 +95,7 @@ impl Space {
                 // Check if any point below is occupied
                 let can_drop = brick.points().iter().all(|&(x, y, z)| {
                     let below = (x, y, z - drop_distance - 1);
-                    !self.grid.contains_key(&below) || self.grid[&below] == idx
+                    self.grid.get(&below).is_none_or(|&id| id == idx)
                 });
 
                 if !can_drop {
@@ -103,7 +104,6 @@ impl Space {
                 drop_distance += 1;
             }
 
-            // Drop the brick
             if drop_distance > 0 {
                 self.bricks[idx].drop(drop_distance);
             }
@@ -112,52 +112,28 @@ impl Space {
         }
     }
 
-    // Get brick IDs that are directly supported by brick_id
-    fn supported_by(&self, brick_id: usize) -> Vec<usize> {
-        let brick = &self.bricks[brick_id];
-        let mut supported = FxHashMap::default();
-
-        for (x, y, z) in brick.points() {
-            let above = (x, y, z + 1);
-            if let Some(&other_id) = self.grid.get(&above) {
-                if other_id != brick_id {
-                    supported.insert(other_id, ());
-                }
-            }
-        }
-
-        supported.into_keys().collect()
+    /// IDs of the bricks resting directly on `brick_id`.
+    fn supported_by(&self, brick_id: usize) -> FxHashSet<usize> {
+        self.bricks[brick_id]
+            .points()
+            .into_iter()
+            .filter_map(|(x, y, z)| self.grid.get(&(x, y, z + 1)).copied())
+            .filter(|&other_id| other_id != brick_id)
+            .collect()
     }
 
-    // Check if removing brick_id would cause others to fall
+    /// Whether removing `brick_id` leaves every brick it supports still supported.
     fn can_disintegrate(&self, brick_id: usize) -> bool {
-        let supported = self.supported_by(brick_id);
-
-        // For each brick we support, check if it has other supports
-        for &other_id in &supported {
-            let other_brick = &self.bricks[other_id];
-            let mut has_other_support = false;
-
-            // Check points below this brick
-            for (x, y, z) in other_brick.points() {
-                let below = (x, y, z - 1);
-                if let Some(&support_id) = self.grid.get(&below) {
-                    if support_id != brick_id && support_id != other_id {
-                        has_other_support = true;
-                        break;
-                    }
-                }
-            }
-
-            if !has_other_support {
-                return false; // This brick relies solely on brick_id
-            }
-        }
-
-        true
+        self.supported_by(brick_id).into_iter().all(|other_id| {
+            self.bricks[other_id].points().into_iter().any(|(x, y, z)| {
+                self.grid
+                    .get(&(x, y, z - 1))
+                    .is_some_and(|&support_id| support_id != brick_id && support_id != other_id)
+            })
+        })
     }
 
-    // Count how many bricks would fall in a chain reaction if brick_id is removed
+    /// How many other bricks fall in a chain reaction if `brick_id` is removed.
     fn count_chain_reaction(&self, brick_id: usize) -> usize {
         let mut fallen = FxHashSet::default();
         fallen.insert(brick_id);
@@ -166,37 +142,19 @@ impl Space {
         queue.push_back(brick_id);
 
         while let Some(current_id) = queue.pop_front() {
-            // Find all bricks supported by current brick
-            let supported = self.supported_by(current_id);
-
-            for &other_id in &supported {
+            for other_id in self.supported_by(current_id) {
                 if fallen.contains(&other_id) {
                     continue;
                 }
 
-                // Check if this brick has any support left
-                let other_brick = &self.bricks[other_id];
-                let mut has_support = false;
+                // A brick keeps its place if it is on the ground or on a brick that hasn't fallen.
+                let has_support = self.bricks[other_id].points().into_iter().any(|(x, y, z)| {
+                    z == 1
+                        || self.grid.get(&(x, y, z - 1)).is_some_and(|&support_id| {
+                            support_id != other_id && !fallen.contains(&support_id)
+                        })
+                });
 
-                for (x, y, z) in other_brick.points() {
-                    if z == 1 {
-                        // This point is on the ground
-                        has_support = true;
-                        break;
-                    }
-
-                    let below = (x, y, z - 1);
-                    if let Some(&support_id) = self.grid.get(&below) {
-                        // There's a brick below this point
-                        if support_id != other_id && !fallen.contains(&support_id) {
-                            // And it hasn't fallen
-                            has_support = true;
-                            break;
-                        }
-                    }
-                }
-
-                // If no support remaining, it falls
                 if !has_support {
                     fallen.insert(other_id);
                     queue.push_back(other_id);
@@ -204,26 +162,21 @@ impl Space {
             }
         }
 
-        fallen.len() - 1 // Subtract 1 to not count the original brick
+        fallen.len() - 1
     }
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn parse(input: &str) -> Space {
+    Space::new(input)
 }
 
-pub fn part1(input: &str) -> usize {
-    let space = Space::new(input);
-
+pub fn part1(space: &Space) -> usize {
     (0..space.bricks.len())
         .filter(|&i| space.can_disintegrate(i))
         .count()
 }
 
-pub fn part2(input: &str) -> usize {
-    let space = Space::new(input);
-
+pub fn part2(space: &Space) -> usize {
     (0..space.bricks.len())
         .map(|i| space.count_chain_reaction(i))
         .sum()
@@ -244,11 +197,11 @@ mod tests {
 
     #[test]
     fn test_part1() {
-        assert_eq!(part1(EXAMPLE), 5);
+        assert_eq!(part1(&parse(EXAMPLE)), 5);
     }
 
     #[test]
     fn test_part2() {
-        assert_eq!(part2(EXAMPLE), 7);
+        assert_eq!(part2(&parse(EXAMPLE)), 7);
     }
 }

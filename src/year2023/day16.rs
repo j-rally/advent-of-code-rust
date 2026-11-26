@@ -1,155 +1,100 @@
-use EnteredFrom::{East, North, South, West};
-use ndarray::{Array2, Axis};
-use std::collections::{HashMap, HashSet, VecDeque};
+//! # Day 16: The Floor Will Be Lava
+//!
+//! Follow every beam with a work stack, remembering which directions already passed through each
+//! tile so loops end. Part 2 tries every edge tile as the entry point.
+use crate::util::grid::Grid;
+use crate::util::point::{DOWN, LEFT, ORTHOGONAL, Point, RIGHT, UP};
 
-fn create_grid(input: &str) -> Array2<char> {
-    let lines = input.lines().collect::<Vec<_>>();
-    let mut grid = Array2::<char>::default((lines.len(), lines[0].len()));
-    for (i, mut row) in grid.axis_iter_mut(Axis(0)).enumerate() {
-        for (j, col) in row.iter_mut().enumerate() {
-            *col = lines[i].chars().nth(j).unwrap();
-        }
-    }
-    grid
+pub fn parse(input: &str) -> Grid<u8> {
+    Grid::parse(input)
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(grid: &Grid<u8>) -> usize {
+    amount_energized(grid, Point::new(0, 0), RIGHT)
 }
 
-pub fn part1(input: &str) -> usize {
-    let grid = create_grid(input);
-    amount_energized(&grid, 0, 0, West)
-}
-
-pub fn part2(input: &str) -> usize {
-    let grid = create_grid(input);
-    let max_x = input.lines().next().unwrap().len();
-    let max_y = input.lines().collect::<Vec<_>>().len();
-    let max1 = (0..max_y)
-        .map(|y| {
-            amount_energized(&grid, 0, y as i32, West).max(amount_energized(
-                &grid,
-                (max_x - 1) as i32,
-                y as i32,
-                East,
-            ))
-        })
+pub fn part2(grid: &Grid<u8>) -> usize {
+    let (w, h) = (grid.width, grid.height);
+    let rows = (0..h).flat_map(|y| {
+        [
+            (Point::new(0, y), RIGHT),
+            (Point::new(w - 1, y), LEFT),
+        ]
+    });
+    let cols = (0..w).flat_map(|x| {
+        [
+            (Point::new(x, 0), DOWN),
+            (Point::new(x, h - 1), UP),
+        ]
+    });
+    rows.chain(cols)
+        .map(|(start, dir)| amount_energized(grid, start, dir))
         .max()
-        .unwrap();
-    let max2 = (0..max_x)
-        .map(|x| {
-            amount_energized(&grid, x as i32, 0, North).max(amount_energized(
-                &grid,
-                x as i32,
-                (max_y - 1) as i32,
-                South,
-            ))
-        })
-        .max()
-        .unwrap();
-    max1.max(max2)
+        .unwrap()
 }
 
-fn amount_energized(grid: &Array2<char>, x: i32, y: i32, d: EnteredFrom) -> usize {
-    let size = grid.rows().into_iter().len() * grid.columns().into_iter().len();
-    let mut seen_count = HashMap::<(i32, i32), usize>::with_capacity(size);
-    let mut queue = VecDeque::<(i32, i32, EnteredFrom)>::with_capacity(size);
-    let mut already_hit = HashSet::<(i32, i32, EnteredFrom)>::with_capacity(size);
-    queue.push_back((x, y, d));
-    while let Some((x, y, dir)) = queue.pop_back() {
-        if y < 0
-            || x < 0
-            || grid.get((y as usize, x as usize)).is_none()
-            || already_hit.contains(&(x, y, dir.clone()))
-        {
+/// Counts the tiles a beam entering at `start`, moving in `dir`, passes through.
+fn amount_energized(grid: &Grid<u8>, start: Point, dir: Point) -> usize {
+    // One bit per direction a beam has already travelled through each tile.
+    let mut seen = grid.same_size_with(0u8);
+    let mut stack = vec![(start, dir)];
+    while let Some((pos, dir)) = stack.pop() {
+        let Some(&tile) = grid.get(pos) else {
+            continue;
+        };
+        let bit = 1 << ORTHOGONAL.iter().position(|&d| d == dir).unwrap();
+        if seen[pos] & bit != 0 {
             continue;
         }
-        already_hit.insert((x, y, dir.clone()));
-        if let Some(seen) = seen_count.get_mut(&(x, y)) {
-            *seen += 1;
-        } else {
-            seen_count.insert((x, y), 1);
-        }
+        seen[pos] |= bit;
 
-        // Check for if none
-        if let Some(c) = grid.get((y as usize, x as usize)) {
-            match c {
-                '.' => {
-                    queue.push_back(match dir {
-                        North => (x, y + 1, dir),
-                        South => (x, y - 1, dir),
-                        East => (x - 1, y, dir),
-                        West => (x + 1, y, dir),
-                    });
-                }
-                '\\' => queue.push_back(match dir {
-                    North => (x + 1, y, West),
-                    South => (x - 1, y, East),
-                    East => (x, y - 1, South),
-                    West => (x, y + 1, North),
-                }),
-                '/' => {
-                    queue.push_back(match dir {
-                        North => (x - 1, y, East),
-                        South => (x + 1, y, West),
-                        East => (x, y + 1, North),
-                        West => (x, y - 1, South),
-                    });
-                }
-                '-' => match dir {
-                    North => {
-                        queue.push_back((x + 1, y, West));
-                        queue.push_back((x - 1, y, East));
-                    }
-                    South => {
-                        queue.push_back((x + 1, y, West));
-                        queue.push_back((x - 1, y, East));
-                    }
-                    East => {
-                        queue.push_back((x - 1, y, dir));
-                    }
-                    West => {
-                        queue.push_back((x + 1, y, dir));
-                    }
-                },
-                '|' => match dir {
-                    North => {
-                        queue.push_back((x, y + 1, dir));
-                    }
-                    South => queue.push_back((x, y - 1, dir)),
-                    East => {
-                        queue.push_back((x, y - 1, South));
-                        queue.push_back((x, y + 1, North));
-                    }
-                    West => {
-                        queue.push_back((x, y - 1, South));
-                        queue.push_back((x, y + 1, North));
-                    }
-                },
-                x => {
-                    panic!("{} Not mapped!!!", x)
-                }
+        match tile {
+            b'.' => stack.push((pos + dir, dir)),
+            b'\\' => {
+                let next = Point::new(dir.y, dir.x);
+                stack.push((pos + next, next));
             }
+            b'/' => {
+                let next = Point::new(-dir.y, -dir.x);
+                stack.push((pos + next, next));
+            }
+            b'-' if dir.y != 0 => {
+                stack.push((pos + LEFT, LEFT));
+                stack.push((pos + RIGHT, RIGHT));
+            }
+            b'|' if dir.x != 0 => {
+                stack.push((pos + UP, UP));
+                stack.push((pos + DOWN, DOWN));
+            }
+            b'-' | b'|' => stack.push((pos + dir, dir)),
+            other => panic!("{} not mapped", other as char),
         }
     }
-    seen_count.len()
-}
-
-#[derive(Debug, Clone, Eq, PartialEq, Hash)]
-enum EnteredFrom {
-    North,
-    South,
-    East,
-    West,
+    seen.cells.iter().filter(|&&bits| bits != 0).count()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    // Test removed - needs example data
+    const EXAMPLE: &str = r".|...\....
+|.-.\.....
+.....|-...
+........|.
+..........
+.........\
+..../.\\..
+.-.-/..|..
+.|....-|.\
+..//.|....";
 
-    // Test removed - needs example data
+    #[test]
+    fn test_part1() {
+        assert_eq!(part1(&parse(EXAMPLE)), 46);
+    }
+
+    #[test]
+    fn test_part2() {
+        assert_eq!(part2(&parse(EXAMPLE)), 51);
+    }
 }

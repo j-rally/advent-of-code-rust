@@ -1,5 +1,9 @@
-#[derive(Debug, Clone, Copy)]
-struct Hailstone {
+//! # Day 24: Never Tell Me The Odds
+//!
+//! Part 1 intersects every pair of 2D paths in floating point. Part 2 narrows each rock velocity
+//! axis using hailstones that share a velocity, then solves for the start position exactly.
+#[derive(Clone, Copy)]
+pub struct Hailstone {
     px: i64,
     py: i64,
     pz: i64,
@@ -8,7 +12,7 @@ struct Hailstone {
     vz: i64,
 }
 
-fn parse_input(input: &str) -> Vec<Hailstone> {
+pub fn parse(input: &str) -> Vec<Hailstone> {
     input
         .lines()
         .filter(|line| !line.trim().is_empty())
@@ -76,17 +80,11 @@ fn check_intersection(h1: &Hailstone, h2: &Hailstone, min: f64, max: f64) -> boo
     x >= min && x <= max && y >= min && y <= max
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(hailstones: &[Hailstone]) -> u32 {
+    part1_with_bounds(hailstones, 200000000000000.0, 400000000000000.0)
 }
 
-pub fn part1(input: &str) -> u32 {
-    part1_with_bounds(input, 200000000000000.0, 400000000000000.0)
-}
-
-fn part1_with_bounds(input: &str, min: f64, max: f64) -> u32 {
-    let hailstones = parse_input(input);
+fn part1_with_bounds(hailstones: &[Hailstone], min: f64, max: f64) -> u32 {
     let mut count = 0;
 
     // Check all pairs of hailstones
@@ -106,8 +104,7 @@ fn part1_with_bounds(input: &str, min: f64, max: f64) -> u32 {
 /// between them, which narrows each axis to a handful of candidates. For each candidate velocity,
 /// work in the rock's frame of reference where every hailstone must pass through the rock's
 /// starting point, and verify that exactly with integer arithmetic.
-pub fn part2(input: &str) -> i64 {
-    let hail = parse_input(input);
+pub fn part2(hail: &[Hailstone]) -> i64 {
     let get = |h: &Hailstone, axis: usize| -> (i128, i128) {
         match axis {
             0 => (h.px as i128, h.vx as i128),
@@ -209,11 +206,11 @@ mod tests {
 
     #[test]
     fn test_part1() {
-        assert_eq!(part1_with_bounds(EXAMPLE, 7.0, 27.0), 2);
+        assert_eq!(part1_with_bounds(&parse(EXAMPLE), 7.0, 27.0), 2);
     }
 
     #[test]
     fn test_part2() {
-        assert_eq!(part2(EXAMPLE), 47);
+        assert_eq!(part2(&parse(EXAMPLE)), 47);
     }
 }
