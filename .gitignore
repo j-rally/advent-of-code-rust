@@ -12,3 +12,6 @@ input
 /.idea/git_toolbox_prj.xml
 /.idea/modules.xml
 /.idea/vcs.xml
+
+# Session cookie for tools (never commit)
+.aoc-session

@@ -1,0 +1,6 @@
+# Daily workflow helpers (see tools/aoc-tool and the README). The tool is its own crate so it
+# still builds while today's solution doesn't compile.
+[alias]
+start = "run --release -q -p aoc-tool -- start"
+today = "run --release -q -p aoc-tool -- today"
+submit = "run --release -q -p aoc-tool -- submit"

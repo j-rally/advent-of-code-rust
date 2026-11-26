@@ -1,0 +1,9 @@
+[package]
+name = "aoc-tool"
+version = "0.1.0"
+edition = "2021"
+description = "Starts, runs and submits Advent of Code puzzles (see the repository README)."
+publish = false
+
+[dependencies]
+ureq = "2"
