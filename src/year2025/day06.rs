@@ -152,7 +152,6 @@ mod tests {
         let columns = parse_input(EXAMPLE);
         assert_eq!(columns.len(), 4);
         for (i, col) in columns.iter().enumerate() {
-            println!("Column {}: {:?} with op {:?}", i, col.numbers, col.operation);
         }
     }
 
@@ -165,11 +164,9 @@ mod tests {
     fn test_part2_debug() {
         let columns = parse_input(EXAMPLE);
         for (i, col) in columns.iter().enumerate() {
-            println!("Column {}: {:?} with op {:?}", i, col.numbers, col.operation);
         }
 
         let result = part2(EXAMPLE);
-        println!("Part 2 result: {}", result);
     }
 
     #[test]

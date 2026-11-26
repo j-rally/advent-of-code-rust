@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
 pub fn part1(input: &str) -> usize {
-    let strings = input.split(",").collect::<Vec<_>>();
-    return strings.iter().fold(0usize, |acc, s| acc + s.hash());
+    let strings = input.trim().split(",").collect::<Vec<_>>();
+    strings.iter().fold(0usize, |acc, s| acc + s.hash())
 }
 
 trait HolidayHash {
@@ -40,7 +40,7 @@ impl Lens {
 }
 
 pub fn part2(input: &str) -> usize {
-    let strings = input.split(",").collect::<Vec<_>>();
+    let strings = input.trim().split(",").collect::<Vec<_>>();
     let mut map = HashMap::<usize, Vec<Lens>>::new();
     strings.iter().for_each(|s| {
         if s.contains("-") {

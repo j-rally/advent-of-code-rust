@@ -23,7 +23,6 @@ pub fn part1(input: &str) -> usize {
 
     // Print the final grid
     for row in &grid {
-        println!("{}", row.iter().collect::<String>());
     }
 
     split_count
@@ -105,7 +104,6 @@ pub fn part2(input: &str) -> usize {
 
     // Print the final grid
     for row in &grid {
-        println!("{}", row.iter().collect::<String>());
     }
 
     bottom_hits

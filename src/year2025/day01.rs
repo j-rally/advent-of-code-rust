@@ -67,7 +67,6 @@ pub fn part1(input: &str) -> usize {
     let mut dial = Dial::new(50);
     for instruction in instructions {
         dial.turn(instruction.direction, instruction.steps);
-        println!("{:?} {:?}", dial.position, instruction.direction);
         if dial.position == 0 {
             times_at_zero += 1;
         }

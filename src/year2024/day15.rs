@@ -75,7 +75,6 @@ impl Solution2 {
 
     fn print(&self) {
         for row in &self.grid {
-            println!("{}", row.iter().collect::<String>());
         }
     }
     fn move_robot(&mut self, dx: i32, dy: i32) {

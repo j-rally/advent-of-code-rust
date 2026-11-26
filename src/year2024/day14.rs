@@ -86,7 +86,6 @@ fn solve(input: &str, part1: bool) -> u32 {
                     }
                     if count >= 6 {
                         for row in &grid {
-                            println!("{}", row.iter().map(|s| s.to_string()).collect::<String>());
                         }
                         return i as u32 + 1;
                     }

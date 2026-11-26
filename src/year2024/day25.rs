@@ -15,15 +15,10 @@ pub fn part1(input: &str) -> u32 {
         }).collect();
     let mut count = 0;
     let needed = grid[0].grid.len() - 2;
-    println!("{:?}", needed);
     grid.iter().filter(|x|x.get_type() == Lock).for_each(|schematic| {
-        println!("{:?}", schematic);
-        println!("{:?}", schematic.get_type());
         let total = schematic.total_per_column();
         grid.iter().filter(|x|x.get_type()== Key).for_each(|schematic2| {
             let total2 = schematic2.total_per_column();
-            println!("{:?}", total);
-            println!("{:?}", total2);
             if total.iter().zip(total2.iter()).all(|(a, b)| a + b <= needed as u32) {
                 count += 1;
             }

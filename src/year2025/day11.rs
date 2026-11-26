@@ -91,29 +91,8 @@ fn count_paths(
     total_paths
 }
 
-fn print_graph(nodes: &[Node]) {
-    println!("\n=== Graph Structure ===");
-    for (i, node) in nodes.iter().enumerate() {
-        if node.outputs.is_empty() {
-            println!("{:3} [{}]", i, node.name);
-        } else {
-            println!("{:3} [{}] ->", i, node.name);
-            for (j, &output_idx) in node.outputs.iter().enumerate() {
-                let is_last = j == node.outputs.len() - 1;
-                let prefix = if is_last { "    └─" } else { "    ├─" };
-                println!("{} {} [{}]", prefix, output_idx, nodes[output_idx].name);
-            }
-        }
-    }
-    println!("=======================\n");
-}
-
 pub fn part1(input: &str) -> usize {
     let nodes = parse_graph(input);
-
-    // Visualize the graph
-    print_graph(&nodes);
-
     // Find "you" and "out" nodes
     let you_idx = nodes.iter().position(|n| n.name == "you").unwrap();
     let out_idx = nodes.iter().position(|n| n.name == "out").unwrap();
