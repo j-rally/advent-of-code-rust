@@ -42,12 +42,21 @@ fn main() {
     let mut duration = Duration::ZERO;
     let (mut stars, mut wrong, mut missing) = (0, 0, 0);
 
-    for Solution { year, day, path, wrapper } in &solutions {
+    for Solution {
+        year,
+        day,
+        path,
+        wrapper,
+    } in &solutions
+    {
         let Ok(data) = read_to_string(path) else {
             missing += 1;
             eprintln!("{BOLD}{RED}{year} Day {day:02}{RESET}");
             eprintln!("    Missing input!");
-            eprintln!("    Place input file in {BOLD}{WHITE}{}{RESET}", path.display());
+            eprintln!(
+                "    Place input file in {BOLD}{WHITE}{}{RESET}",
+                path.display()
+            );
             continue;
         };
         println!("{BOLD}{GREEN}{year} Day {day:02}{RESET}");
@@ -65,7 +74,10 @@ fn main() {
             .map(|s| s.lines().map(|l| l.trim().to_string()).collect())
             .unwrap_or_default();
 
-        for (n, (answer, time)) in [(part1, part1_time), (part2, part2_time)].into_iter().enumerate() {
+        for (n, (answer, time)) in [(part1, part1_time), (part2, part2_time)]
+            .into_iter()
+            .enumerate()
+        {
             let status = match expected.get(n) {
                 _ if !check => String::new(),
                 Some(e) if *e == answer => {
