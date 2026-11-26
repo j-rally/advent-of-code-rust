@@ -1,5 +1,5 @@
-use std::collections::{HashMap, HashSet};
 use crate::util::point::Point;
+use std::collections::{HashMap, HashSet};
 type Move = (char, i64);
 
 pub fn part1(input: &str) -> i64 {
@@ -10,8 +10,7 @@ pub fn part1(input: &str) -> i64 {
     let lines2 = get_lines(moves.1);
     let (pos1, _) = get_positions(lines);
     let (pos2, _) = get_positions(lines2);
-    pos1
-        .intersection(&pos2)
+    pos1.intersection(&pos2)
         .map(|p| origin.manhattan_distance(p))
         .filter(|&d| d > 0)
         .min()
@@ -25,17 +24,13 @@ pub fn part2(input: &str) -> u32 {
     let lines2 = get_lines(moves.1);
     let (pos1, costs1) = get_positions(lines);
     let (pos2, costs2) = get_positions(lines2);
-    pos1
-        .intersection(&pos2)
-        .map(|p| {
-            costs1.get(p).unwrap() + costs2.get(p).unwrap()
-        })
+    pos1.intersection(&pos2)
+        .map(|p| costs1.get(p).unwrap() + costs2.get(p).unwrap())
         .filter(|&d| d > 0)
         .min()
         .unwrap()
-
 }
-fn get_positions(lines:Vec<Line>)-> (HashSet<Point>, HashMap<Point,u32>){
+fn get_positions(lines: Vec<Line>) -> (HashSet<Point>, HashMap<Point, u32>) {
     let mut positions = HashSet::new();
     let mut cost = 0;
     let mut costs = HashMap::new();
@@ -50,7 +45,7 @@ fn get_positions(lines:Vec<Line>)-> (HashSet<Point>, HashMap<Point,u32>){
             let x = x + i * dx / steps;
             let y = y + i * dy / steps;
             positions.insert(Point::new(x, y));
-            costs.insert(Point::new(x, y), cost);
+            costs.entry(Point::new(x, y)).or_insert(cost);
             cost += 1;
         }
     }
@@ -59,10 +54,10 @@ fn get_positions(lines:Vec<Line>)-> (HashSet<Point>, HashMap<Point,u32>){
 
 struct Line(Point, Point);
 
-fn get_lines(moves:Vec<Move>) -> Vec<Line> {
+fn get_lines(moves: Vec<Move>) -> Vec<Line> {
     let mut x = 0;
     let mut y = 0;
-    let mut lines:Vec<Line> = Vec::new();
+    let mut lines: Vec<Line> = Vec::new();
     for (dir, dist) in moves {
         let start = Point::new(x, y);
         match dir {
@@ -80,23 +75,26 @@ fn get_lines(moves:Vec<Move>) -> Vec<Line> {
 
 fn get_moves(input: &str) -> (Vec<Move>, Vec<Move>) {
     let mut lines = input.lines();
-    (lines
-        .next().unwrap()
-        .split(',')
-        .map(|m| {
-            let dir = m.chars().next().unwrap();
-            let dist = m[1..].parse().unwrap();
-            (dir, dist)
-        })
-        .collect()
-        ,
+    (
         lines
-         .next().unwrap()
-         .split(',')
-         .map(|m| {
-             let dir = m.chars().next().unwrap();
-             let dist = m[1..].parse().unwrap();
-             (dir, dist)
-         })
-         .collect())
+            .next()
+            .unwrap()
+            .split(',')
+            .map(|m| {
+                let dir = m.chars().next().unwrap();
+                let dist = m[1..].parse().unwrap();
+                (dir, dist)
+            })
+            .collect(),
+        lines
+            .next()
+            .unwrap()
+            .split(',')
+            .map(|m| {
+                let dir = m.chars().next().unwrap();
+                let dist = m[1..].parse().unwrap();
+                (dir, dist)
+            })
+            .collect(),
+    )
 }
