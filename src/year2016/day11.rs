@@ -7,7 +7,8 @@
 use regex::Regex;
 use rustc_hash::FxHashSet;
 
-fn read_input(input: &str) -> Vec<(u8, u8)> {
+/// The starting `(generator floor, microchip floor)` of each element.
+pub fn parse(input: &str) -> Vec<(u8, u8)> {
     let r#gen = Regex::new(r"(\w+) generator").unwrap();
     let chip = Regex::new(r"(\w+)-compatible microchip").unwrap();
     let mut names: Vec<String> = Vec::new();
@@ -32,6 +33,16 @@ fn read_input(input: &str) -> Vec<(u8, u8)> {
     pairs
 }
 
+pub fn part1(pairs: &[(u8, u8)]) -> usize {
+    solve(pairs.to_vec())
+}
+
+pub fn part2(pairs: &[(u8, u8)]) -> usize {
+    let mut pairs = pairs.to_vec();
+    pairs.extend([(0, 0), (0, 0)]);
+    solve(pairs)
+}
+
 fn encode(elev: u8, pairs: &mut [(u8, u8)]) -> u32 {
     pairs.sort_unstable();
     pairs.iter().fold(elev as u32, |acc, &(g, c)| {
@@ -45,6 +56,7 @@ fn valid(pairs: &[(u8, u8)]) -> bool {
         .all(|&(g, c)| g == c || !pairs.iter().any(|&(g2, _)| g2 == c))
 }
 
+/// Fewest elevator moves to bring everything to the top floor.
 fn solve(start: Vec<(u8, u8)>) -> usize {
     let mut pairs = start;
     let mut seen = FxHashSet::default();
@@ -100,22 +112,7 @@ fn solve(start: Vec<(u8, u8)>) -> usize {
         frontier = next;
         steps += 1;
     }
-    unreachable!()
-}
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> usize {
-    solve(read_input(input))
-}
-
-pub fn part2(input: &str) -> usize {
-    let mut pairs = read_input(input);
-    pairs.extend([(0, 0), (0, 0)]);
-    solve(pairs)
+    unreachable!("the top floor cannot be reached")
 }
 
 #[cfg(test)]
@@ -128,6 +125,6 @@ mod tests {
                   The second floor contains a hydrogen generator.\n\
                   The third floor contains a lithium generator.\n\
                   The fourth floor contains nothing relevant.\n";
-        assert_eq!(part1(ex), 11);
+        assert_eq!(part1(&parse(ex)), 11);
     }
 }

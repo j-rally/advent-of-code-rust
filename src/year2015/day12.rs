@@ -5,22 +5,23 @@
 
 use crate::util::parse::*;
 
-/// Passes the raw input through; each part parses what it needs.
+/// Kept as text: part 1 only scans for numbers, part 2 walks the JSON structure.
 pub fn parse(input: &str) -> &str {
-    input
+    input.trim()
 }
 
-pub fn part1(input: &str) -> i64 {
-    input.iter_signed::<i64>().sum()
+pub fn part1(json: &str) -> i64 {
+    json.iter_signed::<i64>().sum()
 }
 
-pub fn part2(input: &str) -> i64 {
+pub fn part2(json: &str) -> i64 {
     let mut i = 0;
-    read_input(input.trim().as_bytes(), &mut i).0
+    sum_value(json.as_bytes(), &mut i).0
 }
 
-/// Returns the sum of numbers in the value at `i` and whether it is the string `"red"`.
-fn read_input(b: &[u8], i: &mut usize) -> (i64, bool) {
+/// Sums the numbers in the JSON value starting at `i` (skipping objects with a `"red"` value),
+/// advancing `i` past it. Also returns whether the value is the string `"red"`.
+fn sum_value(b: &[u8], i: &mut usize) -> (i64, bool) {
     match b[*i] {
         b'{' | b'[' => {
             let object = b[*i] == b'{';
@@ -28,10 +29,10 @@ fn read_input(b: &[u8], i: &mut usize) -> (i64, bool) {
             *i += 1;
             while b[*i] != b'}' && b[*i] != b']' {
                 if object {
-                    read_input(b, i); // key
+                    sum_value(b, i); // key
                     *i += 1; // ':'
                 }
-                let (s, r) = read_input(b, i);
+                let (s, r) = sum_value(b, i);
                 sum += s;
                 red |= object && r;
                 if b[*i] == b',' {
@@ -68,13 +69,13 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1("[1,2,3]"), 6);
-        assert_eq!(part1("{\"a\":2,\"b\":4}"), 6);
-        assert_eq!(part1("{\"a\":{\"b\":4},\"c\":-1}"), 3);
-        assert_eq!(part1("{\"a\":[-1,1]}"), 0);
-        assert_eq!(part2("[1,2,3]"), 6);
-        assert_eq!(part2("[1,{\"c\":\"red\",\"b\":2},3]"), 4);
-        assert_eq!(part2("{\"d\":\"red\",\"e\":[1,2,3,4],\"f\":5}"), 0);
-        assert_eq!(part2("[1,\"red\",5]"), 6);
+        assert_eq!(part1(parse("[1,2,3]")), 6);
+        assert_eq!(part1(parse("{\"a\":2,\"b\":4}")), 6);
+        assert_eq!(part1(parse("{\"a\":{\"b\":4},\"c\":-1}")), 3);
+        assert_eq!(part1(parse("{\"a\":[-1,1]}")), 0);
+        assert_eq!(part2(parse("[1,2,3]")), 6);
+        assert_eq!(part2(parse("[1,{\"c\":\"red\",\"b\":2},3]")), 4);
+        assert_eq!(part2(parse("{\"d\":\"red\",\"e\":[1,2,3,4],\"f\":5}")), 0);
+        assert_eq!(part2(parse("[1,\"red\",5]")), 6);
     }
 }

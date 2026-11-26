@@ -3,7 +3,8 @@
 //! Count letter frequencies per column; part 1 takes the most common letter
 //! and part 2 the least common.
 
-fn counts(input: &str) -> Vec<[u32; 26]> {
+/// Letter frequencies for each column of the messages.
+pub fn parse(input: &str) -> Vec<[u32; 26]> {
     let mut cols: Vec<[u32; 26]> = Vec::new();
     for line in input.lines().map(str::trim).filter(|l| !l.is_empty()) {
         if cols.is_empty() {
@@ -16,8 +17,17 @@ fn counts(input: &str) -> Vec<[u32; 26]> {
     cols
 }
 
-fn decode(input: &str, most: bool) -> String {
-    counts(input)
+pub fn part1(counts: &[[u32; 26]]) -> String {
+    decode(counts, true)
+}
+
+pub fn part2(counts: &[[u32; 26]]) -> String {
+    decode(counts, false)
+}
+
+/// Picks the most (or least) common letter that appears in each column.
+fn decode(counts: &[[u32; 26]], most: bool) -> String {
+    counts
         .iter()
         .map(|c| {
             let i = (0..26)
@@ -29,19 +39,6 @@ fn decode(input: &str, most: bool) -> String {
         .collect()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> String {
-    decode(input, true)
-}
-
-pub fn part2(input: &str) -> String {
-    decode(input, false)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -50,7 +47,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EX), "easter");
-        assert_eq!(part2(EX), "advent");
+        assert_eq!(part1(&parse(EX)), "easter");
+        assert_eq!(part2(&parse(EX)), "advent");
     }
 }

@@ -5,19 +5,35 @@
 
 use rustc_hash::FxHashMap;
 
-struct Circuit<'a> {
-    wires: FxHashMap<&'a str, Vec<&'a str>>,
+/// Each wire's driving expression, split into tokens.
+type Wires<'a> = FxHashMap<&'a str, Vec<&'a str>>;
+
+pub fn parse(input: &str) -> Wires<'_> {
+    input
+        .lines()
+        .filter_map(|line| line.split_once(" -> "))
+        .map(|(expr, target)| (target.trim(), expr.split_whitespace().collect()))
+        .collect()
+}
+
+pub fn part1(wires: &Wires<'_>) -> u16 {
+    Circuit::new(wires).signal("a")
+}
+
+pub fn part2(wires: &Wires<'_>) -> u16 {
+    let a = part1(wires);
+    let mut circuit = Circuit::new(wires);
+    circuit.cache.insert("b", a);
+    circuit.signal("a")
+}
+
+struct Circuit<'a, 'w> {
+    wires: &'w Wires<'a>,
     cache: FxHashMap<&'a str, u16>,
 }
 
-impl<'a> Circuit<'a> {
-    fn new(input: &'a str) -> Self {
-        let mut wires = FxHashMap::default();
-        for line in input.lines() {
-            if let Some((expr, target)) = line.split_once(" -> ") {
-                wires.insert(target.trim(), expr.split_whitespace().collect());
-            }
-        }
+impl<'a, 'w> Circuit<'a, 'w> {
+    fn new(wires: &'w Wires<'a>) -> Self {
         Circuit {
             wires,
             cache: FxHashMap::default(),
@@ -32,8 +48,8 @@ impl<'a> Circuit<'a> {
         if let Some(&v) = self.cache.get(wire) {
             return v;
         }
-        let expr = self.wires[wire].clone();
-        let v = match expr.as_slice() {
+        let expr: &'w [&'a str] = &self.wires[wire];
+        let v = match *expr {
             [a] => self.value(a),
             ["NOT", a] => !self.value(a),
             [a, "AND", b] => self.value(a) & self.value(b),
@@ -47,22 +63,6 @@ impl<'a> Circuit<'a> {
     }
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> u16 {
-    Circuit::new(input).signal("a")
-}
-
-pub fn part2(input: &str) -> u16 {
-    let a = part1(input);
-    let mut circuit = Circuit::new(input);
-    circuit.cache.insert("b", a);
-    circuit.signal("a")
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -71,7 +71,8 @@ mod tests {
 
     #[test]
     fn example() {
-        let mut c = Circuit::new(EXAMPLE);
+        let wires = parse(EXAMPLE);
+        let mut c = Circuit::new(&wires);
         let expected = [
             ("d", 72),
             ("e", 507),

@@ -7,7 +7,7 @@
 
 use itertools::Itertools;
 
-enum Op {
+pub enum Op {
     SwapPos(usize, usize),
     SwapLetter(u8, u8),
     RotLeft(usize),
@@ -17,7 +17,7 @@ enum Op {
     Move(usize, usize),
 }
 
-fn read_input(input: &str) -> Vec<Op> {
+pub fn parse(input: &str) -> Vec<Op> {
     input
         .lines()
         .map(str::trim)
@@ -38,6 +38,21 @@ fn read_input(input: &str) -> Vec<Op> {
             }
         })
         .collect()
+}
+
+pub fn part1(ops: &[Op]) -> String {
+    String::from_utf8(scramble(ops, b"abcdefgh")).unwrap()
+}
+
+pub fn part2(ops: &[Op]) -> String {
+    let target = b"fbgdceah";
+    b"abcdefgh"
+        .iter()
+        .copied()
+        .permutations(8)
+        .find(|p| scramble(ops, p) == target)
+        .map(|p| String::from_utf8(p).unwrap())
+        .unwrap()
 }
 
 fn scramble(ops: &[Op], start: &[u8]) -> Vec<u8> {
@@ -67,27 +82,6 @@ fn scramble(ops: &[Op], start: &[u8]) -> Vec<u8> {
     s
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> String {
-    String::from_utf8(scramble(&read_input(input), b"abcdefgh")).unwrap()
-}
-
-pub fn part2(input: &str) -> String {
-    let ops = read_input(input);
-    let target = b"fbgdceah";
-    b"abcdefgh"
-        .iter()
-        .copied()
-        .permutations(8)
-        .find(|p| scramble(&ops, p) == target)
-        .map(|p| String::from_utf8(p).unwrap())
-        .unwrap()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -96,15 +90,15 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(scramble(&read_input(EX), b"abcde"), b"decab");
+        assert_eq!(scramble(&parse(EX), b"abcde"), b"decab");
     }
 
     #[test]
     fn roundtrip() {
         let input = std::fs::read_to_string("input/year2016/day21.txt").unwrap_or_default();
         if !input.is_empty() {
-            let ops = read_input(&input);
-            let un = part2(&input);
+            let ops = parse(&input);
+            let un = part2(&ops);
             assert_eq!(scramble(&ops, un.as_bytes()), b"fbgdceah");
         }
     }

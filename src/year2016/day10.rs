@@ -11,8 +11,14 @@ enum Dest {
     Output(u32),
 }
 
-fn simulate(input: &str, want: (u32, u32)) -> (u32, FxHashMap<u32, u32>) {
-    let mut rules: FxHashMap<u32, (Dest, Dest)> = FxHashMap::default();
+/// Where each bot sends its low and high chips, and the chips each bot starts with.
+pub struct Factory {
+    rules: FxHashMap<u32, (Dest, Dest)>,
+    bots: FxHashMap<u32, Vec<u32>>,
+}
+
+pub fn parse(input: &str) -> Factory {
+    let mut rules = FxHashMap::default();
     let mut bots: FxHashMap<u32, Vec<u32>> = FxHashMap::default();
     let dest = |kind: &str, n: &str| {
         let n = n.parse().unwrap();
@@ -35,6 +41,22 @@ fn simulate(input: &str, want: (u32, u32)) -> (u32, FxHashMap<u32, u32>) {
             );
         }
     }
+    Factory { rules, bots }
+}
+
+pub fn part1(factory: &Factory) -> u32 {
+    simulate(factory, (61, 17)).0
+}
+
+pub fn part2(factory: &Factory) -> u32 {
+    let out = simulate(factory, (61, 17)).1;
+    out[&0] * out[&1] * out[&2]
+}
+
+/// Runs the factory to completion. Returns the bot that compared the `want` chips and the
+/// contents of every output bin.
+fn simulate(factory: &Factory, want: (u32, u32)) -> (u32, FxHashMap<u32, u32>) {
+    let mut bots = factory.bots.clone();
     let want = (want.0.min(want.1), want.0.max(want.1));
     let mut outputs = FxHashMap::default();
     let mut comparer = u32::MAX;
@@ -49,7 +71,7 @@ fn simulate(input: &str, want: (u32, u32)) -> (u32, FxHashMap<u32, u32>) {
         if (lo, hi) == want {
             comparer = bot;
         }
-        let (dl, dh) = rules[&bot];
+        let (dl, dh) = factory.rules[&bot];
         for (d, v) in [(dl, lo), (dh, hi)] {
             match d {
                 Dest::Output(o) => {
@@ -68,20 +90,6 @@ fn simulate(input: &str, want: (u32, u32)) -> (u32, FxHashMap<u32, u32>) {
     (comparer, outputs)
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> u32 {
-    simulate(input, (61, 17)).0
-}
-
-pub fn part2(input: &str) -> u32 {
-    let out = simulate(input, (61, 17)).1;
-    out[&0] * out[&1] * out[&2]
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -90,7 +98,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        let (bot, out) = simulate(EX, (5, 2));
+        let (bot, out) = simulate(&parse(EX), (5, 2));
         assert_eq!(bot, 2);
         assert_eq!((out[&0], out[&1], out[&2]), (5, 2, 3));
     }

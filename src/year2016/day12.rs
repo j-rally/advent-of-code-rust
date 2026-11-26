@@ -4,13 +4,13 @@
 //! addition and multiplication loops are recognised and executed in one step.
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub(crate) enum Arg {
+pub enum Arg {
     Reg(usize),
     Val(i64),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub(crate) enum Ins {
+pub enum Ins {
     Cpy(Arg, Arg),
     Inc(Arg),
     Dec(Arg),
@@ -22,14 +22,8 @@ pub(crate) enum Ins {
 use Arg::*;
 use Ins::*;
 
-fn arg(s: &str) -> Arg {
-    match s.as_bytes()[0] {
-        b @ b'a'..=b'd' => Reg((b - b'a') as usize),
-        _ => Val(s.parse().unwrap()),
-    }
-}
-
-pub(crate) fn read_input(input: &str) -> Vec<Ins> {
+/// Parses an assembunny program; days 23 and 25 use this too.
+pub fn parse(input: &str) -> Vec<Ins> {
     input
         .lines()
         .map(str::trim)
@@ -47,6 +41,27 @@ pub(crate) fn read_input(input: &str) -> Vec<Ins> {
             }
         })
         .collect()
+}
+
+pub fn part1(prog: &[Ins]) -> i64 {
+    execute(prog, [0, 0, 0, 0])
+}
+
+pub fn part2(prog: &[Ins]) -> i64 {
+    execute(prog, [0, 0, 1, 0])
+}
+
+fn arg(s: &str) -> Arg {
+    match s.as_bytes()[0] {
+        b @ b'a'..=b'd' => Reg((b - b'a') as usize),
+        _ => Val(s.parse().unwrap()),
+    }
+}
+
+/// Runs a copy of `prog` from the given registers to completion and returns register `a`.
+pub(crate) fn execute(prog: &[Ins], mut regs: [i64; 4]) -> i64 {
+    run(&mut prog.to_vec(), &mut regs, |_| true);
+    regs[0]
 }
 
 /// Runs the program until it halts or `out` returns `false`.
@@ -87,13 +102,15 @@ pub(crate) fn run(prog: &mut [Ins], regs: &mut [i64; 4], mut out: impl FnMut(i64
                 (Inc(Reg(a)), Dec(Reg(c2))) | (Dec(Reg(c2)), Inc(Reg(a))) => Some((a, c2)),
                 _ => None,
             };
-            if let Some((a, c2)) = pair {
-                if c == c2 && a != c && regs[c] > 0 {
-                    regs[a] += regs[c];
-                    regs[c] = 0;
-                    pc += 3;
-                    continue;
-                }
+            if let Some((a, c2)) = pair
+                && c == c2
+                && a != c
+                && regs[c] > 0
+            {
+                regs[a] += regs[c];
+                regs[c] = 0;
+                pc += 3;
+                continue;
             }
         }
         match prog[p] {
@@ -118,36 +135,12 @@ pub(crate) fn run(prog: &mut [Ins], regs: &mut [i64; 4], mut out: impl FnMut(i64
                     };
                 }
             }
-            Out(x) => {
-                if !out(val(regs, x)) {
-                    return;
-                }
-            }
+            Out(x) if !out(val(regs, x)) => return,
             // Invalid instructions created by `tgl` are skipped.
             _ => {}
         }
         pc += 1;
     }
-}
-
-fn execute(input: &str, c: i64) -> i64 {
-    let mut prog = read_input(input);
-    let mut regs = [0, 0, c, 0];
-    run(&mut prog, &mut regs, |_| true);
-    regs[0]
-}
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> i64 {
-    execute(input, 0)
-}
-
-pub fn part2(input: &str) -> i64 {
-    execute(input, 1)
 }
 
 #[cfg(test)]
@@ -157,6 +150,6 @@ mod tests {
     #[test]
     fn examples() {
         let ex = "cpy 41 a\ninc a\ninc a\ndec a\njnz a 2\ndec a\n";
-        assert_eq!(part1(ex), 42);
+        assert_eq!(part1(&parse(ex)), 42);
     }
 }

@@ -6,7 +6,8 @@
 use itertools::Itertools;
 use rustc_hash::FxHashMap;
 
-fn read_input(input: &str) -> Vec<Vec<i32>> {
+/// Symmetric matrix of the combined happiness change for each pair of neighbours.
+pub fn parse(input: &str) -> Vec<Vec<i32>> {
     let mut ids: FxHashMap<&str, usize> = FxHashMap::default();
     let mut pairs = Vec::new();
     for line in input.lines() {
@@ -30,6 +31,20 @@ fn read_input(input: &str) -> Vec<Vec<i32>> {
     m
 }
 
+pub fn part1(m: &[Vec<i32>]) -> i32 {
+    best(m)
+}
+
+pub fn part2(m: &[Vec<i32>]) -> i32 {
+    let mut m = m.to_vec();
+    for row in &mut m {
+        row.push(0);
+    }
+    m.push(vec![0; m.len() + 1]);
+    best(&m)
+}
+
+/// Best total happiness over all circular seatings.
 fn best(m: &[Vec<i32>]) -> i32 {
     let n = m.len();
     (1..n)
@@ -41,24 +56,6 @@ fn best(m: &[Vec<i32>]) -> i32 {
         })
         .max()
         .unwrap()
-}
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> i32 {
-    best(&read_input(input))
-}
-
-pub fn part2(input: &str) -> i32 {
-    let mut m = read_input(input);
-    for row in &mut m {
-        row.push(0);
-    }
-    m.push(vec![0; m.len() + 1]);
-    best(&m)
 }
 
 #[cfg(test)]
@@ -82,6 +79,6 @@ David would gain 41 happiness units by sitting next to Carol.
 
     #[test]
     fn example() {
-        assert_eq!(part1(EXAMPLE), 330);
+        assert_eq!(part1(&parse(EXAMPLE)), 330);
     }
 }

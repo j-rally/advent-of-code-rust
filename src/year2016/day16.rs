@@ -4,8 +4,21 @@
 //! each checksum digit covers a chunk whose size is the largest power of two
 //! dividing the disk length, and is `1` exactly when that chunk has even parity.
 
-fn checksum(seed: &str, len: usize) -> String {
-    let mut data: Vec<bool> = seed.trim().bytes().map(|b| b == b'1').collect();
+/// The initial state as bits.
+pub fn parse(input: &str) -> Vec<bool> {
+    input.trim().bytes().map(|b| b == b'1').collect()
+}
+
+pub fn part1(seed: &[bool]) -> String {
+    checksum(seed, 272)
+}
+
+pub fn part2(seed: &[bool]) -> String {
+    checksum(seed, 35651584)
+}
+
+fn checksum(seed: &[bool], len: usize) -> String {
+    let mut data = seed.to_vec();
     while data.len() < len {
         let tail: Vec<bool> = data.iter().rev().map(|&b| !b).collect();
         data.push(false);
@@ -24,26 +37,13 @@ fn checksum(seed: &str, len: usize) -> String {
         .collect()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> String {
-    checksum(input, 272)
-}
-
-pub fn part2(input: &str) -> String {
-    checksum(input, 35651584)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn examples() {
-        assert_eq!(checksum("110010110100", 12), "100");
-        assert_eq!(checksum("10000", 20), "01100");
+        assert_eq!(checksum(&parse("110010110100"), 12), "100");
+        assert_eq!(checksum(&parse("10000"), 20), "01100");
     }
 }

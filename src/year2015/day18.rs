@@ -1,31 +1,52 @@
 //! # Day 18: Like a GIF For Your Yard
 //!
-//! Game of Life on a grid padded with a dead border so neighbour lookups need
-//! no bounds checks. Part 2 forces the four corners on after every step.
+//! Game of Life on a flat array padded with a dead border so neighbour lookups
+//! need no bounds checks. Part 2 forces the four corners on after every step.
 
-struct Grid {
+use crate::util::grid::Grid;
+
+/// A square light grid with a one-cell dead border; cells are 0 or 1.
+#[derive(Clone)]
+pub struct Lights {
     size: usize,
     cells: Vec<u8>,
 }
 
-impl Grid {
-    fn parse(input: &str) -> Self {
-        let lines: Vec<&[u8]> = input
-            .lines()
-            .map(|l| l.trim().as_bytes())
-            .filter(|l| !l.is_empty())
-            .collect();
-        let size = lines.len();
-        let w = size + 2;
-        let mut cells = vec![0; w * w];
-        for (y, line) in lines.iter().enumerate() {
-            for (x, &c) in line.iter().enumerate() {
-                cells[(y + 1) * w + x + 1] = (c == b'#') as u8;
-            }
-        }
-        Grid { size, cells }
+pub fn parse(input: &str) -> Lights {
+    let grid = Grid::parse(input);
+    let size = grid.height as usize;
+    let w = size + 2;
+    let mut cells = vec![0; w * w];
+    for p in grid.points() {
+        cells[(p.y as usize + 1) * w + p.x as usize + 1] = (grid[p] == b'#') as u8;
     }
+    Lights { size, cells }
+}
 
+pub fn part1(lights: &Lights) -> usize {
+    animate(lights, 100, false)
+}
+
+pub fn part2(lights: &Lights) -> usize {
+    animate(lights, 100, true)
+}
+
+/// Number of lights on after `steps` generations, optionally with the corners stuck on.
+fn animate(lights: &Lights, steps: usize, stuck: bool) -> usize {
+    let mut lights = lights.clone();
+    if stuck {
+        lights.light_corners();
+    }
+    for _ in 0..steps {
+        lights.step();
+        if stuck {
+            lights.light_corners();
+        }
+    }
+    lights.count()
+}
+
+impl Lights {
     fn step(&mut self) {
         let w = self.size + 2;
         let mut next = vec![0; w * w];
@@ -59,33 +80,6 @@ impl Grid {
     }
 }
 
-fn animate(input: &str, steps: usize, stuck: bool) -> usize {
-    let mut grid = Grid::parse(input);
-    if stuck {
-        grid.light_corners();
-    }
-    for _ in 0..steps {
-        grid.step();
-        if stuck {
-            grid.light_corners();
-        }
-    }
-    grid.count()
-}
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> usize {
-    animate(input, 100, false)
-}
-
-pub fn part2(input: &str) -> usize {
-    animate(input, 100, true)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -94,7 +88,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(animate(EXAMPLE, 4, false), 4);
-        assert_eq!(animate(EXAMPLE, 5, true), 17);
+        assert_eq!(animate(&parse(EXAMPLE), 4, false), 4);
+        assert_eq!(animate(&parse(EXAMPLE), 5, true), 17);
     }
 }

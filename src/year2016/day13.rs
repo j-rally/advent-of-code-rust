@@ -3,52 +3,55 @@
 //! Plain BFS over the implicit maze; walls are computed on the fly from the
 //! favourite number's bit-count formula.
 
+use crate::util::point::Point;
+use rustc_hash::FxHashMap;
 use std::collections::VecDeque;
 
-use rustc_hash::FxHashMap;
+const START: Point = Point::new(1, 1);
 
-fn open(fav: i64, x: i64, y: i64) -> bool {
+/// The office designer's favourite number.
+pub fn parse(input: &str) -> i64 {
+    input.trim().parse().unwrap()
+}
+
+pub fn part1(&fav: &i64) -> usize {
+    shortest(fav, Point::new(31, 39))
+}
+
+pub fn part2(&fav: &i64) -> usize {
+    bfs(fav, 50, Point::new(-1, -1)).len()
+}
+
+fn open(fav: i64, Point { x, y }: Point) -> bool {
     x >= 0 && y >= 0 && (x * x + 3 * x + 2 * x * y + y + y * y + fav).count_ones() % 2 == 0
 }
 
-/// Distances from (1,1) to every cell reachable within `limit` steps.
-fn bfs(fav: i64, limit: usize, target: (i64, i64)) -> FxHashMap<(i64, i64), usize> {
+/// Distances from the start to every cell reachable within `limit` steps, stopping early once
+/// `target` is reached.
+fn bfs(fav: i64, limit: usize, target: Point) -> FxHashMap<Point, usize> {
     let mut dist = FxHashMap::default();
-    dist.insert((1, 1), 0);
-    let mut queue = VecDeque::from([(1i64, 1i64)]);
-    while let Some((x, y)) = queue.pop_front() {
-        let d = dist[&(x, y)];
-        if d == limit || (x, y) == target {
-            if (x, y) == target {
-                break;
-            }
+    dist.insert(START, 0);
+    let mut queue = VecDeque::from([START]);
+    while let Some(p) = queue.pop_front() {
+        if p == target {
+            break;
+        }
+        let d = dist[&p];
+        if d == limit {
             continue;
         }
-        for (nx, ny) in [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)] {
-            if open(fav, nx, ny) && !dist.contains_key(&(nx, ny)) {
-                dist.insert((nx, ny), d + 1);
-                queue.push_back((nx, ny));
+        for next in p.neighbors() {
+            if open(fav, next) && !dist.contains_key(&next) {
+                dist.insert(next, d + 1);
+                queue.push_back(next);
             }
         }
     }
     dist
 }
 
-fn shortest(fav: i64, target: (i64, i64)) -> usize {
+fn shortest(fav: i64, target: Point) -> usize {
     bfs(fav, usize::MAX, target)[&target]
-}
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> usize {
-    shortest(input.trim().parse().unwrap(), (31, 39))
-}
-
-pub fn part2(input: &str) -> usize {
-    bfs(input.trim().parse().unwrap(), 50, (-1, -1)).len()
 }
 
 #[cfg(test)]
@@ -57,6 +60,6 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(shortest(10, (7, 4)), 11);
+        assert_eq!(shortest(parse("10"), Point::new(7, 4)), 11);
     }
 }

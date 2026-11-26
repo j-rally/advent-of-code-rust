@@ -7,6 +7,42 @@
 use crate::util::parse::*;
 use itertools::Itertools;
 
+/// Package weights.
+pub fn parse(input: &str) -> Vec<u64> {
+    input.iter_unsigned().collect()
+}
+
+pub fn part1(weights: &[u64]) -> u64 {
+    balance(weights, 3)
+}
+
+pub fn part2(weights: &[u64]) -> u64 {
+    balance(weights, 4)
+}
+
+/// Smallest quantum entanglement of a minimal first group when splitting into `groups`.
+fn balance(weights: &[u64], groups: u64) -> u64 {
+    let target = weights.iter().sum::<u64>() / groups;
+    for size in 1..=weights.len() {
+        let mut candidates: Vec<(u64, Vec<usize>)> = (0..weights.len())
+            .combinations(size)
+            .filter(|c| c.iter().map(|&i| weights[i]).sum::<u64>() == target)
+            .map(|c| (c.iter().map(|&i| weights[i]).product(), c))
+            .collect();
+        candidates.sort_unstable();
+        for (qe, chosen) in candidates {
+            let rest: Vec<u64> = (0..weights.len())
+                .filter(|i| !chosen.contains(i))
+                .map(|i| weights[i])
+                .collect();
+            if can_split(&rest, groups as usize - 1, target) {
+                return qe;
+            }
+        }
+    }
+    unreachable!("no valid arrangement")
+}
+
 /// Can `items` be split into `parts` groups each summing to `target`?
 fn can_split(items: &[u64], parts: usize, target: u64) -> bool {
     if parts <= 1 {
@@ -50,42 +86,6 @@ fn can_split(items: &[u64], parts: usize, target: u64) -> bool {
     )
 }
 
-fn balance(input: &str, groups: u64) -> u64 {
-    let weights: Vec<u64> = input.iter_unsigned().collect();
-    let target = weights.iter().sum::<u64>() / groups;
-    for size in 1..=weights.len() {
-        let mut candidates: Vec<(u64, Vec<usize>)> = (0..weights.len())
-            .combinations(size)
-            .filter(|c| c.iter().map(|&i| weights[i]).sum::<u64>() == target)
-            .map(|c| (c.iter().map(|&i| weights[i]).product(), c))
-            .collect();
-        candidates.sort_unstable();
-        for (qe, chosen) in candidates {
-            let rest: Vec<u64> = (0..weights.len())
-                .filter(|i| !chosen.contains(i))
-                .map(|i| weights[i])
-                .collect();
-            if can_split(&rest, groups as usize - 1, target) {
-                return qe;
-            }
-        }
-    }
-    unreachable!("no valid arrangement")
-}
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> u64 {
-    balance(input, 3)
-}
-
-pub fn part2(input: &str) -> u64 {
-    balance(input, 4)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -94,7 +94,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE), 99);
-        assert_eq!(part2(EXAMPLE), 44);
+        assert_eq!(part1(&parse(EXAMPLE)), 99);
+        assert_eq!(part2(&parse(EXAMPLE)), 44);
     }
 }

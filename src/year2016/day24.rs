@@ -3,38 +3,33 @@
 //! BFS from every numbered location to get a distance matrix, then solve the
 //! small travelling-salesman problem with a bitmask DP.
 
+use crate::util::grid::Grid;
 use std::collections::VecDeque;
 
-fn distances(input: &str) -> Vec<Vec<usize>> {
-    let grid: Vec<&[u8]> = input
-        .lines()
-        .map(|l| l.trim().as_bytes())
-        .filter(|l| !l.is_empty())
+/// Shortest distances between every pair of numbered locations.
+pub fn parse(input: &str) -> Vec<Vec<usize>> {
+    let grid = Grid::parse(input);
+    let mut points: Vec<_> = grid
+        .points()
+        .filter(|&p| grid[p].is_ascii_digit())
+        .map(|p| ((grid[p] - b'0') as usize, p))
         .collect();
-    let mut points = Vec::new();
-    for (y, row) in grid.iter().enumerate() {
-        for (x, &b) in row.iter().enumerate() {
-            if b.is_ascii_digit() {
-                points.push(((b - b'0') as usize, x, y));
-            }
-        }
-    }
     points.sort_unstable();
     let n = points.len();
     let mut dist = vec![vec![0; n]; n];
-    for &(i, sx, sy) in &points {
-        let mut seen = vec![vec![usize::MAX; grid[0].len()]; grid.len()];
-        seen[sy][sx] = 0;
-        let mut queue = VecDeque::from([(sx, sy)]);
-        while let Some((x, y)) = queue.pop_front() {
-            let d = seen[y][x];
-            if grid[y][x].is_ascii_digit() {
-                dist[i][(grid[y][x] - b'0') as usize] = d;
+    for &(i, start) in &points {
+        let mut seen = grid.same_size_with(usize::MAX);
+        seen[start] = 0;
+        let mut queue = VecDeque::from([start]);
+        while let Some(p) = queue.pop_front() {
+            let d = seen[p];
+            if grid[p].is_ascii_digit() {
+                dist[i][(grid[p] - b'0') as usize] = d;
             }
-            for (nx, ny) in [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)] {
-                if grid[ny][nx] != b'#' && seen[ny][nx] == usize::MAX {
-                    seen[ny][nx] = d + 1;
-                    queue.push_back((nx, ny));
+            for next in p.neighbors() {
+                if grid[next] != b'#' && seen[next] == usize::MAX {
+                    seen[next] = d + 1;
+                    queue.push_back(next);
                 }
             }
         }
@@ -42,6 +37,15 @@ fn distances(input: &str) -> Vec<Vec<usize>> {
     dist
 }
 
+pub fn part1(dist: &[Vec<usize>]) -> usize {
+    tsp(dist, false)
+}
+
+pub fn part2(dist: &[Vec<usize>]) -> usize {
+    tsp(dist, true)
+}
+
+/// Shortest route from location 0 visiting every location, optionally returning to 0.
 fn tsp(dist: &[Vec<usize>], return_home: bool) -> usize {
     let n = dist.len();
     let full = (1 << n) - 1;
@@ -68,19 +72,6 @@ fn tsp(dist: &[Vec<usize>], return_home: bool) -> usize {
         .unwrap()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> usize {
-    tsp(&distances(input), false)
-}
-
-pub fn part2(input: &str) -> usize {
-    tsp(&distances(input), true)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -88,6 +79,6 @@ mod tests {
     #[test]
     fn examples() {
         let ex = "###########\n#0.1.....2#\n#.#######.#\n#4.......3#\n###########\n";
-        assert_eq!(part1(ex), 14);
+        assert_eq!(part1(&parse(ex)), 14);
     }
 }

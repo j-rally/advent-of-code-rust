@@ -6,7 +6,8 @@
 use itertools::Itertools;
 use rustc_hash::FxHashMap;
 
-fn distances(input: &str) -> (u32, u32) {
+/// Symmetric matrix of distances between locations.
+pub fn parse(input: &str) -> Vec<Vec<u32>> {
     let mut ids: FxHashMap<&str, usize> = FxHashMap::default();
     let mut edges = Vec::new();
     for line in input.lines() {
@@ -25,26 +26,23 @@ fn distances(input: &str) -> (u32, u32) {
         dist[a][b] = d;
         dist[b][a] = d;
     }
-    let (mut lo, mut hi) = (u32::MAX, 0);
-    for perm in (0..n).permutations(n) {
-        let total: u32 = perm.windows(2).map(|w| dist[w[0]][w[1]]).sum();
-        lo = lo.min(total);
-        hi = hi.max(total);
-    }
-    (lo, hi)
+    dist
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(dist: &[Vec<u32>]) -> u32 {
+    routes(dist).min().unwrap()
 }
 
-pub fn part1(input: &str) -> u32 {
-    distances(input).0
+pub fn part2(dist: &[Vec<u32>]) -> u32 {
+    routes(dist).max().unwrap()
 }
 
-pub fn part2(input: &str) -> u32 {
-    distances(input).1
+/// Total length of every route visiting each location once.
+fn routes(dist: &[Vec<u32>]) -> impl Iterator<Item = u32> + '_ {
+    let n = dist.len();
+    (0..n)
+        .permutations(n)
+        .map(|perm| perm.windows(2).map(|w| dist[w[0]][w[1]]).sum())
 }
 
 #[cfg(test)]
@@ -56,7 +54,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE), 605);
-        assert_eq!(part2(EXAMPLE), 982);
+        assert_eq!(part1(&parse(EXAMPLE)), 605);
+        assert_eq!(part2(&parse(EXAMPLE)), 982);
     }
 }

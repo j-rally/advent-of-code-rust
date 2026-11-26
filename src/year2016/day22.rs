@@ -4,28 +4,25 @@
 //! puzzle: BFS the single empty node (avoiding huge "wall" nodes) to the cell
 //! left of the goal data, then each step left costs 5 moves of the hole.
 
+use crate::util::grid::Grid;
+use crate::util::parse::*;
+use crate::util::point::Point;
 use std::collections::VecDeque;
 
-struct Node {
-    x: usize,
-    y: usize,
+pub struct Node {
+    pos: Point,
     size: u32,
     used: u32,
 }
 
-fn read_input(input: &str) -> Vec<Node> {
+pub fn parse(input: &str) -> Vec<Node> {
     input
         .lines()
         .filter(|l| l.starts_with("/dev/grid"))
         .map(|line| {
-            let n: Vec<u32> = line
-                .split(|c: char| !c.is_ascii_digit())
-                .filter(|s| !s.is_empty())
-                .map(|s| s.parse().unwrap())
-                .collect();
+            let n: Vec<u32> = line.iter_unsigned().collect();
             Node {
-                x: n[0] as usize,
-                y: n[1] as usize,
+                pos: Point::new(n[0] as i64, n[1] as i64),
                 size: n[2],
                 used: n[3],
             }
@@ -33,61 +30,46 @@ fn read_input(input: &str) -> Vec<Node> {
         .collect()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> usize {
-    let nodes = read_input(input);
+pub fn part1(nodes: &[Node]) -> usize {
     nodes
         .iter()
         .filter(|a| a.used > 0)
         .map(|a| {
             nodes
                 .iter()
-                .filter(|b| (a.x, a.y) != (b.x, b.y) && a.used <= b.size - b.used)
+                .filter(|b| a.pos != b.pos && a.used <= b.size - b.used)
                 .count()
         })
         .sum()
 }
 
-pub fn part2(input: &str) -> usize {
-    let nodes = read_input(input);
-    let w = nodes.iter().map(|n| n.x).max().unwrap() + 1;
-    let h = nodes.iter().map(|n| n.y).max().unwrap() + 1;
+pub fn part2(nodes: &[Node]) -> usize {
+    let w = nodes.iter().map(|n| n.pos.x).max().unwrap() + 1;
+    let h = nodes.iter().map(|n| n.pos.y).max().unwrap() + 1;
     let empty = nodes.iter().find(|n| n.used == 0).unwrap();
-    let mut wall = vec![vec![false; w]; h];
-    for n in &nodes {
-        wall[n.y][n.x] = n.used > empty.size;
+    let mut wall = Grid::new(w, h, false);
+    for n in nodes {
+        wall[n.pos] = n.used > empty.size;
     }
-    let goal = (w - 1, 0);
-    let target = (w - 2, 0);
-    let mut dist = vec![vec![usize::MAX; w]; h];
-    dist[empty.y][empty.x] = 0;
-    let mut queue = VecDeque::from([(empty.x, empty.y)]);
-    while let Some((x, y)) = queue.pop_front() {
-        if (x, y) == target {
+    let goal = Point::new(w - 1, 0);
+    let target = Point::new(w - 2, 0);
+    let mut dist = wall.same_size_with(usize::MAX);
+    dist[empty.pos] = 0;
+    let mut queue = VecDeque::from([empty.pos]);
+    while let Some(p) = queue.pop_front() {
+        if p == target {
             break;
         }
-        let d = dist[y][x];
-        let mut try_push = |nx: usize, ny: usize| {
-            if nx < w && ny < h && !wall[ny][nx] && (nx, ny) != goal && dist[ny][nx] == usize::MAX {
-                dist[ny][nx] = d + 1;
-                queue.push_back((nx, ny));
+        let d = dist[p];
+        for next in p.neighbors() {
+            if wall.get(next) == Some(&false) && next != goal && dist[next] == usize::MAX {
+                dist[next] = d + 1;
+                queue.push_back(next);
             }
-        };
-        try_push(x + 1, y);
-        try_push(x, y + 1);
-        if x > 0 {
-            try_push(x - 1, y);
-        }
-        if y > 0 {
-            try_push(x, y - 1);
         }
     }
     // Move the hole next to the goal, swap once, then 5 moves per remaining column.
-    dist[target.1][target.0] + 1 + 5 * (w - 2)
+    dist[target] + 1 + 5 * (w as usize - 2)
 }
 
 #[cfg(test)]
@@ -107,6 +89,6 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part2(EX), 7);
+        assert_eq!(part2(&parse(EX)), 7);
     }
 }

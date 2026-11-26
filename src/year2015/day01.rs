@@ -3,32 +3,31 @@
 //! Treat `(` as +1 and `)` as -1. Part 1 is the final sum, part 2 the first
 //! 1-based position where the running sum drops below zero.
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
+/// One floor change per instruction: `(` is up, `)` is down.
+pub fn parse(input: &str) -> Vec<i32> {
     input
+        .bytes()
+        .filter_map(|b| match b {
+            b'(' => Some(1),
+            b')' => Some(-1),
+            _ => None,
+        })
+        .collect()
 }
 
-pub fn part1(input: &str) -> i32 {
-    input.trim().bytes().map(step).sum()
+pub fn part1(steps: &[i32]) -> i32 {
+    steps.iter().sum()
 }
 
-pub fn part2(input: &str) -> usize {
+pub fn part2(steps: &[i32]) -> usize {
     let mut floor = 0;
-    for (i, b) in input.trim().bytes().enumerate() {
-        floor += step(b);
+    for (i, step) in steps.iter().enumerate() {
+        floor += step;
         if floor < 0 {
             return i + 1;
         }
     }
     unreachable!("Santa never enters the basement")
-}
-
-fn step(b: u8) -> i32 {
-    match b {
-        b'(' => 1,
-        b')' => -1,
-        _ => 0,
-    }
 }
 
 #[cfg(test)]
@@ -37,10 +36,10 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1("(())"), 0);
-        assert_eq!(part1("))((((("), 3);
-        assert_eq!(part1(")())())"), -3);
-        assert_eq!(part2(")"), 1);
-        assert_eq!(part2("()())"), 5);
+        assert_eq!(part1(&parse("(())")), 0);
+        assert_eq!(part1(&parse("))(((((")), 3);
+        assert_eq!(part1(&parse(")())())")), -3);
+        assert_eq!(part2(&parse(")")), 1);
+        assert_eq!(part2(&parse("()())")), 5);
     }
 }
