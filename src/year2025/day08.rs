@@ -1,5 +1,8 @@
 //! # Day 8: Playground
-
+//!
+//! Sorts every pair of junction boxes by distance and connects them in order, Kruskal-style,
+//! tracking which circuit each box belongs to. Part 1 stops after 1000 connections; part 2 stops
+//! when everything forms one circuit.
 use std::collections::HashMap;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -15,8 +18,14 @@ impl Point {
     }
 }
 
-fn parse_input(input: &str) -> Vec<Point> {
-    input
+/// The junction boxes, and every pair of them as `(distance², i, j)` sorted by distance.
+pub struct Playground {
+    points: Vec<Point>,
+    edges: Vec<(i64, usize, usize)>,
+}
+
+pub fn parse(input: &str) -> Playground {
+    let points: Vec<Point> = input
         .lines()
         .map(|line| {
             let parts: Vec<i64> = line.split(',').map(|s| s.parse().unwrap()).collect();
@@ -26,7 +35,34 @@ fn parse_input(input: &str) -> Vec<Point> {
                 z: parts[2],
             }
         })
-        .collect()
+        .collect();
+    let edges = get_sorted_edges(&points);
+    Playground { points, edges }
+}
+
+pub fn part1(playground: &Playground) -> usize {
+    solve_part1(playground, 1000)
+}
+
+pub fn part2(playground: &Playground) -> usize {
+    let points = &playground.points;
+    let mut components = Components::new(points.len());
+    let mut num_components = points.len();
+
+    // Keep connecting until all junction boxes are in one circuit
+    for &(_, i, j) in &playground.edges {
+        if !components.same_component(i, j) {
+            components.merge(i, j);
+            num_components -= 1;
+
+            // Once we have one circuit, multiply the X coordinates
+            if num_components == 1 {
+                return (points[i].x * points[j].x) as usize;
+            }
+        }
+    }
+
+    unreachable!("Should have connected all components")
 }
 
 /// Simple component tracking - each junction box has a component ID
@@ -87,15 +123,12 @@ fn get_sorted_edges(points: &[Point]) -> Vec<(i64, usize, usize)> {
     edges
 }
 
-fn solve_part1(input: &str, num_connections: usize) -> usize {
-    let points = parse_input(input);
-    let edges = get_sorted_edges(&points);
-
-    let mut components = Components::new(points.len());
+fn solve_part1(playground: &Playground, num_connections: usize) -> usize {
+    let mut components = Components::new(playground.points.len());
 
     // Connect the specified number of closest pairs
-    for (_, i, j) in edges.iter().take(num_connections) {
-        components.merge(*i, *j);
+    for &(_, i, j) in playground.edges.iter().take(num_connections) {
+        components.merge(i, j);
     }
 
     // Get component sizes and multiply the 3 largest
@@ -104,43 +137,12 @@ fn solve_part1(input: &str, num_connections: usize) -> usize {
     sizes.iter().take(3).product()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> usize {
-    solve_part1(input, 1000)
-}
-
-pub fn part2(input: &str) -> usize {
-    let points = parse_input(input);
-    let edges = get_sorted_edges(&points);
-
-    let mut components = Components::new(points.len());
-    let mut num_components = points.len();
-
-    // Keep connecting until all junction boxes are in one circuit
-    for (_, i, j) in edges.iter() {
-        if !components.same_component(*i, *j) {
-            components.merge(*i, *j);
-            num_components -= 1;
-
-            // Once we have one circuit, multiply the X coordinates
-            if num_components == 1 {
-                return (points[*i].x * points[*j].x) as usize;
-            }
-        }
-    }
-
-    unreachable!("Should have connected all components")
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    const EXAMPLE: &str = "162,817,812
+    const EXAMPLE: &str = "\
+162,817,812
 57,618,57
 906,360,560
 592,479,940
@@ -163,11 +165,12 @@ mod tests {
 
     #[test]
     fn test_part1() {
-        assert_eq!(solve_part1(EXAMPLE, 10), 40);
+        // The example only makes the 10 shortest connections.
+        assert_eq!(solve_part1(&parse(EXAMPLE), 10), 40);
     }
 
     #[test]
     fn test_part2() {
-        assert_eq!(part2(EXAMPLE), 25272);
+        assert_eq!(part2(&parse(EXAMPLE)), 25272);
     }
 }

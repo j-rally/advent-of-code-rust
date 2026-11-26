@@ -1,157 +1,119 @@
-use std::collections::HashMap;
+//! # Day 12: Garden Groups
+//!
+//! Flood-fills each region. Part 1 counts edges facing outside the region; part 2 counts sides
+//! by counting corners (a region has as many sides as corners), both convex and concave.
+use crate::util::grid::Grid;
+use crate::util::point::{ORTHOGONAL, Point};
 
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+/// Every region's plots, and the region index of each plot.
+pub struct Garden {
+    regions: Vec<Vec<Point>>,
+    region_ids: Grid<usize>,
 }
 
-pub fn part1(input: &str) -> u32 {
-    solve(input, true)
-}
+pub fn parse(input: &str) -> Garden {
+    let grid = Grid::parse(input);
+    let mut region_ids = grid.same_size_with(usize::MAX);
+    let mut regions = Vec::new();
 
-fn solve(input: &str, part: bool) -> u32 {
-    let grid = input
-        .lines()
-        .map(|l| l.chars().collect::<Vec<_>>())
-        .collect::<Vec<_>>();
-    let regions = get_regions(&grid);
-    let mut total = 0;
-
-    for ((_cell, _start_x, _start_y), region) in regions.iter() {
-        let mut perimeter = 0;
-        for (x, y) in region.iter() {
-            let mut sides = 4;
-            for (nx, ny) in find_neighbors(*x as usize, *y as usize, &grid) {
-                if !region.contains(&(nx as u32, ny as u32)) {
-                    perimeter += 1;
-                }
-                sides -= 1;
-            }
-            perimeter += sides;
-        }
-        let region_i32 = region
-            .iter()
-            .map(|(x, y)| (*x as i32, *y as i32))
-            .collect::<Vec<_>>();
-        let sides = calculate_region_sides(&region_i32);
-        if part {
-            total += region.len() as u32 * perimeter as u32;
-        } else {
-            total += region.len() as u32 * sides as u32;
-        }
-    }
-
-    total
-}
-
-fn get_regions(grid: &Vec<Vec<char>>) -> HashMap<(char, usize, usize), Vec<(u32, u32)>> {
-    let mut regions: HashMap<(char, usize, usize), Vec<(u32, u32)>> = HashMap::new();
-    let mut visited = vec![vec![false; grid[0].len()]; grid.len()];
-
-    for (y, row) in grid.iter().enumerate() {
-        for (x, cell) in row.iter().enumerate() {
-            if visited[y][x] {
-                continue;
-            }
-            let mut stack = vec![(x, y)];
-            let mut region = Vec::new();
-            while let Some((x, y)) = stack.pop() {
-                if region.contains(&(x as u32, y as u32)) {
-                    continue;
-                }
-                visited[y][x] = true;
-                region.push((x as u32, y as u32));
-                for (nx, ny) in find_neighbors(x, y, &grid) {
-                    if grid[ny][nx] == *cell {
-                        stack.push((nx, ny));
-                    }
-                }
-            }
-            for (x_r, y_r) in region.iter() {
-                regions
-                    .entry((*cell, x, y))
-                    .or_insert(Vec::new())
-                    .push((*x_r, *y_r));
-            }
-        }
-    }
-
-    regions
-}
-
-fn calculate_region_sides(region: &Vec<(i32, i32)>) -> u32 {
-    region.iter().map(|&(x, y)| is_corner(x, y, region)).sum()
-}
-
-fn is_corner(x: i32, y: i32, region: &Vec<(i32, i32)>) -> u32 {
-    let dirs = vec![
-        Direction::Up,
-        Direction::Right,
-        Direction::Down,
-        Direction::Left,
-    ];
-    let mut corners = 0;
-    for dir in dirs.iter() {
-        // if the dir has a block, it cant be a corner
-        let corner = match dir {
-            Direction::Up => !region.contains(&(x, y - 1)),
-            Direction::Down => !region.contains(&(x, y + 1)),
-            Direction::Left => !region.contains(&(x - 1, y)),
-            Direction::Right => !region.contains(&(x + 1, y)),
-        };
-        if !corner {
+    for start in grid.points() {
+        if region_ids[start] != usize::MAX {
             continue;
         }
-
-        // if the rotation clockwise has a block, it cant be a corner
-        let corner1 = match dir {
-            Direction::Up => !region.contains(&(x + 1, y)),
-            Direction::Down => !region.contains(&(x - 1, y)),
-            Direction::Left => !region.contains(&(x, y - 1)),
-            Direction::Right => !region.contains(&(x, y + 1)),
-        };
-
-        // but if the diagonal has a block it can be an interior corner still
-        let corner2 = match dir {
-            Direction::Up => region.contains(&(x + 1, y - 1)),
-            Direction::Down => region.contains(&(x - 1, y + 1)),
-            Direction::Left => region.contains(&(x - 1, y - 1)),
-            Direction::Right => region.contains(&(x + 1, y + 1)),
-        };
-
-        if corner1 || corner2 {
-            corners += 1;
+        let id = regions.len();
+        let cell = grid[start];
+        let mut stack = vec![start];
+        let mut region = Vec::new();
+        region_ids[start] = id;
+        while let Some(p) = stack.pop() {
+            region.push(p);
+            for n in p.neighbors() {
+                if grid.get(n) == Some(&cell) && region_ids[n] == usize::MAX {
+                    region_ids[n] = id;
+                    stack.push(n);
+                }
+            }
         }
+        regions.push(region);
     }
-    corners
+
+    Garden {
+        regions,
+        region_ids,
+    }
 }
 
-#[derive(Debug)]
-enum Direction {
-    Up,
-    Down,
-    Left,
-    Right,
+pub fn part1(garden: &Garden) -> usize {
+    solve(garden, |id, region| {
+        region
+            .iter()
+            .flat_map(|p| p.neighbors())
+            .filter(|&n| !garden.in_region(n, id))
+            .count()
+    })
 }
 
-fn find_neighbors(x: usize, y: usize, grid: &Vec<Vec<char>>) -> Vec<(usize, usize)> {
-    let mut neighbors = Vec::new();
-    if x > 0 {
-        neighbors.push((x - 1, y));
-    }
-    if y > 0 {
-        neighbors.push((x, y - 1));
-    }
-    if x < grid[0].len() - 1 {
-        neighbors.push((x + 1, y));
-    }
-    if y < grid.len() - 1 {
-        neighbors.push((x, y + 1));
-    }
-    neighbors
+pub fn part2(garden: &Garden) -> usize {
+    solve(garden, |id, region| {
+        region.iter().map(|&p| garden.corners(p, id)).sum()
+    })
 }
 
-pub fn part2(input: &str) -> u32 {
-    solve(input, false)
+/// Sums area times `fence(id, region)` over all regions.
+fn solve(garden: &Garden, fence: impl Fn(usize, &[Point]) -> usize) -> usize {
+    garden
+        .regions
+        .iter()
+        .enumerate()
+        .map(|(id, region)| region.len() * fence(id, region))
+        .sum()
+}
+
+impl Garden {
+    fn in_region(&self, p: Point, id: usize) -> bool {
+        self.region_ids.get(p) == Some(&id)
+    }
+
+    fn corners(&self, p: Point, id: usize) -> usize {
+        ORTHOGONAL
+            .iter()
+            .filter(|&&dir| {
+                // if the dir has a block, it cant be a corner
+                if self.in_region(p + dir, id) {
+                    return false;
+                }
+                // if the rotation clockwise has a block, it cant be a corner, but if the
+                // diagonal has a block it can be an interior corner still
+                let side = dir.clockwise();
+                !self.in_region(p + side, id) || self.in_region(p + dir + side, id)
+            })
+            .count()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const EXAMPLE: &str = "\
+RRRRIICCFF
+RRRRIICCCF
+VVRRRCCFFF
+VVRCCCJFFF
+VVVVCJJCFE
+VVIVCCJJEE
+VVIIICJJEE
+MIIIIIJJEE
+MIIISIJEEE
+MMMISSJEEE";
+
+    #[test]
+    fn part1_example() {
+        assert_eq!(part1(&parse(EXAMPLE)), 1930);
+    }
+
+    #[test]
+    fn part2_example() {
+        assert_eq!(part2(&parse(EXAMPLE)), 1206);
+    }
 }

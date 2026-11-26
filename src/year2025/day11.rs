@@ -1,53 +1,45 @@
-//! # Day 11: [Title]
-
+//! # Day 11: Reactor
+//!
+//! Memoised depth-first path counting over the device graph (a DAG). Part 2 adds two flags to
+//! the memo key recording whether `dac` and `fft` have been visited.
 use std::collections::HashMap;
 
+/// One device and the indices of the devices its outputs lead to.
 #[derive(Debug, Clone)]
-struct Node {
+pub struct Node {
     name: String,
-    outputs: Vec<usize>, // indices into the nodes vector
+    outputs: Vec<usize>,
 }
 
-fn parse_graph(input: &str) -> Vec<Node> {
+pub fn parse(input: &str) -> Vec<Node> {
     let mut name_to_index: HashMap<String, usize> = HashMap::new();
     let mut connections: Vec<(String, Vec<String>)> = Vec::new();
 
     // First pass: collect all node names and their connections
     for line in input.lines() {
-        let parts: Vec<&str> = line.split(": ").collect();
-        if parts.len() != 2 {
+        let Some((source, targets)) = line.split_once(": ") else {
             continue;
-        }
-
-        let source = parts[0].to_string();
-        let targets: Vec<String> = parts[1]
-            .split_whitespace()
-            .map(|s| s.to_string())
-            .collect();
-
-        connections.push((source, targets));
+        };
+        let targets = targets.split_whitespace().map(str::to_string).collect();
+        connections.push((source.to_string(), targets));
     }
 
     // Build name_to_index map
     let mut node_names: Vec<String> = Vec::new();
     for (source, targets) in &connections {
-        if !name_to_index.contains_key(source) {
-            name_to_index.insert(source.clone(), node_names.len());
-            node_names.push(source.clone());
-        }
-        for target in targets {
-            if !name_to_index.contains_key(target) {
-                name_to_index.insert(target.clone(), node_names.len());
-                node_names.push(target.clone());
-            }
+        for name in std::iter::once(source).chain(targets) {
+            name_to_index.entry(name.clone()).or_insert_with(|| {
+                node_names.push(name.clone());
+                node_names.len() - 1
+            });
         }
     }
 
     // Create nodes with empty outputs
     let mut nodes: Vec<Node> = node_names
-        .iter()
+        .into_iter()
         .map(|name| Node {
-            name: name.clone(),
+            name,
             outputs: Vec::new(),
         })
         .collect();
@@ -56,12 +48,32 @@ fn parse_graph(input: &str) -> Vec<Node> {
     for (source, targets) in connections {
         let source_idx = name_to_index[&source];
         for target in targets {
-            let target_idx = name_to_index[&target];
-            nodes[source_idx].outputs.push(target_idx);
+            nodes[source_idx].outputs.push(name_to_index[&target]);
         }
     }
 
     nodes
+}
+
+pub fn part1(nodes: &[Node]) -> usize {
+    let you_idx = find(nodes, "you");
+    let out_idx = find(nodes, "out");
+
+    let mut memo = HashMap::new();
+    count_paths(nodes, you_idx, out_idx, &mut memo)
+}
+
+pub fn part2(nodes: &[Node]) -> usize {
+    let svr_idx = find(nodes, "svr");
+    let out_idx = find(nodes, "out");
+    let required = (find(nodes, "dac"), find(nodes, "fft"));
+
+    let mut memo = HashMap::new();
+    count_paths_with_required(nodes, svr_idx, out_idx, required, (false, false), &mut memo)
+}
+
+fn find(nodes: &[Node], name: &str) -> usize {
+    nodes.iter().position(|n| n.name == name).unwrap()
 }
 
 fn count_paths(
@@ -91,60 +103,38 @@ fn count_paths(
     total_paths
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> usize {
-    let nodes = parse_graph(input);
-    // Find "you" and "out" nodes
-    let you_idx = nodes.iter().position(|n| n.name == "you").unwrap();
-    let out_idx = nodes.iter().position(|n| n.name == "out").unwrap();
-
-    let mut memo = HashMap::new();
-    count_paths(&nodes, you_idx, out_idx, &mut memo)
-}
-
+/// Counts paths from `current` to `target` that pass through both `required` nodes; `visited`
+/// says which of them the path so far has already passed through.
 fn count_paths_with_required(
     nodes: &[Node],
     current: usize,
     target: usize,
-    required1: usize,
-    required2: usize,
-    visited_req1: bool,
-    visited_req2: bool,
+    required: (usize, usize),
+    visited: (bool, bool),
     memo: &mut HashMap<(usize, bool, bool), usize>,
 ) -> usize {
     // Check memoization
-    let state = (current, visited_req1, visited_req2);
+    let state = (current, visited.0, visited.1);
     if let Some(&count) = memo.get(&state) {
         return count;
     }
 
     // Update visited status for required nodes
-    let new_visited_req1 = visited_req1 || current == required1;
-    let new_visited_req2 = visited_req2 || current == required2;
+    let visited = (
+        visited.0 || current == required.0,
+        visited.1 || current == required.1,
+    );
 
     // Base case: we've reached the target
     if current == target {
         // Only count if we've visited both required nodes
-        return if new_visited_req1 && new_visited_req2 { 1 } else { 0 };
+        return usize::from(visited.0 && visited.1);
     }
 
     // Recursive case: sum paths from all outputs
     let mut total_paths = 0;
     for &output in &nodes[current].outputs {
-        total_paths += count_paths_with_required(
-            nodes,
-            output,
-            target,
-            required1,
-            required2,
-            new_visited_req1,
-            new_visited_req2,
-            memo,
-        );
+        total_paths += count_paths_with_required(nodes, output, target, required, visited, memo);
     }
 
     // Cache the result
@@ -152,24 +142,12 @@ fn count_paths_with_required(
     total_paths
 }
 
-pub fn part2(input: &str) -> usize {
-    let nodes = parse_graph(input);
-
-    // Find required nodes
-    let svr_idx = nodes.iter().position(|n| n.name == "svr").unwrap();
-    let out_idx = nodes.iter().position(|n| n.name == "out").unwrap();
-    let dac_idx = nodes.iter().position(|n| n.name == "dac").unwrap();
-    let fft_idx = nodes.iter().position(|n| n.name == "fft").unwrap();
-
-    let mut memo = HashMap::new();
-    count_paths_with_required(&nodes, svr_idx, out_idx, dac_idx, fft_idx, false, false, &mut memo)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    const EXAMPLE: &str = "aaa: you hhh
+    const EXAMPLE: &str = "\
+aaa: you hhh
 you: bbb ccc
 bbb: ddd eee
 ccc: ddd eee fff
@@ -180,7 +158,8 @@ ggg: out
 hhh: ccc fff iii
 iii: out";
 
-    const EXAMPLE2: &str = "svr: aaa bbb
+    const EXAMPLE2: &str = "\
+svr: aaa bbb
 aaa: fft
 fft: ccc
 bbb: tty
@@ -196,11 +175,11 @@ hhh: out";
 
     #[test]
     fn test_part1() {
-        assert_eq!(part1(EXAMPLE), 5);
+        assert_eq!(part1(&parse(EXAMPLE)), 5);
     }
 
     #[test]
     fn test_part2() {
-        assert_eq!(part2(EXAMPLE2), 2);
+        assert_eq!(part2(&parse(EXAMPLE2)), 2);
     }
 }

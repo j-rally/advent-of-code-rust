@@ -1,9 +1,8 @@
-//! # Day 12: Shape Packing
+//! # Day 12: Christmas Tree Farm
 //!
-//! Determines how many containers can fit all their assigned shapes using
-//! backtracking with orientation deduplication for efficiency.
-
-use std::collections::HashMap;
+//! Determines how many regions can fit all their assigned presents using backtracking over
+//! every distinct orientation and position, after a quick total-area check.
+use std::collections::{HashMap, HashSet};
 
 #[derive(Debug, Clone)]
 struct Shape {
@@ -45,7 +44,9 @@ impl Shape {
 
     fn flip_horizontal(&self) -> Shape {
         Shape {
-            cells: self.cells.iter()
+            cells: self
+                .cells
+                .iter()
                 .map(|row| row.iter().rev().copied().collect())
                 .collect(),
         }
@@ -53,19 +54,15 @@ impl Shape {
 
     fn all_orientations(&self) -> Vec<Shape> {
         let mut orientations = Vec::with_capacity(8);
-        let mut current = self.clone();
 
-        // Add 4 rotations
-        for _ in 0..4 {
-            orientations.push(current.clone());
-            current = current.rotate_90();
-        }
-
-        // Add 4 rotations of flipped version
-        current = self.flip_horizontal();
-        for _ in 0..4 {
-            orientations.push(current.clone());
-            current = current.rotate_90();
+        for start in [self.clone(), self.flip_horizontal()] {
+            // Add 4 rotations
+            let mut current = start;
+            for _ in 0..4 {
+                let next = current.rotate_90();
+                orientations.push(current);
+                current = next;
+            }
         }
 
         orientations
@@ -79,7 +76,13 @@ struct Container {
     shapes: Vec<(usize, usize)>, // (shape_index, count)
 }
 
-fn parse_input(input: &str) -> (HashMap<usize, Shape>, Vec<Container>) {
+/// The present shapes by index, and the regions under the trees.
+pub struct Farm {
+    shapes: HashMap<usize, Shape>,
+    containers: Vec<Container>,
+}
+
+pub fn parse(input: &str) -> Farm {
     let mut shapes = HashMap::new();
     let mut containers = Vec::new();
     let lines: Vec<&str> = input.lines().collect();
@@ -88,16 +91,17 @@ fn parse_input(input: &str) -> (HashMap<usize, Shape>, Vec<Container>) {
     while i < lines.len() {
         let line = lines[i].trim();
 
-        if line.is_empty() {
-            i += 1;
-        } else if line.ends_with(':') && !line.contains('x') {
+        if line.ends_with(':') && !line.contains('x') {
             // Shape definition: "N:"
             let idx = line.trim_end_matches(':').parse().unwrap();
             i += 1;
 
             let mut shape_lines = Vec::new();
-            while i < lines.len() && !lines[i].trim().is_empty()
-                  && !lines[i].contains('x') && !lines[i].ends_with(':') {
+            while i < lines.len()
+                && !lines[i].trim().is_empty()
+                && !lines[i].contains('x')
+                && !lines[i].ends_with(':')
+            {
                 shape_lines.push(lines[i]);
                 i += 1;
             }
@@ -124,12 +128,25 @@ fn parse_input(input: &str) -> (HashMap<usize, Shape>, Vec<Container>) {
         }
     }
 
-    (shapes, containers)
+    Farm { shapes, containers }
+}
+
+pub fn part1(farm: &Farm) -> usize {
+    farm.containers
+        .iter()
+        .filter(|container| can_fit_shapes(container, &farm.shapes))
+        .count()
+}
+
+pub fn part2(_: &Farm) -> &'static str {
+    "Merry Christmas!"
 }
 
 fn can_fit_shapes(container: &Container, shapes: &HashMap<usize, Shape>) -> bool {
     // Quick check: total filled cells must fit in container area
-    let total_filled: usize = container.shapes.iter()
+    let total_filled: usize = container
+        .shapes
+        .iter()
         .filter_map(|&(idx, count)| shapes.get(&idx).map(|s| s.count_filled() * count))
         .sum();
 
@@ -138,19 +155,28 @@ fn can_fit_shapes(container: &Container, shapes: &HashMap<usize, Shape>) -> bool
     }
 
     // Expand shape counts into a flat list
-    let shape_list: Vec<usize> = container.shapes.iter()
+    let shape_list: Vec<usize> = container
+        .shapes
+        .iter()
         .flat_map(|&(idx, count)| vec![idx; count])
         .collect();
 
     // Try backtracking placement
     let mut grid = vec![vec![false; container.width]; container.height];
-    solve_placement(&shape_list, shapes, &mut grid, container.width, container.height, 0)
+    solve_placement(
+        &shape_list,
+        shapes,
+        &mut grid,
+        container.width,
+        container.height,
+        0,
+    )
 }
 
 fn solve_placement(
     shape_indices: &[usize],
     shapes: &HashMap<usize, Shape>,
-    grid: &mut Vec<Vec<bool>>,
+    grid: &mut [Vec<bool>],
     width: usize,
     height: usize,
     shape_pos: usize,
@@ -164,11 +190,11 @@ fn solve_placement(
     };
 
     // Deduplicate orientations (many shapes have symmetry)
-    let mut tried = std::collections::HashSet::new();
+    let mut tried = HashSet::new();
 
     for orientation in shape.all_orientations() {
         // Skip if we've already tried this exact pattern
-        if !tried.insert(format!("{:?}", orientation.cells)) {
+        if !tried.insert(orientation.cells.clone()) {
             continue;
         }
 
@@ -181,7 +207,8 @@ fn solve_placement(
                 if can_place_shape(&orientation, grid, x, y, width, height) {
                     place_shape(&orientation, grid, x, y, true);
 
-                    if solve_placement(shape_indices, shapes, grid, width, height, shape_pos + 1) {
+                    if solve_placement(shape_indices, shapes, grid, width, height, shape_pos + 1)
+                    {
                         return true;
                     }
 
@@ -202,72 +229,35 @@ fn can_place_shape(
     width: usize,
     height: usize,
 ) -> bool {
-    let shape_height = shape.height();
-    let shape_width = shape.width();
-
     // Check bounds
-    if x + shape_width > width || y + shape_height > height {
+    if x + shape.width() > width || y + shape.height() > height {
         return false;
     }
 
     // Check for overlaps
-    for sy in 0..shape_height {
-        for sx in 0..shape_width {
-            if shape.cells[sy][sx] && grid[y + sy][x + sx] {
-                return false;
-            }
-        }
-    }
-
-    true
+    shape.cells.iter().enumerate().all(|(sy, row)| {
+        row.iter()
+            .enumerate()
+            .all(|(sx, &filled)| !filled || !grid[y + sy][x + sx])
+    })
 }
 
-fn place_shape(
-    shape: &Shape,
-    grid: &mut [Vec<bool>],
-    x: usize,
-    y: usize,
-    place: bool,
-) {
-    let shape_height = shape.height();
-    let shape_width = shape.width();
-
-    for sy in 0..shape_height {
-        for sx in 0..shape_width {
-            if shape.cells[sy][sx] {
+fn place_shape(shape: &Shape, grid: &mut [Vec<bool>], x: usize, y: usize, place: bool) {
+    for (sy, row) in shape.cells.iter().enumerate() {
+        for (sx, &filled) in row.iter().enumerate() {
+            if filled {
                 grid[y + sy][x + sx] = place;
             }
         }
     }
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> usize {
-    let (shapes, containers) = parse_input(input);
-
-    let mut count = 0;
-    for container in &containers {
-        if can_fit_shapes(container, &shapes) {
-            count += 1;
-        }
-    }
-
-    count
-}
-
-pub fn part2(input: &str) -> usize {
-    0
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    const EXAMPLE: &str = "0:
+    const EXAMPLE: &str = "\
+0:
 ###
 ##.
 ##.
@@ -303,11 +293,6 @@ mod tests {
 
     #[test]
     fn test_part1() {
-        assert_eq!(part1(EXAMPLE), 2);
-    }
-
-    #[test]
-    fn test_part2() {
-        assert_eq!(part2(EXAMPLE), 0);
+        assert_eq!(part1(&parse(EXAMPLE)), 2);
     }
 }

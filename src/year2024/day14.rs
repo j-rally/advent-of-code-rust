@@ -1,146 +1,99 @@
+//! # Day 14: Restroom Redoubt
+//!
+//! Part 1 moves every robot 100 seconds at once with wrapping arithmetic. Part 2 steps second by
+//! second until some robot is the tip of a filled triangle six rows tall: the tree's top.
+use crate::util::grid::Grid;
+use crate::util::point::Point;
 use regex::Regex;
 
+const WIDTH: i64 = 101;
+const HEIGHT: i64 = 103;
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub struct Robot {
+    position: Point,
+    velocity: Point,
 }
 
-pub fn part1(input: &str) -> u32 {
-    solve(input, true)
-}
-
-#[derive(Debug)]
-struct Robot {
-    x: i32,
-    y: i32,
-    vx: i32,
-    vy: i32,
-}
-
-pub fn part2(input: &str) -> u32 {
-    solve(input, false)
-}
-
-fn solve(input: &str, part1: bool) -> u32 {
+pub fn parse(input: &str) -> Vec<Robot> {
     let re = Regex::new(r"(-?\d+),(-?\d+) v=(-?\d+),(-?\d+)").unwrap();
-    let mut robots = vec![];
-    let width = 101;
-    let height = 103;
+    input
+        .lines()
+        .map(|line| {
+            let caps = re.captures(line).unwrap();
+            let n = |i: usize| caps[i].parse().unwrap();
+            Robot {
+                position: Point::new(n(1), n(2)),
+                velocity: Point::new(n(3), n(4)),
+            }
+        })
+        .collect()
+}
 
-    for line in input.lines() {
-        let caps = re.captures(line).unwrap();
-        let x = caps[1].parse().unwrap();
-        let y = caps[2].parse().unwrap();
-        let vx = caps[3].parse().unwrap();
-        let vy = caps[4].parse().unwrap();
-        robots.push(Robot { x, y, vx, vy });
-    }
-    let end = if part1 { 100 } else { usize::MAX };
-    for i in 0..end {
-        for robot in &mut robots {
-            robot.x += robot.vx;
-            robot.y += robot.vy;
+pub fn part1(robots: &[Robot]) -> u32 {
+    safety_factor(robots, WIDTH, HEIGHT)
+}
+
+pub fn part2(robots: &[Robot]) -> u32 {
+    let mut grid = Grid::new(WIDTH, HEIGHT, false);
+    for second in 1.. {
+        grid.cells.fill(false);
+        for robot in robots {
+            grid[position_after(robot, second, WIDTH, HEIGHT)] = true;
         }
+        // check if triangle exists with top 2 sides with length at least 6
+        let occupied = |p: Point| grid.get(p) == Some(&true);
+        let found = grid.points().any(|p| {
+            (0..6).all(|i| occupied(Point::new(p.x - i, p.y + i)) && occupied(Point::new(p.x + i, p.y + i)))
+        });
+        if found {
+            return second as u32;
+        }
+    }
+    unreachable!()
+}
 
-        if part1 {
+fn position_after(robot: &Robot, seconds: i64, width: i64, height: i64) -> Point {
+    let p = robot.position + robot.velocity * seconds;
+    Point::new(p.x.rem_euclid(width), p.y.rem_euclid(height))
+}
+
+/// Product of the robot counts in each quadrant after 100 seconds.
+fn safety_factor(robots: &[Robot], width: i64, height: i64) -> u32 {
+    let middle_x = width / 2;
+    let middle_y = height / 2;
+    let mut quadrant_counts = [0; 4];
+    for robot in robots {
+        let p = position_after(robot, 100, width, height);
+        if p.x == middle_x || p.y == middle_y {
             continue;
         }
-
-        // print robots of grid of width x height
-        let mut grid = vec![vec![0; width as usize]; height as usize];
-        for robot in robots.iter_mut() {
-            robot.x = robot.x % width;
-            robot.y = robot.y % height;
-            if robot.x < 0 {
-                robot.x += width;
-            }
-            if robot.y < 0 {
-                robot.y += height;
-            }
-            assert!(robot.x >= 0);
-            assert!(robot.y >= 0);
-            grid[robot.y as usize][robot.x as usize] += 1;
-        }
-        // check if triangle exists with top 2 sides with length at least 12
-        for y in 0..height {
-            for x in 0..width {
-                if grid[y as usize][x as usize] > 0 {
-                    let mut count = 0;
-                    for i in 0..6 {
-                        let next_left = (x - i) % width;
-                        let next_right = (x + i) % width;
-                        let next_y = y + i;
-                        // if not in bounds, break
-                        if next_left < 0 || next_right < 0 {
-                            break;
-                        }
-                        if next_left >= width || next_right >= width {
-                            break;
-                        }
-                        if next_y >= height {
-                            break;
-                        }
-                        if grid[y as usize + i as usize][next_left as usize] > 0
-                            && grid[y as usize + i as usize][next_right as usize] > 0
-                        {
-                            count += 1;
-                        } else {
-                            break;
-                        }
-                    }
-                    if count >= 6 {
-                        for row in &grid {
-                        }
-                        return i as u32 + 1;
-                    }
-                }
-            }
-        }
-    }
-
-    for robot in robots.iter_mut() {
-        robot.x = robot.x % width;
-        robot.y = robot.y % height;
-        if robot.x < 0 {
-            robot.x += width;
-        }
-        if robot.y < 0 {
-            robot.y += height;
-        }
-        assert!(robot.x >= 0);
-        assert!(robot.y >= 0);
-    }
-
-    let mut quadrant_counts = [0; 4];
-    for robot in &robots {
-        let middle_x = width / 2;
-        let middle_y = height / 2;
-        let quadrant = if robot.x < middle_x {
-            if robot.y < middle_y {
-                Some(0)
-            } else if robot.y > middle_y {
-                Some(2)
-            } else {
-                None
-            }
-        } else if robot.x > middle_x {
-            if robot.y < middle_y {
-                Some(1)
-            } else if robot.y > middle_y {
-                Some(3)
-            } else {
-                None
-            }
-        } else {
-            None
-        };
-        match quadrant {
-            Some(q) => {
-                quadrant_counts[q] += 1;
-            }
-            None => {}
-        }
+        let quadrant = usize::from(p.x > middle_x) + 2 * usize::from(p.y > middle_y);
+        quadrant_counts[quadrant] += 1;
     }
     quadrant_counts.iter().product()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const EXAMPLE: &str = "\
+p=0,4 v=3,-3
+p=6,3 v=-1,-3
+p=10,3 v=-1,2
+p=2,0 v=2,-1
+p=0,0 v=1,3
+p=3,0 v=-2,-2
+p=7,6 v=-1,-3
+p=3,0 v=-1,-2
+p=9,3 v=2,3
+p=7,3 v=-1,2
+p=2,4 v=2,-3
+p=9,5 v=-3,-3";
+
+    #[test]
+    fn part1_example() {
+        // The example room is 11 by 7 rather than 101 by 103.
+        assert_eq!(safety_factor(&parse(EXAMPLE), 11, 7), 12);
+    }
 }

@@ -1,28 +1,27 @@
+//! # Day 5: Print Queue
+//!
+//! An update is in order if no applicable rule is violated. Out-of-order updates are fixed by
+//! topologically sorting the rules that apply to their pages.
 use std::collections::{HashMap, HashSet};
 use std::hash::Hash;
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn parse(input: &str) -> Printer {
+    Printer::new(input)
 }
 
-pub fn part1(input: &str) -> u32 {
-    let printer = Printer::new(input);
+pub fn part1(printer: &Printer) -> u32 {
     let (ordered_pages, _) = printer.get_ordered_pages();
-    let middle_pages_sum: u32 = ordered_pages.iter().map(|p| p.get_middle_page()).sum();
-    middle_pages_sum
+    ordered_pages.iter().map(|p| p.get_middle_page()).sum()
 }
 
-pub fn part2(input: &str) -> u32 {
-    let printer = Printer::new(input);
+pub fn part2(printer: &Printer) -> u32 {
     let (_, unordered_pages) = printer.get_ordered_pages();
     let mut sum = 0;
 
     for page_producer in unordered_pages {
         let rules = printer.filter_rules(&page_producer.pages);
         let graph = build_graph(&rules);
-        let sorter = Sorter::new();
-        let sorted_pages = sorter.topological_sort(&graph);
+        let sorted_pages = topological_sort(&graph);
         sum += sorted_pages[sorted_pages.len() / 2];
     }
 
@@ -40,8 +39,8 @@ fn build_graph(rules: &[&PageOrderingRule]) -> HashMap<u32, Vec<u32>> {
     graph
 }
 
-#[derive(Debug)]
-struct Printer {
+/// The page-ordering rules and the updates to print.
+pub struct Printer {
     page_ordering_rules: Vec<PageOrderingRule>,
     pages_to_produce: Vec<PageProducer>,
 }
@@ -71,7 +70,6 @@ impl Printer {
     }
 }
 
-#[derive(Debug)]
 struct PageOrderingRule {
     first: u32,
     second: u32,
@@ -79,7 +77,7 @@ struct PageOrderingRule {
 
 impl From<&str> for PageOrderingRule {
     fn from(line: &str) -> Self {
-        let (first, second) = line.split_once("|").unwrap();
+        let (first, second) = line.split_once('|').unwrap();
         Self {
             first: first.parse().unwrap(),
             second: second.parse().unwrap(),
@@ -87,7 +85,6 @@ impl From<&str> for PageOrderingRule {
     }
 }
 
-#[derive(Debug)]
 struct PageProducer {
     pages: Vec<u32>,
 }
@@ -95,7 +92,7 @@ struct PageProducer {
 impl From<&str> for PageProducer {
     fn from(line: &str) -> Self {
         Self {
-            pages: line.split(",").map(|p| p.parse().unwrap()).collect(),
+            pages: line.split(',').map(|p| p.parse().unwrap()).collect(),
         }
     }
 }
@@ -117,54 +114,85 @@ impl PageProducer {
     }
 }
 
-pub struct Sorter<T> {
-    _marker: std::marker::PhantomData<T>,
+/// Depth-first topological sort; panics on a cycle.
+fn topological_sort<T: Eq + Hash + Copy>(graph: &HashMap<T, Vec<T>>) -> Vec<T> {
+    let mut sorted = Vec::new();
+    let mut visited = HashSet::new();
+    let mut temp_mark = HashSet::new();
+
+    for &node in graph.keys() {
+        if !visited.contains(&node) {
+            visit(node, graph, &mut visited, &mut temp_mark, &mut sorted);
+        }
+    }
+
+    sorted.reverse();
+    sorted
 }
 
-impl<T: Eq + Hash + Copy> Sorter<T> {
-    pub fn new() -> Self {
-        Self {
-            _marker: std::marker::PhantomData,
-        }
-    }
+fn visit<T: Eq + Hash + Copy>(
+    node: T,
+    graph: &HashMap<T, Vec<T>>,
+    visited: &mut HashSet<T>,
+    temp_mark: &mut HashSet<T>,
+    sorted: &mut Vec<T>,
+) {
+    assert!(!temp_mark.contains(&node), "Graph has a cycle");
 
-    pub fn topological_sort(&self, graph: &HashMap<T, Vec<T>>) -> Vec<T> {
-        let mut sorted = Vec::new();
-        let mut visited = HashSet::new();
-        let mut temp_mark = HashSet::new();
-
-        for &node in graph.keys() {
-            if !visited.contains(&node) {
-                self.visit(node, graph, &mut visited, &mut temp_mark, &mut sorted);
+    if !visited.contains(&node) {
+        temp_mark.insert(node);
+        if let Some(neighbors) = graph.get(&node) {
+            for &neighbor in neighbors {
+                visit(neighbor, graph, visited, temp_mark, sorted);
             }
         }
+        temp_mark.remove(&node);
+        visited.insert(node);
+        sorted.push(node);
+    }
+}
 
-        sorted.reverse();
-        sorted
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const EXAMPLE: &str = "\
+47|53
+97|13
+97|61
+97|47
+75|29
+61|13
+75|53
+29|13
+97|29
+53|29
+61|53
+97|53
+61|29
+47|13
+75|47
+97|75
+47|61
+75|61
+47|29
+75|13
+53|13
+
+75,47,61,53,29
+97,61,53,29,13
+75,29,13
+75,97,47,61,53
+61,13,29
+97,13,75,29,47";
+
+    #[test]
+    fn part1_example() {
+        assert_eq!(part1(&parse(EXAMPLE)), 143);
     }
 
-    fn visit(
-        &self,
-        node: T,
-        graph: &HashMap<T, Vec<T>>,
-        visited: &mut HashSet<T>,
-        temp_mark: &mut HashSet<T>,
-        sorted: &mut Vec<T>,
-    ) {
-        if temp_mark.contains(&node) {
-            panic!("Graph has a cycle");
-        }
-
-        if !visited.contains(&node) {
-            temp_mark.insert(node);
-            if let Some(neighbors) = graph.get(&node) {
-                for &neighbor in neighbors {
-                    self.visit(neighbor, graph, visited, temp_mark, sorted);
-                }
-            }
-            temp_mark.remove(&node);
-            visited.insert(node);
-            sorted.push(node);
-        }
+    #[test]
+    fn part2_example() {
+        assert_eq!(part2(&parse(EXAMPLE)), 123);
     }
 }

@@ -1,13 +1,45 @@
+//! # Day 16: Reindeer Maze
+//!
+//! Dijkstra over `(position, facing, previous facing)` states, where turning costs 1000. Part 2
+//! carries the tiles visited along with each state and unions the tile sets of every shortest
+//! path that reaches the end.
+use crate::util::grid::Grid;
+use crate::util::point::{DOWN, LEFT, Point, RIGHT, UP};
 use std::cmp::Ordering;
 use std::collections::{BinaryHeap, HashMap, HashSet};
 
-fn shortest_path_with_cost(
-    grid: &Vec<Vec<char>>,
-    start: (usize, usize, Direction, Direction),
-    end: (usize, usize),
-    part1:bool
-) -> Option<usize> {
-    let mut dist: HashMap<(usize, usize, Direction, Direction), usize> = HashMap::new();
+/// Directions for moving in the grid.
+const DIRECTIONS: [Point; 4] = [DOWN, LEFT, UP, RIGHT];
+
+/// The maze, with its start and end tiles.
+pub struct Maze {
+    grid: Grid<u8>,
+    start: Point,
+    end: Point,
+}
+
+pub fn parse(input: &str) -> Maze {
+    let grid = Grid::parse(input);
+    let start = grid.find(b'S').unwrap();
+    let end = grid.find(b'E').unwrap();
+    Maze { grid, start, end }
+}
+
+pub fn part1(maze: &Maze) -> usize {
+    shortest_path_with_cost(maze, true)
+}
+
+pub fn part2(maze: &Maze) -> usize {
+    shortest_path_with_cost(maze, false)
+}
+
+/// (position, current direction, previous direction)
+type Position = (Point, Point, Point);
+
+/// Part 1: the lowest score. Part 2: the number of tiles on any best path.
+fn shortest_path_with_cost(maze: &Maze, part1: bool) -> usize {
+    let start = (maze.start, RIGHT, RIGHT);
+    let mut dist: HashMap<Position, usize> = HashMap::new();
     let mut heap = BinaryHeap::new();
 
     // Initialize the distance to the start node to 0
@@ -18,25 +50,24 @@ fn shortest_path_with_cost(
         positions_visited: HashSet::new(),
     });
 
-
-    // Directions for moving in the grid (up, down, left, right)
-    let directions = [(0, 1), (-1, 0), (0, -1), (1, 0)];
-    let mut expected_len = None;
+    let mut best_cost = None;
     let mut total_positions = HashSet::new();
-    while let Some(State { cost, position, positions_visited }) = heap.pop() {
-        // If we reached the end, reconstruct all paths and return the cost and number of visited nodes
-        if position.0 == end.0 && position.1 == end.1 {
-            // bfs through positions_visited
+    while let Some(State {
+        cost,
+        position,
+        positions_visited,
+    }) = heap.pop()
+    {
+        let (tile, facing, previous) = position;
+        if tile == maze.end {
             if part1 {
-                return Some(cost);
+                return cost;
             }
-            if expected_len.is_none() {
-                expected_len = Some(positions_visited.len());
+            let best_cost = *best_cost.get_or_insert(cost);
+            if cost > best_cost {
+                break;
             }
-            if positions_visited.len() == expected_len.unwrap() {
-                // add to total_positions
-                total_positions.extend(positions_visited.iter().map(|(x,y)|(*x,*y)));
-            }
+            total_positions.extend(positions_visited.iter().copied());
         }
         // If the cost is greater than the recorded distance, skip this node
         if cost > *dist.get(&position).unwrap_or(&usize::MAX) {
@@ -44,136 +75,51 @@ fn shortest_path_with_cost(
         }
 
         // Explore the neighbors
-        for direction in &directions {
-            // skip if direction is opposite of current direction
-            if Direction::from(direction) == position.3.opposite() {
+        for direction in DIRECTIONS {
+            // skip if direction is opposite of the previous direction
+            if direction == -previous {
                 continue;
             }
-            let new_position = (
-                (position.0 as isize + direction.0) as usize,
-                (position.1 as isize + direction.1) as usize,
-                Direction::from(direction),
-                position.2,
-            );
+            let next = tile + direction;
+            if maze.grid[next] == b'#' {
+                continue;
+            }
+            let new_position = (next, direction, facing);
+            let next_cost = if direction != facing {
+                cost + 1001
+            } else {
+                cost + 1
+            };
 
-            // Check if the new position is within the grid bounds
-            if new_position.1 < grid.len() && new_position.1 < grid[0].len()
-            {
-                if grid[new_position.0][new_position.1] == '#' {
+            // If the new cost is no more than the recorded distance, update it and push to the
+            // heap
+            if next_cost <= *dist.get(&new_position).unwrap_or(&usize::MAX) {
+                dist.insert(new_position, next_cost);
+                if next == maze.start {
                     continue;
                 }
-                let next_cost = if Direction::from(direction) != position.2 {
-                    cost + 1001
-                } else {
-                    cost + 1
-                };
 
-                // If the new cost is less than the recorded distance, update the distance and push to the heap
-                if next_cost <= *dist.get(&new_position).unwrap_or(&usize::MAX) {
-                    dist.insert(new_position, next_cost);
-                    if new_position.0 == start.0 && new_position.1 == start.1 {
-                        continue;
-                    }
+                let mut clone = positions_visited.clone();
+                clone.insert(next);
 
-                    let mut clone = positions_visited.clone();
-                    clone.insert((new_position.0, new_position.1));
-
-                    heap.push(State {
-                        cost: next_cost,
-                        position: new_position,
-                        positions_visited: clone,
-                    });
-                }
+                heap.push(State {
+                    cost: next_cost,
+                    position: new_position,
+                    positions_visited: clone,
+                });
             }
         }
     }
-    total_positions.insert((start.0, start.1));
-    total_positions.insert((end.0, end.1));
-    Some(total_positions.len())
+    total_positions.insert(maze.start);
+    total_positions.insert(maze.end);
+    total_positions.len()
 }
 
-fn find_char(grid: &Vec<Vec<char>,>, c: char) -> (usize, usize) {
-    grid.iter()
-        .enumerate()
-        .find_map(|(y, row)| row.iter().position(|&c2| c2 == c).map(|x| (x, y)))
-        .unwrap()
-}
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> u32 {
-    let grid: Vec<Vec<char>> = input.lines().map(|l| l.chars().collect()).collect();
-    let start = find_char(&grid, 'S');
-    let end = find_char(&grid, 'E');
-
-    let start = (start.0, start.1, Direction::Right, Direction::Right);
-
-    let asn =
-        shortest_path_with_cost(&grid, start, end, true).map(|cost| (1000 + cost as u32));
-
-    //add 9 to 7 unique values
-
-    asn.unwrap()
-}
-
-pub fn part2(input: &str) -> u32 {
-    let grid: Vec<Vec<char>> = input.lines().map(|l| l.chars().collect()).collect();
-    let start = grid
-        .iter()
-        .enumerate()
-        .find_map(|(y, row)| row.iter().position(|&c| c == 'S').map(|x| (x, y)))
-        .unwrap();
-    let end = grid
-        .iter()
-        .enumerate()
-        .find_map(|(y, row)| row.iter().position(|&c| c == 'E').map(|x| (x, y)))
-        .unwrap();
-
-    let start = (start.0, start.1, Direction::Right, Direction::Right);
-
-    let len = shortest_path_with_cost(&grid, start, end, false).unwrap();
-    len as u32
-}
-
-#[derive(Clone, Eq, PartialEq)]
+#[derive(Eq, PartialEq)]
 struct State {
     cost: usize,
-    position: (usize, usize, Direction, Direction), // (x, y, current direction, previous direction)
-    positions_visited: HashSet<(usize, usize)>,
-}
-
-#[derive(Clone, Copy, Eq, PartialEq, Hash, Ord, PartialOrd, Debug)]
-enum Direction {
-    Up,
-    Down,
-    Left,
-    Right,
-}
-
-impl Direction{
-    fn opposite(&self) -> Self {
-        match self {
-            Direction::Up => Direction::Down,
-            Direction::Down => Direction::Up,
-            Direction::Left => Direction::Right,
-            Direction::Right => Direction::Left,
-        }
-    }
-}
-
-impl From<&(isize, isize)> for Direction {
-    fn from((x, y): &(isize, isize)) -> Self {
-        match (x, y) {
-            (0, 1) => Direction::Down,
-            (1, 0) => Direction::Right,
-            (0, -1) => Direction::Up,
-            (-1, 0) => Direction::Left,
-            _ => panic!("Invalid direction"),
-        }
-    }
+    position: Position,
+    positions_visited: HashSet<Point>,
 }
 
 // The priority queue depends on `Ord`.
@@ -194,5 +140,58 @@ impl Ord for State {
 impl PartialOrd for State {
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
         Some(self.cmp(other))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const FIRST: &str = "\
+###############
+#.......#....E#
+#.#.###.#.###.#
+#.....#.#...#.#
+#.###.#####.#.#
+#.#.#.......#.#
+#.#.#####.###.#
+#...........#.#
+###.#.#####.#.#
+#...#.....#.#.#
+#.#.#.###.#.#.#
+#.....#...#.#.#
+#.###.#.#.#.#.#
+#S..#.....#...#
+###############";
+
+    const SECOND: &str = "\
+#################
+#...#...#...#..E#
+#.#.#.#.#.#.#.#.#
+#.#.#.#...#...#.#
+#.#.#.#.###.#.#.#
+#...#.#.#.....#.#
+#.#.#.#.#.#####.#
+#.#...#.#.#.....#
+#.#.#####.#.###.#
+#.#.#.......#...#
+#.#.###.#####.###
+#.#.#...#.....#.#
+#.#.#.#####.###.#
+#.#.#.........#.#
+#.#.#.#########.#
+#S#.............#
+#################";
+
+    #[test]
+    fn part1_example() {
+        assert_eq!(part1(&parse(FIRST)), 7036);
+        assert_eq!(part1(&parse(SECOND)), 11048);
+    }
+
+    #[test]
+    fn part2_example() {
+        assert_eq!(part2(&parse(FIRST)), 45);
+        assert_eq!(part2(&parse(SECOND)), 64);
     }
 }

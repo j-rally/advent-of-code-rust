@@ -1,4 +1,7 @@
-//! # Day 1: [Title]
+//! # Day 1: Secret Entrance
+//!
+//! Simulates the dial. Part 2 counts the clicks that pass through 0 arithmetically for each
+//! rotation instead of stepping one click at a time.
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Direction {
@@ -6,8 +9,9 @@ enum Direction {
     Right,
 }
 
+/// One rotation of the dial.
 #[derive(Debug, Clone, Copy)]
-struct Instruction {
+pub struct Instruction {
     direction: Direction,
     steps: usize,
 }
@@ -29,7 +33,7 @@ struct Dial {
 }
 
 impl Dial {
-    fn new(position:usize) -> Self {
+    fn new(position: usize) -> Self {
         Self { position }
     }
 
@@ -58,16 +62,11 @@ impl Dial {
     }
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn parse(input: &str) -> Vec<Instruction> {
+    input.lines().map(Instruction::parse).collect()
 }
 
-pub fn part1(input: &str) -> usize {
-    let instructions: Vec<Instruction> = input
-        .lines()
-        .map(|line| Instruction::parse(line))
-        .collect();
+pub fn part1(instructions: &[Instruction]) -> usize {
     let mut times_at_zero = 0;
     let mut dial = Dial::new(50);
     for instruction in instructions {
@@ -80,15 +79,12 @@ pub fn part1(input: &str) -> usize {
     times_at_zero
 }
 
-pub fn part2(input: &str) -> usize {
-    let instructions: Vec<Instruction> = input
-        .lines()
-        .map(|line| Instruction::parse(line))
-        .collect();
+pub fn part2(instructions: &[Instruction]) -> usize {
     let mut total_zero_crossings = 0;
     let mut dial = Dial::new(50);
     for instruction in instructions {
-        total_zero_crossings += dial.count_zero_crossings(instruction.direction, instruction.steps);
+        total_zero_crossings +=
+            dial.count_zero_crossings(instruction.direction, instruction.steps);
         dial.turn(instruction.direction, instruction.steps);
     }
 
@@ -99,7 +95,8 @@ pub fn part2(input: &str) -> usize {
 mod tests {
     use super::*;
 
-    const EXAMPLE: &str = "L68
+    const EXAMPLE: &str = "\
+L68
 L30
 R48
 L5
@@ -113,11 +110,11 @@ L82
 
     #[test]
     fn test_part1() {
-        assert_eq!(part1(EXAMPLE), 3);
+        assert_eq!(part1(&parse(EXAMPLE)), 3);
     }
 
     #[test]
     fn test_part2() {
-        assert_eq!(part2(EXAMPLE), 6);
+        assert_eq!(part2(&parse(EXAMPLE)), 6);
     }
 }

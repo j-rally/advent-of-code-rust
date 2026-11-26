@@ -1,102 +1,96 @@
+//! # Day 8: Resonant Collinearity
+//!
+//! Groups antennas by frequency and, for every pair, steps the pair's offset outwards: once for
+//! part 1, until leaving the map for part 2 (where the antennas themselves also count).
+use crate::util::grid::Grid;
+use crate::util::point::Point;
 use std::collections::{HashMap, HashSet};
 
-
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+/// The map, and antenna positions grouped by frequency.
+pub struct City {
+    grid: Grid<u8>,
+    positions_by_char: HashMap<u8, Vec<Point>>,
 }
 
-pub fn part1(input: &str) -> u32 {
-    // hashmap with key char and value x,y
-    let mut positions_by_char: HashMap<char, HashSet<(i32, i32)>> = HashMap::new();
-    let y_max = input.lines().count() as i32;
-    let x_max = input.lines().next().unwrap().chars().count() as i32;
-    input.lines().enumerate().for_each(|(y, line)| {
-        line.chars().enumerate().for_each(|(x, c)| {
-            if c != '.' {
-                positions_by_char
-                    .entry(c)
-                    .or_insert(HashSet::new())
-                    .insert((x as i32, y as i32));
-            }
-        });
-    });
-    // for each char in hashmap, calculate the position double the distance between each point
-    let mut antinodes: HashSet<(i32, i32)> = HashSet::new();
+pub fn parse(input: &str) -> City {
+    let grid = Grid::parse(input);
+    let mut positions_by_char: HashMap<u8, Vec<Point>> = HashMap::new();
+    for p in grid.points() {
+        if grid[p] != b'.' {
+            positions_by_char.entry(grid[p]).or_default().push(p);
+        }
+    }
+    City {
+        grid,
+        positions_by_char,
+    }
+}
 
-    for positions in positions_by_char.values() {
-        let positions_vec: Vec<&(i32, i32)> = positions.iter().collect();
-
-        // iterate in chunks of 2
-        for i in 0..positions_vec.len() {
-            for j in i + 1..positions_vec.len() {
-                let (x1, y1) = positions_vec[i];
-                let (x2, y2) = positions_vec[j];
-                let dx = x2 - x1;
-                let dy = y2 - y1;
-                let candidates = vec![(x1 - dx, y1 - dy), (x2 + dx, y2 + dy)];
-                for (x, y) in candidates {
-                    if x >= 0 && x < x_max && y >= 0 && y < y_max {
-                        antinodes.insert((x, y));
+pub fn part1(city: &City) -> usize {
+    let mut antinodes = HashSet::new();
+    for positions in city.positions_by_char.values() {
+        for (i, &a) in positions.iter().enumerate() {
+            for &b in &positions[i + 1..] {
+                let delta = b - a;
+                for p in [a - delta, b + delta] {
+                    if city.grid.contains(p) {
+                        antinodes.insert(p);
                     }
                 }
             }
         }
     }
-
-    antinodes.len() as u32
+    antinodes.len()
 }
 
-pub fn part2(input: &str) -> u32 {
-    let mut positions_by_char: HashMap<char, HashSet<(i32, i32)>> = HashMap::new();
-    let y_max = input.lines().count() as i32;
-    let x_max = input.lines().next().unwrap().chars().count() as i32;
-    input.lines().enumerate().for_each(|(y, line)| {
-        line.chars().enumerate().for_each(|(x, c)| {
-            if c != '.' {
-                positions_by_char
-                    .entry(c)
-                    .or_insert(HashSet::new())
-                    .insert((x as i32, y as i32));
-            }
-        });
-    });
-    // for each char in hashmap, calculate the position double the distance between each point
-    let mut antinodes: HashSet<(i32, i32)> = HashSet::new();
-
-    for positions in positions_by_char.values() {
-        // all a's
-        let positions_vec: Vec<&(i32, i32)> = positions.iter().collect();
-        // iterate in chunks of 2
-        for i in 0..positions_vec.len() {
-            for j in i + 1..positions_vec.len() {
-                let (x1, y1) = positions_vec[i];
-                let (x2, y2) = positions_vec[j];
-                let dx = x2 - x1;
-                let dy = y2 - y1;
-                let mut x = x1 - dx;
-                let mut y = y1 - dy;
-                while x >= 0 && x < x_max && y >= 0 && y < y_max {
-                    antinodes.insert((x, y));
-                    x -= dx;
-                    y -= dy;
+pub fn part2(city: &City) -> usize {
+    let mut antinodes = HashSet::new();
+    for positions in city.positions_by_char.values() {
+        for (i, &a) in positions.iter().enumerate() {
+            for &b in &positions[i + 1..] {
+                let delta = b - a;
+                let mut p = a - delta;
+                while city.grid.contains(p) {
+                    antinodes.insert(p);
+                    p -= delta;
                 }
-                x = x2 + dx;
-                y = y2 + dy;
-                while x >= 0 && x < x_max && y >= 0 && y < y_max {
-                    antinodes.insert((x, y));
-                    x += dx;
-                    y += dy;
+                let mut p = b + delta;
+                while city.grid.contains(p) {
+                    antinodes.insert(p);
+                    p += delta;
                 }
             }
         }
+        antinodes.extend(positions.iter().copied());
+    }
+    antinodes.len()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const EXAMPLE: &str = "\
+............
+........0...
+.....0......
+.......0....
+....0.......
+......A.....
+............
+............
+........A...
+.........A..
+............
+............";
+
+    #[test]
+    fn part1_example() {
+        assert_eq!(part1(&parse(EXAMPLE)), 14);
     }
 
-    positions_by_char.values().for_each(|v| {
-        v.iter().for_each(|(x, y)| {
-            antinodes.insert((*x, *y));
-        })
-    });
-
-    antinodes.len() as u32
+    #[test]
+    fn part2_example() {
+        assert_eq!(part2(&parse(EXAMPLE)), 34);
+    }
 }

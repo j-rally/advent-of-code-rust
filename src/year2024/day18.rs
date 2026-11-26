@@ -1,86 +1,120 @@
+//! # Day 18: RAM Run
+//!
+//! Breadth-first search across the memory space. Part 2 drops bytes one at a time after the
+//! first kilobyte and re-runs the search until the exit becomes unreachable.
+use crate::util::grid::Grid;
+use crate::util::point::Point;
 use std::collections::VecDeque;
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
+const SIZE: i64 = 71;
+const FIRST_KILOBYTE: usize = 1024;
+
+/// The positions of the falling bytes, in order.
+pub fn parse(input: &str) -> Vec<Point> {
     input
+        .lines()
+        .map(|s| {
+            let (left, right) = s.split_once(',').unwrap();
+            Point::new(left.parse().unwrap(), right.parse().unwrap())
+        })
+        .collect()
 }
 
-pub fn part1(input: &str) -> u32 {
-    let res = solve(input, true, 71, 71, 1024);
-    res as u32
+pub fn part1(bytes: &[Point]) -> u32 {
+    shortest_path(bytes, SIZE, FIRST_KILOBYTE)
 }
 
-pub fn part2(input: &str) -> String {
-    let grid: Vec<Vec<char>> = vec![vec!['.'; 71]; 71];
-    let mut positions: Vec<(usize, usize, usize)> = Vec::new();
-    input.lines().enumerate().for_each(|(i, s)| {
-        let (left, right) = s.split_once(',').unwrap();
-        positions.push((left.parse().unwrap(), right.parse().unwrap(), i));
-    });
+pub fn part2(bytes: &[Point]) -> String {
+    first_blocker(bytes, SIZE, FIRST_KILOBYTE)
+}
 
-    let mut i = 1024usize;
-    loop {
-        let mut temp_grid = grid.clone();
-        let mut last = None;
-        for (x, y, curr_i) in positions.iter() {
-            if curr_i >= &i {
-                break;
-            }
-            last = Some((x, y));
-            temp_grid[*y][*x] = '#';
-        }
-        let res = bfs(&temp_grid, (0, 0), (71 - 1, 71 - 1));
-        if res == 0 {
-            return format!("{},{}", last.unwrap().0, last.unwrap().1);
-        }
-        i += 1;
+/// Steps to the exit once `limit` bytes have fallen into a `size` square.
+fn shortest_path(bytes: &[Point], size: i64, limit: usize) -> u32 {
+    let mut grid = Grid::new(size, size, b'.');
+    for &p in &bytes[..limit] {
+        grid[p] = b'#';
     }
+    bfs(&grid)
 }
 
-fn solve(input: &str, part1: bool, width: usize, height: usize, limit: usize) -> i32 {
-    let mut grid: Vec<Vec<char>> = vec![vec!['.'; width]; height];
-    let mut positions: Vec<(usize, usize, usize)> = Vec::new();
-    input.lines().enumerate().for_each(|(i, s)| {
-        let (left, right) = s.split_once(',').unwrap();
-        positions.push((left.parse().unwrap(), right.parse().unwrap(), i));
-    });
-
-    for (x, y, i) in positions.iter() {
-        if part1 && i >= &limit {
-            break;
-        }
-        grid[*y][*x] = '#';
+/// The first byte (after the first `skip`) that cuts the exit off.
+fn first_blocker(bytes: &[Point], size: i64, skip: usize) -> String {
+    let mut grid = Grid::new(size, size, b'.');
+    for &p in &bytes[..skip] {
+        grid[p] = b'#';
     }
-
-    
-    bfs(&grid, (0, 0), (width - 1, height - 1))
+    for &p in &bytes[skip..] {
+        grid[p] = b'#';
+        if bfs(&grid) == 0 {
+            return format!("{},{}", p.x, p.y);
+        }
+    }
+    unreachable!("the exit is never cut off")
 }
 
-fn bfs(grid: &Vec<Vec<char>>, start: (usize, usize), end: (usize, usize)) -> i32 {
+/// Steps from the top-left to the bottom-right corner, or 0 if it is unreachable.
+fn bfs(grid: &Grid<u8>) -> u32 {
+    let end = Point::new(grid.width - 1, grid.height - 1);
     let mut q = VecDeque::new();
-    let mut visited = vec![vec![false; grid[0].len()]; grid.len()];
-    q.push_back((start, 0));
+    let mut visited = grid.same_size_with(false);
+    q.push_back((Point::new(0, 0), 0));
     while let Some((curr, len)) = q.pop_front() {
-        if visited[curr.1][curr.0] {
+        if visited[curr] {
             continue;
         }
-        visited[curr.1][curr.0] = true;
+        visited[curr] = true;
         if curr == end {
             return len;
         }
 
-        let dirs = vec![(0, 1), (0, -1), (1, 0), (-1, 0)];
-        for (dx, dy) in dirs {
-            let x = curr.0 as i32 + dx;
-            let y = curr.1 as i32 + dy;
-            if x < 0 || y < 0 || x >= grid[0].len() as i32 || y >= grid.len() as i32 {
-                continue;
+        for next in curr.neighbors() {
+            if grid.get(next).is_some_and(|&c| c != b'#') {
+                q.push_back((next, len + 1));
             }
-            if grid[y as usize][x as usize] == '#' {
-                continue;
-            }
-            q.push_back(((x as usize, y as usize), len + 1));
         }
     }
     0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const EXAMPLE: &str = "\
+5,4
+4,2
+4,5
+3,0
+2,1
+6,3
+2,4
+1,5
+0,6
+3,3
+2,6
+5,1
+1,2
+5,5
+2,5
+6,5
+1,4
+0,4
+6,4
+1,1
+6,1
+1,0
+0,5
+1,6
+2,0";
+
+    #[test]
+    fn part1_example() {
+        // The example memory space is 7 by 7, and only the first 12 bytes fall.
+        assert_eq!(shortest_path(&parse(EXAMPLE), 7, 12), 22);
+    }
+
+    #[test]
+    fn part2_example() {
+        assert_eq!(first_blocker(&parse(EXAMPLE), 7, 12), "6,1");
+    }
 }

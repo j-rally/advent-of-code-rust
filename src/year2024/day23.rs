@@ -1,12 +1,23 @@
+//! # Day 23: LAN Party
+//!
+//! Part 1 finds triangles by walking every path of three edges that returns to its start. Part 2
+//! finds the largest clique with the Bron–Kerbosch algorithm.
 use std::collections::{HashMap, HashSet, VecDeque};
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn parse(input: &str) -> Graph {
+    let mut graph = Graph {
+        nodes: HashMap::new(),
+    };
+    for line in input.lines() {
+        if let Some((left, right)) = line.split_once('-') {
+            graph.add_node(left.to_string(), right.to_string());
+            graph.add_node(right.to_string(), left.to_string());
+        }
+    }
+    graph
 }
 
-pub fn part1(input: &str) -> i64 {
-    let graph = read_input(input);
+pub fn part1(graph: &Graph) -> usize {
     let mut cycles = HashSet::new();
 
     for node in graph.nodes.values() {
@@ -18,6 +29,8 @@ pub fn part1(input: &str) -> i64 {
                 if path[0] == current {
                     let mut cycle = path.clone();
                     cycle.sort();
+                    // get distinct ids
+                    cycle.dedup();
                     cycles.insert(cycle);
                 }
                 continue;
@@ -25,43 +38,48 @@ pub fn part1(input: &str) -> i64 {
 
             if let Some(next_node) = graph.nodes.get(&current) {
                 for edge in &next_node.edges {
-                        let mut new_path = path.clone();
-                        new_path.push(edge.clone());
-                        queue.push_back((edge.clone(), new_path));
+                    let mut new_path = path.clone();
+                    new_path.push(edge.clone());
+                    queue.push_back((edge.clone(), new_path));
                 }
             }
         }
     }
-    // get distinct ids
-    let distinct:Vec<Vec<String>> = cycles.iter().map(|x| {
-        let mut x = x.clone();
-        x.sort();
-        x.dedup();
-        x
-    }).collect();
-    let distinct:HashSet<Vec<String>> = distinct.iter().cloned().collect();
-    let name_starts_with_t = distinct.iter().filter(|x| x.iter().any(|s|s.starts_with("t"))).count();
 
-    name_starts_with_t as i64
+    cycles
+        .iter()
+        .filter(|x| x.iter().any(|s| s.starts_with('t')))
+        .count()
 }
 
-pub fn part2(input: &str) -> String {
-    let graph = read_input(input);
+pub fn part2(graph: &Graph) -> String {
     let mut maximal_clique = Vec::new();
     let mut current_clique = HashSet::new();
     let mut potential_clique: HashSet<String> = graph.nodes.keys().cloned().collect();
     let mut excluded_nodes = HashSet::new();
 
-    bron_kerbosch(&graph, &mut current_clique, &mut potential_clique, &mut excluded_nodes, &mut maximal_clique);
+    bron_kerbosch(
+        graph,
+        &mut current_clique,
+        &mut potential_clique,
+        &mut excluded_nodes,
+        &mut maximal_clique,
+    );
 
     maximal_clique.sort();
     maximal_clique.join(",")
 }
 
-fn bron_kerbosch(graph: &Graph, current_clique: &mut HashSet<String>, potential_clique: &mut HashSet<String>, excluded_nodes: &mut HashSet<String>, maximal_clique: &mut Vec<String>) {
+fn bron_kerbosch(
+    graph: &Graph,
+    current_clique: &mut HashSet<String>,
+    potential_clique: &mut HashSet<String>,
+    excluded_nodes: &mut HashSet<String>,
+    maximal_clique: &mut Vec<String>,
+) {
     if potential_clique.is_empty() && excluded_nodes.is_empty() {
         if current_clique.len() > maximal_clique.len() {
-            *maximal_clique = current_clique.clone().into_iter().collect();
+            *maximal_clique = current_clique.iter().cloned().collect();
         }
         return;
     }
@@ -71,41 +89,40 @@ fn bron_kerbosch(graph: &Graph, current_clique: &mut HashSet<String>, potential_
         let mut new_clique = current_clique.clone();
         new_clique.insert(node.clone());
 
-        let neighbors: HashSet<String> = graph.nodes[&node].edges.clone();
-        let mut new_potential_clique: HashSet<String> = potential_clique.intersection(&neighbors).cloned().collect();
-        let mut new_excluded_nodes: HashSet<String> = excluded_nodes.intersection(&neighbors).cloned().collect();
+        let neighbors = &graph.nodes[&node].edges;
+        let mut new_potential_clique: HashSet<String> =
+            potential_clique.intersection(neighbors).cloned().collect();
+        let mut new_excluded_nodes: HashSet<String> =
+            excluded_nodes.intersection(neighbors).cloned().collect();
 
-        bron_kerbosch(graph, &mut new_clique, &mut new_potential_clique, &mut new_excluded_nodes, maximal_clique);
+        bron_kerbosch(
+            graph,
+            &mut new_clique,
+            &mut new_potential_clique,
+            &mut new_excluded_nodes,
+            maximal_clique,
+        );
 
         potential_clique.remove(&node);
         excluded_nodes.insert(node);
     }
 }
-fn read_input(input: &str) -> Graph {
-    let mut graph = Graph { nodes: HashMap::new() };
-    for line in input.lines() {
-        if let Some((left, right)) = line.split_once("-") {
-            graph.add_node(left.to_string(), right.to_string());
-            graph.add_node(right.to_string(), left.to_string());
-        }
-    }
-    graph
-}
 
-struct Graph {
+/// The network: each computer and the computers it is connected to.
+pub struct Graph {
     nodes: HashMap<String, Node>,
 }
+
 impl Graph {
     fn add_node(&mut self, id: String, edge: String) {
-        if self.nodes.contains_key(&id) {
-            // add edge
-            self.nodes.get_mut(&id).unwrap().edges.insert(edge);
-        }
-        else{
-            let mut edges = HashSet::new();
-            edges.insert(edge);
-            self.nodes.insert(id.clone(), Node{edges,id:id.clone()});
-        }
+        self.nodes
+            .entry(id.clone())
+            .or_insert_with(|| Node {
+                edges: HashSet::new(),
+                id,
+            })
+            .edges
+            .insert(edge);
     }
 }
 
@@ -115,10 +132,11 @@ struct Node {
 }
 
 #[cfg(test)]
-mod example_tests {
-use super::*;
+mod tests {
+    use super::*;
 
-const EXAMPLE: &str = "kh-tc
+    const EXAMPLE: &str = "\
+kh-tc
 qp-kh
 de-cg
 ka-co
@@ -151,15 +169,13 @@ wh-qp
 tb-vc
 td-yn";
 
-#[test]
-fn part1_test() {
-    assert_eq!(part1(EXAMPLE), 7);
-}
+    #[test]
+    fn part1_example() {
+        assert_eq!(part1(&parse(EXAMPLE)), 7);
+    }
 
-
-
-#[test]
-fn part2_test() {
-    assert_eq!(part2(EXAMPLE), "co,de,ka,ta");
-}
+    #[test]
+    fn part2_example() {
+        assert_eq!(part2(&parse(EXAMPLE)), "co,de,ka,ta");
+    }
 }
