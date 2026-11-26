@@ -1,9 +1,52 @@
-//! # Day 15
+//! # Day 15: Timing is Everything
+//!
+//! Sieve the discs one at a time (Chinese remainder style): once a start time
+//! works for the first k discs, step by the product of their sizes.
 
-pub fn part1(_input: &str) -> String {
-    unimplemented!()
+fn parse(input: &str) -> Vec<(u64, u64)> {
+    input
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(|line| {
+            let n: Vec<u64> = line
+                .split(|c: char| !c.is_ascii_digit())
+                .filter(|s| !s.is_empty())
+                .map(|s| s.parse().unwrap())
+                .collect();
+            // [disc, positions, time, start position]
+            (n[1], n[3])
+        })
+        .collect()
 }
 
-pub fn part2(_input: &str) -> String {
-    unimplemented!()
+fn solve(discs: &[(u64, u64)]) -> u64 {
+    let (mut t, mut step) = (0, 1);
+    for (i, &(size, pos)) in discs.iter().enumerate() {
+        while (pos + t + i as u64 + 1) % size != 0 {
+            t += step;
+        }
+        step *= size;
+    }
+    t
+}
+
+pub fn part1(input: &str) -> u64 {
+    solve(&parse(input))
+}
+
+pub fn part2(input: &str) -> u64 {
+    let mut discs = parse(input);
+    discs.push((11, 0));
+    solve(&discs)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn examples() {
+        let ex = "Disc #1 has 5 positions; at time=0, it is at position 4.\nDisc #2 has 2 positions; at time=0, it is at position 1.\n";
+        assert_eq!(part1(ex), 5);
+    }
 }
