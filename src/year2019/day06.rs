@@ -3,7 +3,10 @@ use std::collections::HashMap;
 pub fn part1(input: &str) -> i64 {
     let tree = Tree::from_input(input);
     // subtract 1 because the root node is not a direct orbit
-    tree.nodes.keys().map(|node| tree.depth("COM",node)).sum::<u32>() as i64
+    tree.nodes
+        .keys()
+        .map(|node| tree.depth("COM", node))
+        .sum::<u32>() as i64
 }
 
 pub fn part2(input: &str) -> u32 {
@@ -38,14 +41,18 @@ impl Tree {
                 _name: child.to_string(),
                 children: vec![],
             });
-            nodes.get_mut(parent).unwrap().children.push(child.to_string());
+            nodes
+                .get_mut(parent)
+                .unwrap()
+                .children
+                .push(child.to_string());
         }
         Tree {
             nodes,
             _root: "COM".to_string(),
         }
     }
-    fn depth(&self,source:&str, target: &str) -> u32 {
+    fn depth(&self, source: &str, target: &str) -> u32 {
         let mut stack = vec![(source, 0)];
         while let Some((node, d)) = stack.pop() {
             if node == target {
@@ -89,4 +96,3 @@ impl Tree {
         self.depth(&root, start) + self.depth(&root, end)
     }
 }
-
