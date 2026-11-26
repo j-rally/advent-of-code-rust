@@ -5,13 +5,13 @@
 //! `c`, read the step from the final `sub b` and count composites directly.
 
 #[derive(Clone, Copy)]
-enum Val {
+pub enum Val {
     Reg(usize),
     Imm(i64),
 }
 
 #[derive(Clone, Copy)]
-enum Ins {
+pub enum Ins {
     Set(usize, Val),
     Sub(usize, Val),
     Mul(usize, Val),
@@ -29,7 +29,7 @@ fn reg(s: &str) -> usize {
     (s.as_bytes()[0] - b'a') as usize
 }
 
-fn read_input(input: &str) -> Vec<Ins> {
+pub fn parse(input: &str) -> Vec<Ins> {
     input
         .lines()
         .filter(|l| !l.trim().is_empty())
@@ -90,24 +90,17 @@ fn is_prime(n: i64) -> bool {
     true
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(prog: &[Ins]) -> usize {
+    execute(prog, 0, prog.len()).1
 }
 
-pub fn part1(input: &str) -> usize {
-    let prog = read_input(input);
-    execute(&prog, 0, prog.len()).1
-}
-
-pub fn part2(input: &str) -> usize {
-    let prog = read_input(input);
+pub fn part2(prog: &[Ins]) -> usize {
     // The setup ends at the first "set f 1", which starts the outer loop.
     let setup = prog
         .iter()
         .position(|ins| matches!(ins, Ins::Set(5, Val::Imm(1))))
         .unwrap();
-    let (regs, _) = execute(&prog, 1, setup);
+    let (regs, _) = execute(prog, 1, setup);
     let (b, c) = (regs[1], regs[2]);
     let step = prog
         .iter()
@@ -137,6 +130,6 @@ mod tests {
     fn mul_counting() {
         // b = 3 iterations of a loop containing one mul each.
         let prog = "set b 3\nmul c 2\nsub b 1\njnz b -2\n";
-        assert_eq!(part1(prog), 3);
+        assert_eq!(part1(&parse(prog)), 3);
     }
 }

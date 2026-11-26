@@ -7,7 +7,9 @@ use rayon::prelude::*;
 
 const N: usize = 300;
 
-fn table(serial: i32) -> Vec<i32> {
+/// Builds the summed-area table of cell power levels for the given grid serial number.
+pub fn parse(input: &str) -> Vec<i32> {
+    let serial: i32 = input.signed();
     let mut sat = vec![0i32; (N + 1) * (N + 1)];
     for y in 1..=N {
         for x in 1..=N {
@@ -36,23 +38,16 @@ fn best(sat: &[i32], size: usize) -> (i32, usize, usize) {
     result
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> String {
-    let sat = table(input.signed());
-    let (_, x, y) = best(&sat, 3);
+pub fn part1(sat: &[i32]) -> String {
+    let (_, x, y) = best(sat, 3);
     format!("{x},{y}")
 }
 
-pub fn part2(input: &str) -> String {
-    let sat = table(input.signed());
+pub fn part2(sat: &[i32]) -> String {
     let (_, x, y, size) = (1..=N)
         .into_par_iter()
         .map(|size| {
-            let (p, x, y) = best(&sat, size);
+            let (p, x, y) = best(sat, size);
             (p, x, y, size)
         })
         .max_by_key(|&(p, x, y, size)| (p, std::cmp::Reverse((x, y, size))))
@@ -66,9 +61,9 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1("18"), "33,45");
-        assert_eq!(part1("42"), "21,61");
-        assert_eq!(part2("18"), "90,269,16");
-        assert_eq!(part2("42"), "232,251,12");
+        assert_eq!(part1(&parse("18")), "33,45");
+        assert_eq!(part1(&parse("42")), "21,61");
+        assert_eq!(part2(&parse("18")), "90,269,16");
+        assert_eq!(part2(&parse("42")), "232,251,12");
     }
 }

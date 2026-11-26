@@ -28,17 +28,17 @@ fn node(nums: &mut impl Iterator<Item = usize>) -> (usize, usize) {
     (sum, value)
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+/// Walks the tree once, returning the metadata sum and the root node value.
+pub fn parse(input: &str) -> (usize, usize) {
+    node(&mut input.iter_unsigned())
 }
 
-pub fn part1(input: &str) -> usize {
-    node(&mut input.iter_unsigned()).0
+pub fn part1(&(sum, _): &(usize, usize)) -> usize {
+    sum
 }
 
-pub fn part2(input: &str) -> usize {
-    node(&mut input.iter_unsigned()).1
+pub fn part2(&(_, value): &(usize, usize)) -> usize {
+    value
 }
 
 #[cfg(test)]
@@ -49,7 +49,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE), 138);
-        assert_eq!(part2(EXAMPLE), 66);
+        assert_eq!(part1(&parse(EXAMPLE)), 138);
+        assert_eq!(part2(&parse(EXAMPLE)), 66);
     }
 }

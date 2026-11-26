@@ -12,14 +12,14 @@ fn find(parent: &mut [usize], mut x: usize) -> usize {
     x
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn parse(input: &str) -> Vec<[i32; 4]> {
+    let nums: Vec<i32> = input.iter_signed().collect();
+    nums.chunks_exact(4)
+        .map(|c| [c[0], c[1], c[2], c[3]])
+        .collect()
 }
 
-pub fn part1(input: &str) -> usize {
-    let nums: Vec<i32> = input.iter_signed().collect();
-    let points: Vec<&[i32]> = nums.chunks_exact(4).collect();
+pub fn part1(points: &[[i32; 4]]) -> usize {
     let mut parent: Vec<usize> = (0..points.len()).collect();
     let mut sets = points.len();
     for i in 0..points.len() {
@@ -37,7 +37,7 @@ pub fn part1(input: &str) -> usize {
     sets
 }
 
-pub fn part2(_input: &str) -> &'static str {
+pub fn part2(_: &[[i32; 4]]) -> &'static str {
     "Merry Christmas!"
 }
 
@@ -52,10 +52,10 @@ mod tests {
         let ex2 = "-1,2,2,0\n0,0,2,-2\n0,0,0,-2\n-1,2,0,0\n-2,-2,-2,2\n3,0,2,-1\n-1,3,2,2\n-1,0,-1,0\n0,2,1,-2\n3,0,0,0\n";
         let ex3 = "1,-1,0,1\n2,0,-1,0\n3,2,-1,0\n0,0,3,1\n0,0,-1,-1\n2,3,-2,0\n-2,2,0,0\n2,-2,0,-1\n1,-1,0,-1\n3,2,0,2\n";
         let ex4 = "1,-1,-1,-2\n-2,-2,0,1\n0,2,1,3\n-2,3,-2,1\n0,2,3,-2\n-1,-1,1,-2\n0,-2,-1,0\n-2,2,3,-1\n1,2,2,0\n-1,-2,0,-2\n";
-        assert_eq!(part1(ex1), 2);
-        assert_eq!(part1(ex2), 4);
-        assert_eq!(part1(ex3), 3);
-        assert_eq!(part1(ex4), 8);
-        assert_eq!(part2(""), "Merry Christmas!");
+        assert_eq!(part1(&parse(ex1)), 2);
+        assert_eq!(part1(&parse(ex2)), 4);
+        assert_eq!(part1(&parse(ex3)), 3);
+        assert_eq!(part1(&parse(ex4)), 8);
+        assert_eq!(part2(&parse(ex4)), "Merry Christmas!");
     }
 }

@@ -5,7 +5,7 @@
 use std::cmp::Reverse;
 
 #[derive(Clone)]
-struct Group {
+pub struct Group {
     units: u32,
     hp: u32,
     damage: u32,
@@ -32,7 +32,7 @@ impl Group {
     }
 }
 
-fn read_input(input: &str) -> Vec<Group> {
+pub fn parse(input: &str) -> Vec<Group> {
     let mut kinds: Vec<String> = Vec::new();
     let mut bit = |name: &str| {
         let name = name.trim().trim_end_matches([',', ';', ')']).to_string();
@@ -83,7 +83,8 @@ fn read_input(input: &str) -> Vec<Group> {
 
 /// Fights to the end. Returns the winning side (`Some(true)` = infection) and units left,
 /// or `None` on a stalemate.
-fn fight(mut groups: Vec<Group>, boost: u32) -> Option<(bool, u32)> {
+fn fight(groups: &[Group], boost: u32) -> Option<(bool, u32)> {
+    let mut groups = groups.to_vec();
     for g in groups.iter_mut().filter(|g| !g.infection) {
         g.damage += boost;
     }
@@ -138,19 +139,13 @@ fn fight(mut groups: Vec<Group>, boost: u32) -> Option<(bool, u32)> {
     }
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(groups: &[Group]) -> u32 {
+    fight(groups, 0).unwrap().1
 }
 
-pub fn part1(input: &str) -> u32 {
-    fight(read_input(input), 0).unwrap().1
-}
-
-pub fn part2(input: &str) -> u32 {
-    let groups = read_input(input);
+pub fn part2(groups: &[Group]) -> u32 {
     (1..)
-        .find_map(|boost| match fight(groups.clone(), boost) {
+        .find_map(|boost| match fight(groups, boost) {
             Some((false, units)) => Some(units),
             _ => None,
         })
@@ -173,8 +168,9 @@ Infection:
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE), 5216);
-        assert_eq!(fight(read_input(EXAMPLE), 1570), Some((false, 51)));
-        assert_eq!(part2(EXAMPLE), 51);
+        let groups = parse(EXAMPLE);
+        assert_eq!(part1(&groups), 5216);
+        assert_eq!(fight(&groups, 1570), Some((false, 51)));
+        assert_eq!(part2(&groups), 51);
     }
 }

@@ -4,7 +4,7 @@
 //! occupancy grid detects collisions as soon as a cart moves.
 
 #[derive(Clone, Copy)]
-struct Cart {
+pub struct Cart {
     pos: usize,
     dx: i32,
     dy: i32,
@@ -12,13 +12,13 @@ struct Cart {
     alive: bool,
 }
 
-struct Track {
+pub struct Track {
     grid: Vec<u8>,
     width: usize,
     carts: Vec<Cart>,
 }
 
-fn read_input(input: &str) -> Track {
+pub fn parse(input: &str) -> Track {
     let lines: Vec<&str> = input
         .lines()
         .map(|l| l.trim_end_matches('\r'))
@@ -53,12 +53,10 @@ fn read_input(input: &str) -> Track {
 }
 
 /// Runs the simulation, returning the first crash site and the last surviving cart.
-fn simulate(input: &str, stop_at_first: bool) -> String {
-    let Track {
-        grid,
-        width,
-        mut carts,
-    } = read_input(input);
+fn simulate(track: &Track, stop_at_first: bool) -> String {
+    let Track { grid, width, .. } = track;
+    let width = *width;
+    let mut carts = track.carts.clone();
     let mut occupied = vec![usize::MAX; grid.len()];
     for (i, c) in carts.iter().enumerate() {
         occupied[c.pos] = i;
@@ -107,17 +105,12 @@ fn simulate(input: &str, stop_at_first: bool) -> String {
     }
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(track: &Track) -> String {
+    simulate(track, true)
 }
 
-pub fn part1(input: &str) -> String {
-    simulate(input, true)
-}
-
-pub fn part2(input: &str) -> String {
-    simulate(input, false)
+pub fn part2(track: &Track) -> String {
+    simulate(track, false)
 }
 
 #[cfg(test)]
@@ -143,7 +136,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE1), "7,3");
-        assert_eq!(part2(EXAMPLE2), "6,4");
+        assert_eq!(part1(&parse(EXAMPLE1)), "7,3");
+        assert_eq!(part2(&parse(EXAMPLE2)), "6,4");
     }
 }

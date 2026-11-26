@@ -9,7 +9,7 @@ const CLAY: u8 = 1;
 const FLOWING: u8 = 2;
 const STILL: u8 = 3;
 
-struct Ground {
+pub struct Ground {
     cells: Vec<u8>,
     width: usize,
     x0: usize,
@@ -69,7 +69,8 @@ impl Ground {
     }
 }
 
-fn simulate(input: &str) -> Ground {
+/// Reads the clay veins and lets the water settle; both parts count the result.
+pub fn parse(input: &str) -> Ground {
     let mut veins = Vec::new();
     for line in input.lines().map(str::trim).filter(|l| !l.is_empty()) {
         let v: Vec<usize> = line.iter_unsigned().collect();
@@ -109,17 +110,12 @@ fn count(ground: &Ground, kinds: &[u8]) -> usize {
         .count()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(ground: &Ground) -> usize {
+    count(ground, &[FLOWING, STILL])
 }
 
-pub fn part1(input: &str) -> usize {
-    count(&simulate(input), &[FLOWING, STILL])
-}
-
-pub fn part2(input: &str) -> usize {
-    count(&simulate(input), &[STILL])
+pub fn part2(ground: &Ground) -> usize {
+    count(ground, &[STILL])
 }
 
 #[cfg(test)]
@@ -139,7 +135,7 @@ y=13, x=498..504
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE), 57);
-        assert_eq!(part2(EXAMPLE), 29);
+        assert_eq!(part1(&parse(EXAMPLE)), 57);
+        assert_eq!(part2(&parse(EXAMPLE)), 29);
     }
 }

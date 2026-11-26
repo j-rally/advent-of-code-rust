@@ -4,12 +4,14 @@
 //! seen states and skips ahead.
 use rustc_hash::FxHashMap;
 
-struct Area {
+/// The map with a one-cell border of blanks, so every real cell has eight neighbours.
+#[derive(Clone)]
+pub struct Area {
     cells: Vec<u8>,
     width: usize,
 }
 
-fn read_input(input: &str) -> Area {
+pub fn parse(input: &str) -> Area {
     let lines: Vec<&str> = input
         .lines()
         .map(str::trim)
@@ -65,22 +67,17 @@ fn value(cells: &[u8]) -> usize {
     trees * yards
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> usize {
-    let mut area = read_input(input);
+pub fn part1(area: &Area) -> usize {
+    let mut area = area.clone();
     for _ in 0..10 {
         area.cells = step(&area);
     }
     value(&area.cells)
 }
 
-pub fn part2(input: &str) -> usize {
+pub fn part2(area: &Area) -> usize {
     const TARGET: usize = 1_000_000_000;
-    let mut area = read_input(input);
+    let mut area = area.clone();
     let mut seen: FxHashMap<Vec<u8>, usize> = FxHashMap::default();
     let mut history: Vec<Vec<u8>> = Vec::new();
     for minute in 0.. {
@@ -117,6 +114,6 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE), 1147);
+        assert_eq!(part1(&parse(EXAMPLE)), 1147);
     }
 }

@@ -13,13 +13,13 @@ fn extend(board: &mut Vec<u8>, a: &mut usize, b: &mut usize) {
     *b = (*b + 1 + board[*b] as usize) % board.len();
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+/// The puzzle input as a list of digits.
+pub fn parse(input: &str) -> Vec<u8> {
+    input.trim().bytes().map(|b| b - b'0').collect()
 }
 
-pub fn part1(input: &str) -> String {
-    let n: usize = input.trim().parse().unwrap();
+pub fn part1(digits: &[u8]) -> String {
+    let n = digits.iter().fold(0, |n, &d| n * 10 + d as usize);
     let mut board = vec![3, 7];
     let (mut a, mut b) = (0, 1);
     while board.len() < n + 10 {
@@ -31,8 +31,7 @@ pub fn part1(input: &str) -> String {
         .collect()
 }
 
-pub fn part2(input: &str) -> usize {
-    let target: Vec<u8> = input.trim().bytes().map(|b| b - b'0').collect();
+pub fn part2(target: &[u8]) -> usize {
     let mut board = Vec::with_capacity(32_000_000);
     board.extend([3, 7]);
     let (mut a, mut b) = (0, 1);
@@ -40,7 +39,7 @@ pub fn part2(input: &str) -> usize {
     loop {
         extend(&mut board, &mut a, &mut b);
         while checked + target.len() <= board.len() {
-            if board[checked..checked + target.len()] == target[..] {
+            if board[checked..checked + target.len()] == *target {
                 return checked;
             }
             checked += 1;
@@ -54,13 +53,13 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1("9"), "5158916779");
-        assert_eq!(part1("5"), "0124515891");
-        assert_eq!(part1("18"), "9251071085");
-        assert_eq!(part1("2018"), "5941429882");
-        assert_eq!(part2("51589"), 9);
-        assert_eq!(part2("01245"), 5);
-        assert_eq!(part2("92510"), 18);
-        assert_eq!(part2("59414"), 2018);
+        assert_eq!(part1(&parse("9")), "5158916779");
+        assert_eq!(part1(&parse("5")), "0124515891");
+        assert_eq!(part1(&parse("18")), "9251071085");
+        assert_eq!(part1(&parse("2018")), "5941429882");
+        assert_eq!(part2(&parse("51589")), 9);
+        assert_eq!(part2(&parse("01245")), 5);
+        assert_eq!(part2(&parse("92510")), 18);
+        assert_eq!(part2(&parse("59414")), 2018);
     }
 }

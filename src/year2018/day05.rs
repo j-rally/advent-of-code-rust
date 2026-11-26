@@ -15,17 +15,16 @@ fn react(polymer: impl Iterator<Item = u8>) -> Vec<u8> {
     stack
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+/// Returns the fully reacted polymer.
+pub fn parse(input: &str) -> Vec<u8> {
+    react(input.trim().bytes())
 }
 
-pub fn part1(input: &str) -> usize {
-    react(input.trim().bytes()).len()
+pub fn part1(polymer: &[u8]) -> usize {
+    polymer.len()
 }
 
-pub fn part2(input: &str) -> usize {
-    let base = react(input.trim().bytes());
+pub fn part2(base: &[u8]) -> usize {
     (b'a'..=b'z')
         .map(|c| react(base.iter().copied().filter(|&b| b | 0x20 != c)).len())
         .min()
@@ -38,7 +37,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1("dabAcCaCBAcCcaDA\n"), 10);
-        assert_eq!(part2("dabAcCaCBAcCcaDA\n"), 4);
+        assert_eq!(part1(&parse("dabAcCaCBAcCcaDA\n")), 10);
+        assert_eq!(part2(&parse("dabAcCaCBAcCcaDA\n")), 4);
     }
 }

@@ -3,7 +3,8 @@
 //! A single pass state machine: track group depth for the score, and count non-cancelled
 //! characters inside garbage for part 2.
 
-fn solve(input: &str) -> (u32, u32) {
+/// Scans the stream once, returning the total group score and the garbage character count.
+pub fn parse(input: &str) -> (u32, u32) {
     let mut bytes = input.trim().bytes();
     let (mut depth, mut score, mut garbage_count) = (0, 0, 0);
     let mut garbage = false;
@@ -31,17 +32,12 @@ fn solve(input: &str) -> (u32, u32) {
     (score, garbage_count)
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(&(score, _): &(u32, u32)) -> u32 {
+    score
 }
 
-pub fn part1(input: &str) -> u32 {
-    solve(input).0
-}
-
-pub fn part2(input: &str) -> u32 {
-    solve(input).1
+pub fn part2(&(_, garbage): &(u32, u32)) -> u32 {
+    garbage
 }
 
 #[cfg(test)]
@@ -50,18 +46,18 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1("{}"), 1);
-        assert_eq!(part1("{{{}}}"), 6);
-        assert_eq!(part1("{{},{}}"), 5);
-        assert_eq!(part1("{{<ab>},{<ab>},{<ab>},{<ab>}}"), 9);
-        assert_eq!(part1("{{<!!>},{<!!>},{<!!>},{<!!>}}"), 9);
-        assert_eq!(part1("{{<a!>},{<a!>},{<a!>},{<ab>}}"), 3);
-        assert_eq!(part2("<>"), 0);
-        assert_eq!(part2("<random characters>"), 17);
-        assert_eq!(part2("<<<<>"), 3);
-        assert_eq!(part2("<{!>}>"), 2);
-        assert_eq!(part2("<!!>"), 0);
-        assert_eq!(part2("<!!!>>"), 0);
-        assert_eq!(part2("<{o\"i!a,<{i<a>"), 10);
+        assert_eq!(part1(&parse("{}")), 1);
+        assert_eq!(part1(&parse("{{{}}}")), 6);
+        assert_eq!(part1(&parse("{{},{}}")), 5);
+        assert_eq!(part1(&parse("{{<ab>},{<ab>},{<ab>},{<ab>}}")), 9);
+        assert_eq!(part1(&parse("{{<!!>},{<!!>},{<!!>},{<!!>}}")), 9);
+        assert_eq!(part1(&parse("{{<a!>},{<a!>},{<a!>},{<ab>}}")), 3);
+        assert_eq!(part2(&parse("<>")), 0);
+        assert_eq!(part2(&parse("<random characters>")), 17);
+        assert_eq!(part2(&parse("<<<<>")), 3);
+        assert_eq!(part2(&parse("<{!>}>")), 2);
+        assert_eq!(part2(&parse("<!!>")), 0);
+        assert_eq!(part2(&parse("<!!!>>")), 0);
+        assert_eq!(part2(&parse("<{o\"i!a,<{i<a>")), 10);
     }
 }

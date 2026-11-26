@@ -3,7 +3,8 @@
 //! Follow the path from the `|` in the top row, going straight until a `+`, where we turn
 //! to whichever perpendicular neighbour is not blank. Letters are collected, steps counted.
 
-fn walk(input: &str) -> (String, usize) {
+/// Walks the path once, returning the letters seen and the number of steps taken.
+pub fn parse(input: &str) -> (String, usize) {
     let grid: Vec<&[u8]> = input.lines().map(str::as_bytes).collect();
     let get = |x: i64, y: i64| -> u8 {
         if x < 0 || y < 0 {
@@ -41,17 +42,12 @@ fn walk(input: &str) -> (String, usize) {
     (letters, steps)
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1((letters, _): &(String, usize)) -> &str {
+    letters
 }
 
-pub fn part1(input: &str) -> String {
-    walk(input).0
-}
-
-pub fn part2(input: &str) -> usize {
-    walk(input).1
+pub fn part2(&(_, steps): &(String, usize)) -> usize {
+    steps
 }
 
 #[cfg(test)]
@@ -70,7 +66,7 @@ mod tests {
             "",
         ]
         .join("\n");
-        assert_eq!(part1(&example), "ABCDEF");
-        assert_eq!(part2(&example), 38);
+        assert_eq!(part1(&parse(&example)), "ABCDEF");
+        assert_eq!(part2(&parse(&example)), 38);
     }
 }

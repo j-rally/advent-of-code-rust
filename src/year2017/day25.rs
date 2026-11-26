@@ -23,7 +23,14 @@ fn state_index(s: &str) -> usize {
     (s.as_bytes()[0] - b'A') as usize
 }
 
-fn read_input(input: &str) -> (usize, usize, Vec<[Action; 2]>) {
+pub struct Blueprint {
+    start: usize,
+    steps: usize,
+    /// Indexed by state, then by the current tape value.
+    table: Vec<[Action; 2]>,
+}
+
+pub fn parse(input: &str) -> Blueprint {
     let lines: Vec<&str> = input
         .lines()
         .map(str::trim)
@@ -50,19 +57,23 @@ fn read_input(input: &str) -> (usize, usize, Vec<[Action; 2]>) {
             };
         }
     }
-    (start, steps, table)
+    Blueprint {
+        start,
+        steps,
+        table,
+    }
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
-}
-
-pub fn part1(input: &str) -> usize {
-    let (mut state, steps, table) = read_input(input);
+pub fn part1(blueprint: &Blueprint) -> usize {
+    let Blueprint {
+        start,
+        steps,
+        table,
+    } = blueprint;
+    let mut state = *start;
     let mut tape: VecDeque<u8> = VecDeque::from([0]);
     let mut pos = 0;
-    for _ in 0..steps {
+    for _ in 0..*steps {
         let action = table[state][tape[pos] as usize];
         tape[pos] = action.write;
         if action.right {
@@ -80,7 +91,7 @@ pub fn part1(input: &str) -> usize {
     tape.iter().filter(|&&v| v == 1).count()
 }
 
-pub fn part2(_input: &str) -> &'static str {
+pub fn part2(_: &Blueprint) -> &'static str {
     "Merry Christmas!"
 }
 
@@ -114,7 +125,7 @@ In state B:
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE), 3);
-        assert_eq!(part2(EXAMPLE), "Merry Christmas!");
+        assert_eq!(part1(&parse(EXAMPLE)), 3);
+        assert_eq!(part2(&parse(EXAMPLE)), "Merry Christmas!");
     }
 }

@@ -3,7 +3,7 @@
 //! The program computes the sum of divisors of a number set up by an initialisation block.
 //! We run the elfcode until it first jumps back to instruction 1 (the main loop), take the
 //! largest register as that number, and sum its divisors directly.
-use super::day16::{execute, parse_program, Program};
+use super::day16::{Program, execute, parse_program};
 
 /// Runs the program from scratch with the given registers until `stop` returns true or it
 /// halts. Returns the registers.
@@ -40,11 +40,14 @@ fn divisor_sum(n: usize) -> usize {
     sum
 }
 
-fn solve(input: &str, r0: usize) -> usize {
-    let program = parse_program(input);
+pub fn parse(input: &str) -> Program {
+    parse_program(input)
+}
+
+fn solve(program: &Program, r0: usize) -> usize {
     let mut steps = 0;
     let mut reached_loop = false;
-    let regs = run(&program, [r0, 0, 0, 0, 0, 0], |ip, _| {
+    let regs = run(program, [r0, 0, 0, 0, 0, 0], |ip, _| {
         steps += 1;
         reached_loop = steps > 1 && ip == 1;
         reached_loop
@@ -56,17 +59,12 @@ fn solve(input: &str, r0: usize) -> usize {
     }
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(program: &Program) -> usize {
+    solve(program, 0)
 }
 
-pub fn part1(input: &str) -> usize {
-    solve(input, 0)
-}
-
-pub fn part2(input: &str) -> usize {
-    solve(input, 1)
+pub fn part2(program: &Program) -> usize {
+    solve(program, 1)
 }
 
 #[cfg(test)]
@@ -85,8 +83,8 @@ seti 9 0 5
 ";
 
     #[test]
-    fn example() {
-        let program = parse_program(EXAMPLE);
+    fn examples() {
+        let program = parse(EXAMPLE);
         let regs = run(&program, [0; 6], |_, _| false);
         assert_eq!(regs, [6, 5, 6, 0, 0, 9]);
         assert_eq!(divisor_sum(12), 28);

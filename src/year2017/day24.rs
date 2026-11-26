@@ -3,7 +3,7 @@
 //! Depth-first search over all bridges, with a bitmask of used components. A single search
 //! records both the strongest bridge and the strongest of the longest bridges.
 
-fn read_input(input: &str) -> Vec<(u32, u32)> {
+fn components(input: &str) -> Vec<(u32, u32)> {
     input
         .lines()
         .filter(|l| !l.trim().is_empty())
@@ -14,7 +14,7 @@ fn read_input(input: &str) -> Vec<(u32, u32)> {
         .collect()
 }
 
-struct Best {
+pub struct Best {
     strongest: u32,
     longest: (u32, u32),
 }
@@ -44,8 +44,9 @@ fn dfs(parts: &[(u32, u32)], port: u32, used: u64, strength: u32, length: u32, b
     }
 }
 
-fn solve(input: &str) -> Best {
-    let parts = read_input(input);
+/// Runs the search once; both parts read their answer from the result.
+pub fn parse(input: &str) -> Best {
+    let parts = components(input);
     assert!(parts.len() <= 64, "too many components for a u64 mask");
     let mut best = Best {
         strongest: 0,
@@ -55,17 +56,12 @@ fn solve(input: &str) -> Best {
     best
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(best: &Best) -> u32 {
+    best.strongest
 }
 
-pub fn part1(input: &str) -> u32 {
-    solve(input).strongest
-}
-
-pub fn part2(input: &str) -> u32 {
-    solve(input).longest.1
+pub fn part2(best: &Best) -> u32 {
+    best.longest.1
 }
 
 #[cfg(test)]
@@ -76,7 +72,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1(EXAMPLE), 31);
-        assert_eq!(part2(EXAMPLE), 19);
+        assert_eq!(part1(&parse(EXAMPLE)), 31);
+        assert_eq!(part2(&parse(EXAMPLE)), 19);
     }
 }

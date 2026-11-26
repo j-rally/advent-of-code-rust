@@ -5,11 +5,15 @@
 
 use rustc_hash::FxHashMap;
 
-fn solve(input: &str) -> (usize, usize) {
-    let mut banks: Vec<u32> = input
+pub fn parse(input: &str) -> Vec<u32> {
+    input
         .split_whitespace()
         .map(|n| n.parse().unwrap())
-        .collect();
+        .collect()
+}
+
+fn solve(banks: &[u32]) -> (usize, usize) {
+    let mut banks = banks.to_vec();
     let n = banks.len();
     let mut seen: FxHashMap<Vec<u32>, usize> = FxHashMap::default();
     let mut step = 0;
@@ -33,17 +37,12 @@ fn solve(input: &str) -> (usize, usize) {
     }
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(banks: &[u32]) -> usize {
+    solve(banks).0
 }
 
-pub fn part1(input: &str) -> usize {
-    solve(input).0
-}
-
-pub fn part2(input: &str) -> usize {
-    solve(input).1
+pub fn part2(banks: &[u32]) -> usize {
+    solve(banks).1
 }
 
 #[cfg(test)]
@@ -52,7 +51,7 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(part1("0 2 7 0"), 5);
-        assert_eq!(part2("0 2 7 0"), 4);
+        assert_eq!(part1(&parse("0 2 7 0")), 5);
+        assert_eq!(part2(&parse("0 2 7 0")), 4);
     }
 }

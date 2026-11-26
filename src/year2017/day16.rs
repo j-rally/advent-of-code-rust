@@ -5,13 +5,13 @@
 
 use rustc_hash::FxHashMap;
 
-enum Move {
+pub enum Move {
     Spin(usize),
     Exchange(usize, usize),
     Partner(u8, u8),
 }
 
-fn read_input(input: &str) -> Vec<Move> {
+pub fn parse(input: &str) -> Vec<Move> {
     input
         .trim()
         .split(',')
@@ -48,8 +48,7 @@ fn dance(line: &mut [u8], moves: &[Move]) {
     }
 }
 
-fn run(input: &str, programs: u8, times: usize) -> String {
-    let moves = read_input(input);
+fn run(moves: &[Move], programs: u8, times: usize) -> String {
     let mut line: Vec<u8> = (b'a'..b'a' + programs).collect();
     let mut seen: FxHashMap<Vec<u8>, usize> = FxHashMap::default();
     let mut history: Vec<Vec<u8>> = Vec::new();
@@ -61,22 +60,17 @@ fn run(input: &str, programs: u8, times: usize) -> String {
         }
         seen.insert(line.clone(), i);
         history.push(line.clone());
-        dance(&mut line, &moves);
+        dance(&mut line, moves);
     }
     String::from_utf8(line).unwrap()
 }
 
-/// Passes the raw input through; each part parses what it needs.
-pub fn parse(input: &str) -> &str {
-    input
+pub fn part1(moves: &[Move]) -> String {
+    run(moves, 16, 1)
 }
 
-pub fn part1(input: &str) -> String {
-    run(input, 16, 1)
-}
-
-pub fn part2(input: &str) -> String {
-    run(input, 16, 1_000_000_000)
+pub fn part2(moves: &[Move]) -> String {
+    run(moves, 16, 1_000_000_000)
 }
 
 #[cfg(test)]
@@ -85,11 +79,9 @@ mod tests {
 
     #[test]
     fn examples() {
-        assert_eq!(run("s1,x3/4,pe/b", 5, 1), "baedc");
-        assert_eq!(run("s1,x3/4,pe/b", 5, 2), "ceadb");
-        assert_eq!(
-            run("s1,x3/4,pe/b", 5, 1_000_000_000),
-            run("s1,x3/4,pe/b", 5, 4)
-        );
+        let moves = parse("s1,x3/4,pe/b");
+        assert_eq!(run(&moves, 5, 1), "baedc");
+        assert_eq!(run(&moves, 5, 2), "ceadb");
+        assert_eq!(run(&moves, 5, 1_000_000_000), run(&moves, 5, 4));
     }
 }
