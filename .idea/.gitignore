@@ -8,3 +8,5 @@
 /dataSources/
 /dataSources.local.xml
 
+# Copilot plugin state
+/copilot.*.xml

@@ -2,7 +2,6 @@
 
 use std::cmp::Reverse;
 use std::collections::HashMap;
-use std::iter::Map;
 
 /// Parsed once, then shared by both parts.
 pub fn parse(input: &str) -> Vec<&str> {
@@ -30,7 +29,7 @@ pub fn part1(input: &[&str]) -> usize {
     println!("{:?}", top_3); // [(10, 3), (20, 2), (30, 1)]
 
     let mut sum = 1;
-    top_3.iter().for_each(|&(id, count)| {
+    top_3.iter().for_each(|&(id, _)| {
         sum *= id;
     });
 
@@ -58,7 +57,7 @@ pub fn part2(input: &[&str]) -> usize {
     println!("{:?}", top_3); // [(10, 3), (20, 2), (30, 1)]
 
     let mut sum = 1;
-    top_3.iter().for_each(|&(id, count)| {
+    top_3.iter().for_each(|&(id, _)| {
         sum *= id;
     });
 
