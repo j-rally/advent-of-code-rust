@@ -1,67 +1,28 @@
 //! # Day 1: Dusty Shed
-
+//!
+//! Counts how often each ID appears and ranks the IDs from most to least common. Part one
+//! multiplies the first three, part two the last three.
+use rustc_hash::FxHashMap;
 use std::cmp::Reverse;
-use std::collections::HashMap;
 
-/// Parsed once, then shared by both parts.
-pub fn parse(input: &str) -> Vec<&str> {
-    input.lines().collect()
+/// Distinct IDs, most common first. Ties are broken by ID so the order never depends on
+/// hash map iteration order.
+pub fn parse(input: &str) -> Vec<usize> {
+    let mut counts = FxHashMap::default();
+    for id in input.split_ascii_whitespace().map(|s| s.parse().unwrap()) {
+        *counts.entry(id).or_insert(0) += 1;
+    }
+    let mut ranked: Vec<(usize, usize)> = counts.into_iter().collect();
+    ranked.sort_unstable_by_key(|&(id, count)| (Reverse(count), id));
+    ranked.into_iter().map(|(id, _)| id).collect()
 }
 
-pub fn part1(input: &[&str]) -> usize {
-    let mut freq = HashMap::new();
-    input
-        .iter()
-        .map(|line| line.parse::<usize>().unwrap())
-        .for_each(|n| {
-            *freq.entry(n).or_insert(0) += 1;
-        });
-
-    // 1. Move (key, count) pairs into a Vec so they can be sorted
-    let mut counts: Vec<(usize, usize)> = freq.into_iter().collect();
-
-    // 2. Sort descending by count (the second tuple element)
-    counts.sort_by_key(|&(_id, count)| Reverse(count));
-
-    // 3. Take the top 3
-    let top_3: Vec<(usize, usize)> = counts.into_iter().take(3).collect();
-
-    println!("{:?}", top_3); // [(10, 3), (20, 2), (30, 1)]
-
-    let mut sum = 1;
-    top_3.iter().for_each(|&(id, _)| {
-        sum *= id;
-    });
-
-    sum
+pub fn part1(ids: &[usize]) -> usize {
+    ids.iter().take(3).product()
 }
 
-pub fn part2(input: &[&str]) -> usize {
-    let mut freq = HashMap::new();
-    input
-        .iter()
-        .map(|line| line.parse::<usize>().unwrap())
-        .for_each(|n| {
-            *freq.entry(n).or_insert(0) += 1;
-        });
-
-    // 1. Move (key, count) pairs into a Vec so they can be sorted
-    let mut counts: Vec<(usize, usize)> = freq.into_iter().collect();
-
-    // 2. Sort asc by count (the second tuple element)
-    counts.sort_by_key(|&(_id, count)| count);
-
-    // 3. Take the top 3
-    let top_3: Vec<(usize, usize)> = counts.into_iter().take(3).collect();
-
-    println!("{:?}", top_3); // [(10, 3), (20, 2), (30, 1)]
-
-    let mut sum = 1;
-    top_3.iter().for_each(|&(id, _)| {
-        sum *= id;
-    });
-
-    sum
+pub fn part2(ids: &[usize]) -> usize {
+    ids.iter().rev().take(3).product()
 }
 
 #[cfg(test)]
@@ -92,14 +53,12 @@ mod tests {
 "#;
 
     #[test]
-    #[ignore = "fill in the expected example answer"]
     fn part1_example() {
-        assert_eq!(part1(&parse(EXAMPLE)), 0);
+        assert_eq!(part1(&parse(EXAMPLE)), 186276);
     }
 
     #[test]
-    #[ignore = "fill in the expected example answer"]
     fn part2_example() {
-        assert_eq!(part2(&parse(EXAMPLE)), 0);
+        assert_eq!(part2(&parse(EXAMPLE)), 193050);
     }
 }
