@@ -20,3 +20,9 @@ harness = false
 
 [workspace]
 members = [".", "tools/aoc-tool"]
+
+# Used by `cargo today` / `cargo submit`: release speed, but incremental, so editing one day
+# doesn't re-optimize every solution in the crate (~15s -> ~1s).
+[profile.today]
+inherits = "release"
+incremental = true

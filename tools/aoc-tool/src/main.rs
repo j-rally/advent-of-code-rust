@@ -139,7 +139,7 @@ fn start(args: &[String]) -> Result<()> {
 fn today(_args: &[String]) -> Result<()> {
     let (year, day) = current()?;
     let status = Command::new(env::var("CARGO").unwrap_or("cargo".into()))
-        .args(["run", "--release", "--bin", "aoc", "--"])
+        .args(["run", "--profile", "today", "--bin", "aoc", "--"])
         .arg(format!("year{year}::day{day:02}"))
         .arg("--check")
         .status()
@@ -372,7 +372,7 @@ fn run_solution(year: u32, day: u32, part: u32) -> Result<String> {
     println!("running {year} day {day} to get the part {part} answer…");
     // Build progress and errors go to stderr, shown live; only stdout is parsed.
     let output = Command::new(env::var("CARGO").unwrap_or("cargo".into()))
-        .args(["run", "--release", "--bin", "aoc", "--"])
+        .args(["run", "--profile", "today", "--bin", "aoc", "--"])
         .arg(format!("year{year}::day{day:02}"))
         .stderr(std::process::Stdio::inherit())
         .output()
