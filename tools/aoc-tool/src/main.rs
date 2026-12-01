@@ -87,6 +87,12 @@ fn start(args: &[String]) -> Result<()> {
     if updated != lib {
         fs::write("src/lib.rs", updated).map_err(|e| e.to_string())?;
     }
+    let mod_path = path.with_file_name("mod.rs");
+    let mod_rs = fs::read_to_string(&mod_path).unwrap_or_default();
+    let updated = register_mod(&mod_rs, year, day);
+    if updated != mod_rs {
+        fs::write(&mod_path, updated).map_err(|e| e.to_string())?;
+    }
 
     let input_dir = PathBuf::from(format!("input/year{year}"));
     fs::create_dir_all(&input_dir).map_err(|e| e.to_string())?;
@@ -513,7 +519,7 @@ mod tests {{
 }
 
 /// Adds `dayDD` to the year's line in the `solutions! {{ … }}` list in `src/lib.rs`, adding a line
-/// for the year when it is new. Idempotent.
+/// (and a `pub mod yearYYYY;` before the list) when the year is new. Idempotent.
 fn register(lib: &str, year: u32, day: u32) -> Result<String> {
     let day_ident = format!("day{day:02}");
     let start = lib
@@ -547,11 +553,32 @@ fn register(lib: &str, year: u32, day: u32) -> Result<String> {
     }
 
     let mut out = lib.to_string();
-    out.insert_str(
-        end + 1,
-        &format!("    /// Advent of Code {year}.\n    {year_ident}: {day_ident};\n"),
-    );
+    out.insert_str(end + 1, &format!("    {year_ident}: {day_ident};\n"));
+    let decl = format!("pub mod {year_ident};\n");
+    if !out.lines().any(|l| l.trim() == decl.trim()) {
+        out.insert_str(start, &format!("{decl}\n"));
+    }
     Ok(out)
+}
+
+/// Adds `pub mod dayDD;` to a year's `src/yearYYYY/mod.rs`, creating its contents when empty.
+/// Idempotent.
+fn register_mod(mod_rs: &str, year: u32, day: u32) -> String {
+    let decl = format!("pub mod day{day:02};");
+    if mod_rs.lines().any(|l| l.trim() == decl) {
+        return mod_rs.to_string();
+    }
+    let mut out = if mod_rs.trim().is_empty() {
+        format!("//! Advent of Code {year}.\n\n")
+    } else {
+        mod_rs.to_string()
+    };
+    if !out.ends_with('\n') {
+        out.push('\n');
+    }
+    out.push_str(&decl);
+    out.push('\n');
+    out
 }
 
 fn open_in_editor(files: &[&Path]) {
@@ -638,41 +665,42 @@ mod tests {
     fn registers_days() {
         let lib = "macro_rules! solutions {}
 
+pub mod year2019;
+pub mod year2025;
+
 solutions! {
-    /// x
-    year2019 (intcode): day01, day02;
+    year2019: day01, day02;
     year2025: day01;
 }
 ";
         let out = register(lib, 2019, 3).unwrap();
         assert!(
-            out.contains(
-                "year2019 (intcode): day01, day02, day03;
-"
-            ),
+            out.contains("    year2019: day01, day02, day03;\n"),
             "{out}"
         );
         assert_eq!(register(&out, 2019, 3).unwrap(), out);
         let out = register(&out, 2026, 1).unwrap();
         assert!(
-            out.ends_with(
-                "    year2025: day01;
-    /// Advent of Code 2026.
-    year2026: day01;
-}
-"
-            ),
+            out.ends_with("    year2025: day01;\n    year2026: day01;\n}\n"),
             "{out}"
         );
-        let out = register(&out, 2026, 2).unwrap();
         assert!(
-            out.contains(
-                "    year2026: day01, day02;
-}"
-            ),
+            out.contains("pub mod year2025;\n\npub mod year2026;\n\nsolutions! {"),
             "{out}"
         );
+        let out2 = register(&out, 2026, 2).unwrap();
+        assert!(out2.contains("    year2026: day01, day02;\n}"), "{out2}");
+        assert_eq!(out2.matches("pub mod year2026;").count(), 1);
         assert!(register("no list", 2026, 1).is_err());
+    }
+
+    #[test]
+    fn registers_mods() {
+        let out = register_mod("", 2026, 1);
+        assert_eq!(out, "//! Advent of Code 2026.\n\npub mod day01;\n");
+        let out = register_mod(&out, 2026, 2);
+        assert!(out.ends_with("pub mod day01;\npub mod day02;\n"), "{out}");
+        assert_eq!(register_mod(&out, 2026, 2), out);
     }
 
     #[test]

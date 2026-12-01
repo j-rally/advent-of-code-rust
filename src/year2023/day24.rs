@@ -18,14 +18,8 @@ pub fn parse(input: &str) -> Vec<Hailstone> {
         .filter(|line| !line.trim().is_empty())
         .map(|line| {
             let (pos, vel) = line.split_once('@').unwrap();
-            let pos_parts: Vec<i64> = pos
-                .split(',')
-                .map(|s| s.trim().parse().unwrap())
-                .collect();
-            let vel_parts: Vec<i64> = vel
-                .split(',')
-                .map(|s| s.trim().parse().unwrap())
-                .collect();
+            let pos_parts: Vec<i64> = pos.split(',').map(|s| s.trim().parse().unwrap()).collect();
+            let vel_parts: Vec<i64> = vel.split(',').map(|s| s.trim().parse().unwrap()).collect();
 
             Hailstone {
                 px: pos_parts[0],

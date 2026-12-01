@@ -112,7 +112,10 @@ fn row_columns(input: &str) -> Vec<Column> {
     // Transpose: convert rows to columns
     let mut columns = Vec::new();
     for (col_idx, &operation) in operations.iter().enumerate() {
-        let numbers: Vec<i64> = rows.iter().filter_map(|row| row.get(col_idx).copied()).collect();
+        let numbers: Vec<i64> = rows
+            .iter()
+            .filter_map(|row| row.get(col_idx).copied())
+            .collect();
         if !numbers.is_empty() {
             columns.push(Column { numbers, operation });
         }

@@ -154,10 +154,7 @@ pub fn part2(circuit: &Circuit) -> String {
             .filter(|g| g.output == intended_result)
             .collect();
 
-        assert!(
-            matches.len() == 1,
-            "Critical Error! Is your input correct?"
-        );
+        assert!(matches.len() == 1, "Critical Error! Is your input correct?");
 
         let match_gate = &matches[0];
         let to_check = [&match_gate.a, &match_gate.b];

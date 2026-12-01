@@ -74,8 +74,15 @@ pub(crate) fn run(prog: &mut [Ins], regs: &mut [i64; 4], mut out: impl FnMut(i64
     while pc >= 0 && (pc as usize) < prog.len() {
         let p = pc as usize;
         // Multiplication: cpy s c; inc a; dec c; jnz c -2; dec d; jnz d -5
-        if let [Cpy(s, Reg(c)), Inc(Reg(a)), Dec(Reg(c2)), Jnz(Reg(c3), Val(-2)), Dec(Reg(d)), Jnz(Reg(d2), Val(-5)), ..] =
-            prog[p..]
+        if let [
+            Cpy(s, Reg(c)),
+            Inc(Reg(a)),
+            Dec(Reg(c2)),
+            Jnz(Reg(c3), Val(-2)),
+            Dec(Reg(d)),
+            Jnz(Reg(d2), Val(-5)),
+            ..,
+        ] = prog[p..]
         {
             let sv = val(regs, s);
             if c == c2

@@ -52,7 +52,11 @@ fn vaporize_order(points: &[Point], from: Point) -> Vec<Point> {
     // Clockwise angle from "up" (negative y).
     let angle = |d: &Point| {
         let a = (d.x as f64).atan2(-d.y as f64);
-        if a < 0.0 { a + std::f64::consts::TAU } else { a }
+        if a < 0.0 {
+            a + std::f64::consts::TAU
+        } else {
+            a
+        }
     };
     lanes.sort_by(|a, b| angle(&a.0).partial_cmp(&angle(&b.0)).unwrap());
     for (_, lane) in lanes.iter_mut() {

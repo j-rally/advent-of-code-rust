@@ -83,8 +83,10 @@ impl Hand {
             return FiveOfKind;
         }
 
-        let has_other_pair =
-            |c: &char| map.iter().any(|(other_c, &other)| other_c != c && other == 2);
+        let has_other_pair = |c: &char| {
+            map.iter()
+                .any(|(other_c, &other)| other_c != c && other == 2)
+        };
 
         if map.values().any(|val| val + joker_count == 5) {
             return FiveOfKind;

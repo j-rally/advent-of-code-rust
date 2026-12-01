@@ -56,7 +56,10 @@ fn screen(input: &str, w: usize, h: usize) -> Vec<Vec<bool>> {
 fn ocr(g: &[Vec<bool>]) -> String {
     (0..g[0].len() / 5)
         .map(|cell| {
-            let rows: Vec<Vec<bool>> = g.iter().map(|r| r[cell * 5..cell * 5 + 5].to_vec()).collect();
+            let rows: Vec<Vec<bool>> = g
+                .iter()
+                .map(|r| r[cell * 5..cell * 5 + 5].to_vec())
+                .collect();
             recognize(&rows)
         })
         .collect()

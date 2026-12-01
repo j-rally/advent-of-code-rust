@@ -207,8 +207,7 @@ fn solve_placement(
                 if can_place_shape(&orientation, grid, x, y, width, height) {
                     place_shape(&orientation, grid, x, y, true);
 
-                    if solve_placement(shape_indices, shapes, grid, width, height, shape_pos + 1)
-                    {
+                    if solve_placement(shape_indices, shapes, grid, width, height, shape_pos + 1) {
                         return true;
                     }
 

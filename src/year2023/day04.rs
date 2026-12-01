@@ -12,7 +12,9 @@ pub fn parse(input: &str) -> Vec<usize> {
             let (left, right) = l.split_once('|').unwrap();
             let (_, winning) = left.split_once(':').unwrap();
             let win_hash: HashSet<u64> = parse_numbers(winning).collect();
-            parse_numbers(right).filter(|n| win_hash.contains(n)).count()
+            parse_numbers(right)
+                .filter(|n| win_hash.contains(n))
+                .count()
         })
         .collect()
 }

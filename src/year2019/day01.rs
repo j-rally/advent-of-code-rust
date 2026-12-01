@@ -3,7 +3,10 @@
 //! Fuel is `mass / 3 - 2`; part 2 repeats that on the fuel itself until it reaches zero.
 
 pub fn parse(input: &str) -> Vec<u32> {
-    input.lines().map(|line| line.trim().parse().unwrap()).collect()
+    input
+        .lines()
+        .map(|line| line.trim().parse().unwrap())
+        .collect()
 }
 
 pub fn part1(masses: &[u32]) -> u32 {

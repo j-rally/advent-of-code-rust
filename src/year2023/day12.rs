@@ -10,7 +10,10 @@ pub fn parse(input: &str) -> Vec<(&str, Vec<usize>)> {
         .lines()
         .map(|line| {
             let (row, pattern) = line.split_once(' ').unwrap();
-            (row, pattern.split(',').map(|s| s.parse().unwrap()).collect())
+            (
+                row,
+                pattern.split(',').map(|s| s.parse().unwrap()).collect(),
+            )
         })
         .collect()
 }

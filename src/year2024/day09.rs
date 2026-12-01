@@ -31,7 +31,10 @@ fn process_output_part1(output: &mut Vec<i128>) {
     let mut i = 0;
     while i < output.len() {
         if output[i] == -1 {
-            let pos = output.iter().rposition(|x| *x != -1).expect("no more values");
+            let pos = output
+                .iter()
+                .rposition(|x| *x != -1)
+                .expect("no more values");
             if pos < i {
                 output.retain(|&x| x != -1);
                 break;

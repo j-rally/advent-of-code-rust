@@ -116,11 +116,7 @@ fn solve_recursive(
 
     let result = patterns
         .iter()
-        .filter(|(p, _)| {
-            p.iter()
-                .zip(&goal)
-                .all(|(p, g)| p <= g && p % 2 == g % 2)
-        })
+        .filter(|(p, _)| p.iter().zip(&goal).all(|(p, g)| p <= g && p % 2 == g % 2))
         .filter_map(|(p, cost)| {
             let new_goal: Vec<_> = p.iter().zip(&goal).map(|(p, g)| (g - p) / 2).collect();
             let sub_result = solve_recursive(patterns, new_goal, cache);
@@ -159,7 +155,14 @@ mod tests {
         assert_eq!(puzzle.lights, vec![false, true, true, false]);
         assert_eq!(
             puzzle.buttons,
-            vec![vec![3], vec![1, 3], vec![2], vec![2, 3], vec![0, 2], vec![0, 1]]
+            vec![
+                vec![3],
+                vec![1, 3],
+                vec![2],
+                vec![2, 3],
+                vec![0, 2],
+                vec![0, 1]
+            ]
         );
         assert_eq!(puzzle.target_joltage, vec![3, 5, 4, 7]);
     }

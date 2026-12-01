@@ -81,7 +81,11 @@ pub fn part1(system: &System) -> u32 {
 }
 
 pub fn part2(system: &System) -> u128 {
-    simulate_two("in", &system.rules, [1..=4000, 1..=4000, 1..=4000, 1..=4000])
+    simulate_two(
+        "in",
+        &system.rules,
+        [1..=4000, 1..=4000, 1..=4000, 1..=4000],
+    )
 }
 
 fn simulate(rules: &HashMap<String, Rule>, part: &Part) -> bool {
@@ -99,8 +103,7 @@ fn simulate(rules: &HashMap<String, Rule>, part: &Part) -> bool {
 fn rule_matches<'a>(rule: &'a Rule, part: &Part) -> &'a str {
     for rule_option in &rule.rule_options {
         let rating = part[rule_option.category];
-        if rule_option.greater_than == (rating > rule_option.value) && rating != rule_option.value
-        {
+        if rule_option.greater_than == (rating > rule_option.value) && rating != rule_option.value {
             return &rule_option.result;
         }
     }

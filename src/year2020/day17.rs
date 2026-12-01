@@ -12,7 +12,10 @@ pub fn parse(input: &str) -> Grid<u8> {
 }
 
 fn simulate(grid: &Grid<u8>, four: bool) -> usize {
-    let (sx, sy) = (grid.width as usize + 2 * PAD, grid.height as usize + 2 * PAD);
+    let (sx, sy) = (
+        grid.width as usize + 2 * PAD,
+        grid.height as usize + 2 * PAD,
+    );
     let sz = 1 + 2 * PAD;
     let sw = if four { sz } else { 1 };
     let (stride_y, stride_z) = (sx, sx * sy);

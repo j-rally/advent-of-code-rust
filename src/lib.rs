@@ -44,20 +44,11 @@ impl Solution {
     }
 }
 
-/// Declares the day modules and builds [`solutions`] from one list.
-///
-/// Each entry is `yearYYYY (extra, modules): day01, day02, ...;` — the parenthesised list holds
-/// non-day modules shared by that year, and is optional. `cargo start` appends new days here.
+/// Builds [`solutions`] from one list of days. The modules themselves are declared as plain
+/// `pub mod` items (here and in each `src/yearYYYY/mod.rs`) rather than by this macro, so IDEs such
+/// as RustRover can see them. `cargo start` adds new days to both.
 macro_rules! solutions {
-    ($($(#[$meta:meta])* $year:ident $(($($extra:ident),*))? : $($day:ident),* ;)*) => {
-        $(
-            $(#[$meta])*
-            pub mod $year {
-                $($(pub mod $extra;)*)?
-                $(pub mod $day;)*
-            }
-        )*
-
+    ($($year:ident : $($day:ident),* ;)*) => {
         /// Every solution, in date order.
         pub fn solutions() -> Vec<Solution> {
             let number = |name: &str| name.trim_start_matches(char::is_alphabetic).parse().unwrap();
@@ -84,27 +75,30 @@ macro_rules! solutions {
     };
 }
 
+pub mod year2015;
+pub mod year2016;
+pub mod year2017;
+pub mod year2018;
+pub mod year2019;
+pub mod year2020;
+pub mod year2021;
+pub mod year2022;
+pub mod year2023;
+pub mod year2024;
+pub mod year2025;
+pub mod year2026;
+
 solutions! {
-    /// Help Santa by solving puzzles to fix the weather machine's snow function.
     year2015: day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25;
-    /// Defeat the Easter Bunny to save Christmas.
     year2016: day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25;
-    /// A technical support callout from the Elves escalates rapidly.
     year2017: day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25;
-    /// Travel through time to restore the festive timeline.
     year2018: day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25;
-    /// Rescue Santa from deep space with a solar system voyage.
-    year2019 (intcode): day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25;
-    /// What could go wrong trying to enjoy a well deserved vacation?
+    year2019: day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25;
     year2020: day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25;
-    /// Retrieve the keys to Santa's sleigh with an underwater submarine adventure.
     year2021: day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25;
-    /// Assist the Elves on their annual jungle expedition.
     year2022: day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25;
-    /// Restore global snow production.
     year2023: day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25;
-    /// Locate the Chief Historian in time for the big Christmas sleigh launch.
     year2024: day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25;
-    /// Decorate the North Pole in twelve days.
     year2025: day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12;
+    year2026: day01;
 }

@@ -17,10 +17,7 @@ struct CubeSet {
 pub fn parse(input: &str) -> Vec<Game> {
     let re = Regex::new(r"\d+").unwrap();
     let cubed = Regex::new(r"\d+ \w+").unwrap();
-    input
-        .lines()
-        .map(|l| parse_game(l, &re, &cubed))
-        .collect()
+    input.lines().map(|l| parse_game(l, &re, &cubed)).collect()
 }
 
 fn parse_game(l: &str, re: &Regex, cubed: &Regex) -> Game {

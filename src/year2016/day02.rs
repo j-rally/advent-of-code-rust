@@ -21,11 +21,7 @@ pub fn part1(lines: &[Vec<Point>]) -> String {
 }
 
 pub fn part2(lines: &[Vec<Point>]) -> String {
-    solve(
-        lines,
-        "  1  \n 234 \n56789\n ABC \n  D  ",
-        Point::new(0, 2),
-    )
+    solve(lines, "  1  \n 234 \n56789\n ABC \n  D  ", Point::new(0, 2))
 }
 
 /// Follows the moves on `keypad` (spaces are gaps) and returns the keys pressed.

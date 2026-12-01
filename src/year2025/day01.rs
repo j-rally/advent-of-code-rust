@@ -83,8 +83,7 @@ pub fn part2(instructions: &[Instruction]) -> usize {
     let mut total_zero_crossings = 0;
     let mut dial = Dial::new(50);
     for instruction in instructions {
-        total_zero_crossings +=
-            dial.count_zero_crossings(instruction.direction, instruction.steps);
+        total_zero_crossings += dial.count_zero_crossings(instruction.direction, instruction.steps);
         dial.turn(instruction.direction, instruction.steps);
     }
 

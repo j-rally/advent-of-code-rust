@@ -15,18 +15,8 @@ pub fn part1(grid: &Grid<u8>) -> usize {
 
 pub fn part2(grid: &Grid<u8>) -> usize {
     let (w, h) = (grid.width, grid.height);
-    let rows = (0..h).flat_map(|y| {
-        [
-            (Point::new(0, y), RIGHT),
-            (Point::new(w - 1, y), LEFT),
-        ]
-    });
-    let cols = (0..w).flat_map(|x| {
-        [
-            (Point::new(x, 0), DOWN),
-            (Point::new(x, h - 1), UP),
-        ]
-    });
+    let rows = (0..h).flat_map(|y| [(Point::new(0, y), RIGHT), (Point::new(w - 1, y), LEFT)]);
+    let cols = (0..w).flat_map(|x| [(Point::new(x, 0), DOWN), (Point::new(x, h - 1), UP)]);
     rows.chain(cols)
         .map(|(start, dir)| amount_energized(grid, start, dir))
         .max()

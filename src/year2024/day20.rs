@@ -63,8 +63,7 @@ fn count_cheats(racetrack: &Racetrack, max_len: i64, threshold: u32) -> usize {
                 };
                 // Along the track the cost grows by at least the Manhattan distance, so this
                 // cannot underflow.
-                if ending_cost > starting_cost && ending_cost - starting_cost - steps >= threshold
-                {
+                if ending_cost > starting_cost && ending_cost - starting_cost - steps >= threshold {
                     count += 1;
                 }
             }

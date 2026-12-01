@@ -13,7 +13,12 @@ pub fn parse(input: &str) -> Vec<Vec<i32>> {
 pub fn part1(histories: &[Vec<i32>]) -> i32 {
     histories
         .iter()
-        .map(|h| differences(h).iter().map(|row| row.last().unwrap()).sum::<i32>())
+        .map(|h| {
+            differences(h)
+                .iter()
+                .map(|row| row.last().unwrap())
+                .sum::<i32>()
+        })
         .sum()
 }
 
@@ -33,7 +38,12 @@ pub fn part2(histories: &[Vec<i32>]) -> i32 {
 fn differences(history: &[i32]) -> Vec<Vec<i32>> {
     let mut rows = vec![history.to_vec()];
     while rows.last().unwrap().iter().any(|&x| x != 0) {
-        let next = rows.last().unwrap().windows(2).map(|w| w[1] - w[0]).collect();
+        let next = rows
+            .last()
+            .unwrap()
+            .windows(2)
+            .map(|w| w[1] - w[0])
+            .collect();
         rows.push(next);
     }
     rows

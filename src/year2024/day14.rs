@@ -43,7 +43,9 @@ pub fn part2(robots: &[Robot]) -> u32 {
         // check if triangle exists with top 2 sides with length at least 6
         let occupied = |p: Point| grid.get(p) == Some(&true);
         let found = grid.points().any(|p| {
-            (0..6).all(|i| occupied(Point::new(p.x - i, p.y + i)) && occupied(Point::new(p.x + i, p.y + i)))
+            (0..6).all(|i| {
+                occupied(Point::new(p.x - i, p.y + i)) && occupied(Point::new(p.x + i, p.y + i))
+            })
         });
         if found {
             return second as u32;

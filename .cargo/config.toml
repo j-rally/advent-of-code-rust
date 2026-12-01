@@ -4,3 +4,7 @@
 start = "run --release -p aoc-tool -- start"
 today = "run --release -p aoc-tool -- today"
 submit = "run --release -p aoc-tool -- submit"
+
+# Editor `cargo start` opens the solution and puzzle text in. An exported AOC_EDITOR wins.
+[env]
+AOC_EDITOR = { value = "rustrover", force = false }

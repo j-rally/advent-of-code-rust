@@ -67,7 +67,10 @@ impl Trails {
     /// For each junction, the junctions reachable along a corridor and the corridor length.
     fn build_junction_graph(&self, respect_slopes: bool) -> Vec<Vec<(usize, usize)>> {
         let junctions = self.find_junctions(respect_slopes);
-        assert!(junctions.len() <= 64, "too many junctions for a u64 bitmask");
+        assert!(
+            junctions.len() <= 64,
+            "too many junctions for a u64 bitmask"
+        );
         let mut index = self.grid.same_size_with(usize::MAX);
         for (i, &j) in junctions.iter().enumerate() {
             index[j] = i;

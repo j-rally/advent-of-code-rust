@@ -26,10 +26,7 @@ pub fn part1(boxes: &[[u32; 3]]) -> u32 {
 }
 
 pub fn part2(boxes: &[[u32; 3]]) -> u32 {
-    boxes
-        .iter()
-        .map(|&[l, w, h]| 2 * (l + w) + l * w * h)
-        .sum()
+    boxes.iter().map(|&[l, w, h]| 2 * (l + w) + l * w * h).sum()
 }
 
 #[cfg(test)]
